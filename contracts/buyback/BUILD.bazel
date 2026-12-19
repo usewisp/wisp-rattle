@@ -1,0 +1,18 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library")
+
+rattle_library(
+    name = "buyback",
+    srcs = ["src/lib.rt"],
+    deps = ["@rattle//library/std"],
+)
+
+# Only the library is a verification target. The driver is for timing.
+rattle_binary(
+    name = "buyback_bench",
+    srcs = ["src/main.rt"],
+    specs = [],
+    proofs = [],
+    proved = False,
+    o3 = True,
+    deps = [":buyback", "@rattle//library/std"],
+)

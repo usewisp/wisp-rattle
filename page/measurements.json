@@ -1,0 +1,200 @@
+{
+  "cpu": "AMD Ryzen 9 5950X 16-Core Processor",
+  "node": "v24.24.0",
+  "chromium": "153.0.8010.12",
+  "playwright": "1.58.2",
+  "runs": [
+    {
+      "width": 360,
+      "height": 740,
+      "again": false,
+      "verified": 4,
+      "legacy": {
+        "ms": [
+          1307.6,
+          1253.8
+        ],
+        "totalMs": 2561.4
+      },
+      "new": {
+        "ms": [
+          780.5,
+          555.4
+        ],
+        "totalMs": 1335.9
+      },
+      "multiple": "1.9×"
+    },
+    {
+      "width": 360,
+      "height": 740,
+      "again": true,
+      "verified": 4,
+      "legacy": {
+        "ms": [
+          1224.8,
+          1260
+        ],
+        "totalMs": 2484.8
+      },
+      "new": {
+        "ms": [
+          606,
+          605.5
+        ],
+        "totalMs": 1211.5
+      },
+      "multiple": "2.1×"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "again": false,
+      "verified": 4,
+      "legacy": {
+        "ms": [
+          1292.2,
+          1151.3
+        ],
+        "totalMs": 2443.5
+      },
+      "new": {
+        "ms": [
+          829.7,
+          557.2
+        ],
+        "totalMs": 1386.9
+      },
+      "multiple": "1.8×"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "again": false,
+      "verified": 4,
+      "legacy": {
+        "ms": [
+          1305.7,
+          1227.2
+        ],
+        "totalMs": 2532.9
+      },
+      "new": {
+        "ms": [
+          766.9,
+          597
+        ],
+        "totalMs": 1363.9
+      },
+      "multiple": "1.9×"
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "again": false,
+      "verified": 4,
+      "legacy": {
+        "ms": [
+          1233.4,
+          1295.8
+        ],
+        "totalMs": 2529.2
+      },
+      "new": {
+        "ms": [
+          737,
+          609.6
+        ],
+        "totalMs": 1346.6
+      },
+      "multiple": "1.9×"
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "again": false,
+      "verified": 4,
+      "legacy": {
+        "ms": [
+          1262.2,
+          1113.1
+        ],
+        "totalMs": 2375.3
+      },
+      "new": {
+        "ms": [
+          791.8,
+          616.5
+        ],
+        "totalMs": 1408.3
+      },
+      "multiple": "1.7×"
+    },
+    {
+      "width": 360,
+      "height": 740,
+      "again": false,
+      "verified": 10,
+      "legacy": {
+        "ms": [
+          1407.9,
+          1184,
+          1268.7,
+          1355.2,
+          1285.7
+        ],
+        "totalMs": 6501.5
+      },
+      "new": {
+        "ms": [
+          692.4,
+          581.3,
+          602,
+          540.9,
+          599.3
+        ],
+        "totalMs": 3015.9
+      },
+      "multiple": "2.2×"
+    }
+  ],
+  "sharedDirectoryChecked": true,
+  "downloads": [
+    {
+      "prefix": "360x740",
+      "bytes": 20953907,
+      "uniqueBytes": 20749177
+    },
+    {
+      "prefix": "390x844",
+      "bytes": 20953907,
+      "uniqueBytes": 20749177
+    },
+    {
+      "prefix": "768x1024",
+      "bytes": 20953907,
+      "uniqueBytes": 20749177
+    },
+    {
+      "prefix": "1366x768",
+      "bytes": 20953907,
+      "uniqueBytes": 20749177
+    },
+    {
+      "prefix": "1920x1080",
+      "bytes": 20953907,
+      "uniqueBytes": 20749177
+    },
+    {
+      "prefix": "default",
+      "bytes": 20953907,
+      "uniqueBytes": 20749177
+    }
+  ],
+  "device": "32 logical cores · Today 32 workers · New 8 workers",
+  "errorsChecked": [
+    "unsupported",
+    "truncated download and retry",
+    "allocation failure"
+  ]
+}

@@ -1,0 +1,19 @@
+#![dialect(Rust)]
+
+use field::{add, from_u64, mul, neg, square, sub, to_words};
+use std::time::Instant;
+
+#[unconfined]
+fn main() {
+    let n = 100_000u64;
+    let mut x = from_u64(3);
+    let y = from_u64(17);
+    let mut i = 0;
+    let start = Instant::now();
+    while i < n {
+        x = sub(mul(square(add(x, y)), y), neg(y));
+        i += 1;
+    }
+    let ns = start.elapsed().as_nanos() as f64;
+    println!("{{\"n\":{},\"checksum\":\"{}\",\"ns_per_iteration\":{:.2}}}", n, to_words(x).0, ns / n as f64);
+}

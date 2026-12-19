@@ -1,0 +1,26 @@
+#![dialect(Rust)]
+
+use field::{from_u64, to_words, zero};
+use poseidon::{plain, sparse};
+use std::time::Instant;
+
+#[unconfined]
+fn main() {
+    let n = 1000u64;
+    let mut state = [zero(), from_u64(1), from_u64(2)];
+    let dense = plain(state);
+    let fast = sparse(state);
+    for j in 0..3 {
+        let a = to_words(dense[j]);
+        let b = to_words(fast[j]);
+        assert!(a.0 == b.0 && a.1 == b.1 && a.2 == b.2 && a.3 == b.3);
+    }
+    let mut i = 0;
+    let start = Instant::now();
+    while i < n {
+        state = sparse(state);
+        i += 1;
+    }
+    let ns = start.elapsed().as_nanos() as f64;
+    println!("{{\"n\":{},\"checksum\":\"{}\",\"ns_per_iteration\":{:.2}}}", n, to_words(state[0]).0, ns / n as f64);
+}

@@ -1,0 +1,7 @@
+module(name = "wisp_rattle")
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../../../rattle/src/rattle",  # RATTLE_CHECKOUT -- edit only this line
+)

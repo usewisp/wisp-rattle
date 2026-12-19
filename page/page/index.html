@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>WiSP · The prover race</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="race.css">
+  <link rel="stylesheet" href="site.css">
+  <script src="boot.js" defer></script>
+</head>
+<body data-state="loading">
+<main>
+  <div class="stage">
+    <header>
+      <img class="wm" src="wordmark.svg" alt="WiSP">
+      <h1>prover race</h1>
+    </header>
+    <p class="tagline">WiSP's prover, rewritten for <b>Rattle</b>.</p>
+    <section class="lanes" aria-label="Proving times">
+      <article class="lane" data-side="legacy" aria-labelledby="today">
+        <h2 class="tag" id="today">Today</h2>
+        <div class="time"><span class="t">0.00</span><span class="u">s</span></div>
+        <div class="track" aria-hidden="true"></div>
+        <div class="meta"><span class="count">0 of 5 verified</span><span class="state"></span></div>
+      </article>
+      <article class="lane new" data-side="new" aria-labelledby="next">
+        <h2 class="tag" id="next">New</h2>
+        <div class="time"><span class="t">0.00</span><span class="u">s</span></div>
+        <div class="track" aria-hidden="true"></div>
+        <div class="meta"><span class="count">0 of 5 verified</span><span class="state"></span></div>
+      </article>
+    </section>
+    <footer>
+      <div id="loading">
+        <span id="status" role="status"></span>
+        <div id="downloads"></div>
+        <noscript>Enable JavaScript to run the race. <a href="./">Retry</a></noscript>
+      </div>
+      <div id="error" role="alert"></div>
+      <a id="retry" href="./" hidden>Retry</a>
+      <button id="go" hidden>Start the race</button>
+      <div class="result" aria-live="polite" aria-atomic="true"></div>
+      <div class="sig"><img src="mark.svg" alt=""><span>useWiSP.trade</span></div>
+    </footer>
+  </div>
+  <section class="details" aria-label="About the race">
+    <p>Each prover makes <span id="number">5</span> proofs using the same circuit WiSP uses for private transfers.
+      The current verifier checks every proof. The timers count only proving time.
+      Everything runs on this device. Nothing is sent anywhere.</p>
+    <p id="device"></p>
+    <div class="actions">
+      <button id="again" disabled>Run again</button>
+      <a href="https://github.com/usewisp/wisp-rattle" rel="noreferrer">View source on GitHub</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

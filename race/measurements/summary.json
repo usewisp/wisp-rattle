@@ -1,0 +1,23 @@
+[
+  {
+    "config": "reported",
+    "legacy_ms": 1218,
+    "new_ms": 584.2,
+    "legacy_mem_mib": 3243.578,
+    "new_mem_mib": 2085.117
+  },
+  {
+    "config": "forced-2",
+    "legacy_ms": 3081.8,
+    "new_ms": 1438.1,
+    "legacy_mem_mib": 657.512,
+    "new_mem_mib": 500.133
+  },
+  {
+    "config": "forced-4",
+    "legacy_ms": 1911.5,
+    "new_ms": 902.4,
+    "legacy_mem_mib": 940.563,
+    "new_mem_mib": 790.301
+  }
+]

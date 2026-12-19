@@ -1,0 +1,21 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+use Rattle.poseidon.crate.needs as needs
+
+-- Prove Valid for each static list of four-limb entries.
+pub table-returns {𝓁} : needs.table-returns-goal {𝓁}
+table-returns known = ?
+
+-- Extensionality on the rows produced so far.
+pub mix-returns {𝓁} : needs.mix-returns-goal {𝓁}
+mix-returns g known = ?
+
+-- Relate the prefix of completed rounds to the recursive specification.
+pub plain-returns {𝓁} : needs.plain-returns-goal {𝓁}
+plain-returns g known = ?
+
+-- Needs the change of basis and constant folding identities for K, P, S.
+pub sparse-returns {𝓁} : needs.sparse-returns-goal {𝓁}
+sparse-returns g known = ?

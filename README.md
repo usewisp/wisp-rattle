@@ -12,6 +12,8 @@ first to make it faster and lighter, then to prove it correct with Rattle's cont
 | Folder | What it is | State |
 |---|---|---|
 | [`groth16/`](groth16) | A Groth16 prover over BN254 that reads snarkjs proving keys and witnesses. Multi-threaded, with a WebAssembly build. No dependencies, no `unsafe`. | Proofs for WiSP's live circuit verify with snarkjs and match it byte for byte when the randomness is fixed. |
+| [`race/`](race) and [`page/`](page) | The prover race: today's prover against the new one, in your browser, on WiSP's live circuit. | Live at [usewisp.trade/rattle](https://usewisp.trade/rattle/) once deployed; every proof on both sides is checked by snarkjs. In real Chromium the new prover is 2.1x faster at 2, 4 and default worker counts. |
+| [`contracts/`](contracts) | The Rattle side: `.rt` sources with `requires`/`ensures` contracts and AnTT specifications for the buyback rules, the BN254 field and Poseidon. | Written, **not yet checked**: our Rattle toolchain is still bootstrapping. 33 contracts, 7 proofs with open holes, listed in the folder. |
 | [`poseidon/`](poseidon) | Note hashing: BN254 field arithmetic, circom-compatible Poseidon, note commitments, nullifiers and Merkle paths. No dependencies, no `unsafe`. | Matches the libraries WiSP ships today on 40,000 random hashes, 33 notes and 125 Merkle paths. |
 
 ## Benchmarks
@@ -45,6 +47,13 @@ How these were measured: the new code is written in Rattle's Rust dialect, which
 from building it with stable Rust (native and `wasm32`) and running under Node 24, while our Rattle toolchain finishes
 bootstrapping. Numbers from Rattle's own compiler, and from real browsers and phones, replace them here as they land. Each
 folder's README has the exact commands and the raw samples.
+
+## Log
+
+- **19 Dec, 14:30 UTC.** First version: prover and note hashing, tests against the live circuit and libraries.
+- **19 Dec, 14:50 UTC.** Prover: threads and a WebAssembly build. Note hashing: 3.9x faster than today's in WebAssembly.
+- **19 Dec, 15:30 UTC.** The race page: both provers in a real browser, 2.1x. Contracts drafted for the Rattle compiler.
+- **In progress.** The whole "press the button to proof in hand" path, with a compact proving key; fast scanning for your own notes.
 
 ## What we are working on now
 

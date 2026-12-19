@@ -1,0 +1,30 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ◌≤◌
+from Rattle.poseidon.crate.given use dot-given, mix-given, plain-given
+from Rattle.poseidon.specs use dot as prefix_dot, mix as matrix_product, layer, rounds
+from native.List use drop, take
+from std.Path use ◌≡◌
+
+abbrev pub dot {𝓁} : dot-given {𝓁, _}
+dot = record {
+  loop-j = λ now. (now.j ≤ now.j-end) ×
+      (now.acc ≡ prefix_dot now.xs.now now.ws.now now.base now.j);
+}
+
+abbrev pub mix {𝓁} : (g : _) → mix-given {𝓁, _} g
+mix g = record {
+  loop-row = λ now. (now.row ≤ now.row-end) ×
+      (take now.row now.out ≡ take now.row (matrix_product now.xs now.ws.now now.base));
+}
+
+abbrev pub plain {𝓁} : (g : _) → plain-given {𝓁, _} g
+plain g = record {
+  loop-r = λ now. (now.r ≤ now.r-end) × (now.state ≡ rounds now.r now.args.state);
+  loop-j = λ now.
+      let before = rounds now.r now.args.state in
+      (now.j ≤ now.j-end) ×
+      (take now.j now.state ≡ take now.j (layer now.r before)) ×
+      (drop now.j now.state ≡ drop now.j before);
+}

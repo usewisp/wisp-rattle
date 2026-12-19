@@ -1,0 +1,101 @@
+[hidden], .result:empty, #error:empty { display: none }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 5px }
+button, a { touch-action: manipulation }
+button:enabled:hover, #retry:hover { background: var(--text) }
+a { color: var(--accent); text-underline-offset: .2em }
+#go:disabled { opacity: 1; background: var(--raised); color: var(--muted) }
+#retry, #again {
+  background: var(--accent);
+  color: var(--bg);
+  font: 620 1.125rem/1 Host, sans-serif;
+  border-radius: 2em;
+  padding: .8em 1.4em;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+#again:disabled { background: var(--raised); color: var(--muted); cursor: default }
+#again:enabled:hover { background: var(--text) }
+#loading, #error {
+  font: 540 max(16px, calc(34 * var(--u)))/1.25 Host, sans-serif;
+  max-width: 62%;
+}
+#downloads {
+  font: 450 max(14px, calc(24 * var(--u)))/1.5 Mono, monospace;
+  color: var(--muted);
+}
+#error { margin-right: 1em; font-size: max(16px, calc(30 * var(--u))) }
+body[data-state="error"] .sig { display: none }
+#retry { font-size: max(16px, calc(32 * var(--u))) }
+.state {
+  align-self: center;
+  color: var(--text);
+  font-size: calc(36 * var(--u));
+}
+.time.long { font-size: calc(154 * var(--u)); line-height: calc(190 * var(--u)) }
+.time.longer { font-size: calc(115 * var(--u)); line-height: calc(190 * var(--u)) }
+.track { grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none }
+.seg.ok i, .seg.checking i { width: 100% }
+.seg.proving i { width: 48% }
+@media (prefers-reduced-motion: no-preference) {
+  .seg.proving i { animation: progress 3s ease-out forwards }
+  @keyframes progress { from { width: 0 } to { width: 92% } }
+}
+.details {
+  width: min(90vw, 160vh);
+  margin: 0 auto;
+  padding: clamp(20px, 3vw, 48px) 0 3rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font: 470 clamp(1.125rem, 1.6vw, 1.625rem)/1.45 Host, sans-serif;
+}
+.details p { max-width: 68ch }
+#device {
+  margin: 1.2em 0;
+  color: var(--text);
+  font: 450 clamp(.9rem, 1.2vw, 1.125rem)/1.65 Mono, monospace;
+}
+.actions { display: flex; gap: 1.1em; align-items: center; flex-wrap: wrap; font-size: 1rem }
+.actions a { padding: .75em 0 }
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Keep the stage in normal flow on narrow screens and short landscape windows. */
+.tagline { position: absolute; right: calc(80*var(--u)); top: calc(104*var(--u)); font: 500 calc(40*var(--u))/1 Host, sans-serif; letter-spacing: -.02em; color: var(--muted); white-space: nowrap }
+.tagline b { color: #e58a62; font-weight: 600 }
+@media (max-width: 900px), (max-height: 500px) {
+  .tagline { position: static; width: 100%; max-width: 610px; margin: 2px auto 0; font-size: clamp(14px, 3.9vw, 17px); white-space: normal }
+  .stage {
+    --u: min(calc(90vw / 702), .72px);
+    width: 100%;
+    height: auto;
+    padding: calc(46 * var(--u)) 5vw;
+    overflow: visible;
+  }
+  header, .lanes, footer { position: static; width: 100%; max-width: 610px; margin: auto }
+  header { --u: min(calc(90vw / 860), .67px); flex-wrap: nowrap; white-space: nowrap }
+  .lanes {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block: calc(22 * var(--u)) calc(34 * var(--u));
+  }
+  .lane { border-width: 1px }
+  footer { height: auto; min-height: 48px; gap: 10px; flex-wrap: wrap }
+  #go { font-size: min(5.6vw, 32px); min-height: 48px; padding: .55em .9em; border-radius: 2em }
+  .sig { font-size: min(4.65vw, 29px); gap: .25em }
+  .sig img { height: 1em }
+  .result { gap: .45em }
+  .result .x { font-size: min(10.5vw, 66px) }
+  .result .xl { font-size: min(5.5vw, 34px) }
+  #loading, #error { max-width: 100%; margin: 0; flex-basis: 100% }
+  #downloads { font-size: clamp(12px, 3.65vw, 16px) }
+  body[data-state="loading"] .sig { display: none }
+  .details { width: min(90vw, 610px) }
+  .actions { gap: .8em; font-size: .95rem }
+  #again { padding: .8em 1.1em; font-size: 1rem }
+}

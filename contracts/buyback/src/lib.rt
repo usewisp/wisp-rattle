@@ -1,0 +1,24 @@
+#![total]
+
+pub fn buyback_share(fee: u64) -> u64
+    requires { fee * 30 < 2 ^ 64 }
+    ensures { (result ≡ specs.share fee) × (result ≤ fee) }
+{
+    fee * 30 / 100
+}
+
+pub fn buy_size(spendable: u64, pool_sol: u64) -> u64
+    ensures { (result ≤ spendable) × (result ≤ 1000000000) × (result * 10000 ≤ pool_sol * 100) }
+    ensures threshold { (result ≡ 0) ⊎ (20000000 ≤ result) }
+{
+    let capped = if spendable < 1_000_000_000 { spendable } else { 1_000_000_000 };
+    let impact = (pool_sol as u128 * 100 / 10_000) as u64;
+    let size = if capped < impact { capped } else { impact };
+    if size < 20_000_000 { 0 } else { size }
+}
+
+pub fn minimum_out(quoted: u64) -> u64
+    ensures { result ≡ specs.floor_out quoted }
+{
+    (quoted as u128 * 9_900 / 10_000) as u64
+}

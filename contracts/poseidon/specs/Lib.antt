@@ -1,0 +1,71 @@
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.field.specs use decode, pack, p, plus, times
+from Rattle.poseidon.types use params-T2, params-T3, params-T4, params-T5
+from native.Bool use eqb, leb, ltb
+from native.List use get_or, length
+from std.Bool use cond, ◌||◌
+from std.List use List, [], ◌∷◌
+
+abbrev pub partials : ℕ → ℕ
+partials t = cond (eqb t 3) 57 (cond (eqb t 5) 60 56)
+
+abbrev pub table : ℕ → List ℕ
+table t = cond (eqb t 2) params-T2 (cond (eqb t 3) params-T3 (cond (eqb t 4) params-T4 params-T5))
+
+abbrev pub raw : List ℕ → ℕ → ℕ
+raw ws i = pack (get_or ws (4 * i) 0) (get_or ws (4 * i + 1) 0)
+                (get_or ws (4 * i + 2) 0) (get_or ws (4 * i + 3) 0)
+
+abbrev pub coefficient : List ℕ → ℕ → ℕ
+coefficient ws i = decode (raw ws i)
+
+abbrev pub fifth : ℕ → ℕ
+fifth x = let sq = times x x in times (times sq sq) x
+
+-- Build a row or column in increasing index order.
+abbrev tabulate : ℕ → ℕ → (ℕ → ℕ) → List ℕ
+tabulate zero i f = []
+tabulate (suc n) i f = f i ∷ tabulate n (suc i) f
+
+abbrev pub dot : List ℕ → List ℕ → ℕ → ℕ → ℕ
+dot xs ws base zero = 0
+dot xs ws base (suc n) =
+    plus (dot xs ws base n) (times (get_or xs n 0) (coefficient ws (base + n)))
+
+abbrev pub mix : List ℕ → List ℕ → ℕ → List ℕ
+mix xs ws base =
+    let t = length xs in
+    tabulate t 0 (λ row. dot xs ws (base + row * t) t)
+
+-- Only the first (8 + partials t)*t coefficients and the following
+-- t*t matrix are visible to the dense permutation.
+abbrev nonlinear : ℕ → ℕ → ℕ → ℕ → ℕ
+nonlinear t r j x =
+    let shifted = plus x (coefficient (table t) (r * t + j)) in
+    cond (eqb j 0 || ltb r 4 || leb (4 + partials t) r) (fifth shifted) shifted
+
+abbrev pub layer : ℕ → List ℕ → List ℕ
+layer r xs =
+    let t = length xs in
+    tabulate t 0 (λ j. nonlinear t r j (get_or xs j 0))
+
+abbrev pub dense_round : ℕ → List ℕ → List ℕ
+dense_round r xs =
+    let t = length xs in
+    mix (layer r xs) (table t) ((8 + partials t) * t)
+
+-- Keep symbolic inputs from expanding dozens of rounds during proof search.
+unfoldable pub rounds : ℕ → List ℕ → List ℕ
+rounds zero xs = xs
+rounds (suc n) xs = dense_round n (rounds n xs)
+
+abbrev pub plain : List ℕ → List ℕ
+plain xs = rounds (8 + partials (length xs)) xs
+
+abbrev pub Valid : List ℕ → Type 0
+Valid ws = (i : ℕ) → 4 * (i + 1) ≤ length ws → raw ws i < p
+
+abbrev pub entries : ℕ → ℕ
+entries t =
+    let n = partials t in
+    (8 + n) * t + t * t + (t + n) + t * t + n * (2 * t - 1)

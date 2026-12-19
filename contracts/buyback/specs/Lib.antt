@@ -1,0 +1,7 @@
+from Prim.Native.Nat use ℕ, ◌*◌, ◌/◌
+
+abbrev pub share : ℕ → ℕ
+share fee = fee * 30 / 100
+
+abbrev pub floor_out : ℕ → ℕ
+floor_out quoted = quoted * 9900 / 10000

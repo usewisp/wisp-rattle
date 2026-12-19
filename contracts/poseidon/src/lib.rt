@@ -1,0 +1,122 @@
+#![total]
+
+mod params;
+use field::{Fr, Words, add, from_montgomery, mul, square, zero};
+
+// Each table contains C, M, K, P and S in that order. All offsets below
+// count field elements except the limb index inside coefficient.
+fn table(t: usize) -> &'static [u64]
+    requires { (2 ≤ t) × (t ≤ 5) }
+    ensures {
+        (result.now ≡ specs.table t) × (length result.now ≡ 4 * specs.entries t) ×
+        specs.Valid result.now
+    }
+{
+    match t {
+        2 => &params::T2[..],
+        3 => &params::T3[..],
+        4 => &params::T4[..],
+        _ => &params::T5[..],
+    }
+}
+
+fn partials(t: usize) -> usize
+    ensures { result ≡ specs.partials t }
+{
+    if t == 3 { 57 } else if t == 5 { 60 } else { 56 }
+}
+
+fn coefficient(ws: &[u64], i: usize) -> Fr
+    requires { (4 * (i + 1) ≤ length ws.now) × specs.Valid ws.now }
+    ensures { result ≡ specs.coefficient ws.now i }
+{
+    let k = 4 * i;
+    from_montgomery(Words(ws[k], ws[k + 1], ws[k + 2], ws[k + 3]))
+}
+
+fn fifth(x: Fr) -> Fr
+    ensures { result ≡ specs.fifth x }
+{
+    mul(square(square(x)), x)
+}
+
+fn dot(xs: &[Fr], ws: &[u64], base: usize) -> Fr
+    requires { (4 * (base + length xs.now) ≤ length ws.now) × specs.Valid ws.now }
+    ensures { result ≡ specs.dot xs.now ws.now base (length xs.now) }
+{
+    let mut acc = zero();
+    for j in 0..xs.len() {
+        acc = add(acc, mul(xs[j], coefficient(ws, base + j)));
+    }
+    acc
+}
+
+fn mix<const T: usize>(xs: [Fr; T], ws: &[u64], base: usize) -> [Fr; T]
+    requires { (4 * (base + T * T) ≤ length ws.now) × specs.Valid ws.now }
+    ensures { result ≡ specs.mix xs ws.now base }
+{
+    let mut out = [zero(); T];
+    for row in 0..T {
+        out[row] = dot(&xs, ws, base + row * T);
+    }
+    out
+}
+
+// For hashing use state = [zero(), inputs...] and read output lane zero.
+pub fn plain<const T: usize>(mut state: [Fr; T]) -> [Fr; T]
+    requires { (2 ≤ T) × (T ≤ 5) }
+    ensures { result ≡ specs.plain state }
+{
+    let ws = table(T);
+    let n = partials(T);
+    let matrix = (8 + n) * T;
+    for r in 0..8 + n {
+        for j in 0..T {
+            let x = add(state[j], coefficient(ws, r * T + j));
+            state[j] = if j == 0 || r < 4 || r >= 4 + n { fifth(x) } else { x };
+        }
+        state = mix(state, ws, matrix);
+    }
+    state
+}
+
+// Same specification, including the other output lanes. No assumption
+// that a caller supplies compatible compressed constants or matrices.
+pub fn sparse<const T: usize>(mut state: [Fr; T]) -> [Fr; T]
+    requires { (2 ≤ T) × (T ≤ 5) }
+    ensures { result ≡ specs.plain state }
+{
+    let ws = table(T);
+    let n = partials(T);
+    let matrix = (8 + n) * T;
+    let k = matrix + T * T;
+    let pre = k + T + n;
+    let rows = pre + T * T;
+    for r in 0..4 {
+        for j in 0..T {
+            let x = fifth(add(state[j], coefficient(ws, r * T + j)));
+            state[j] = if r == 3 { add(x, coefficient(ws, k + j)) } else { x };
+        }
+        state = mix(state, ws, if r == 3 { pre } else { matrix });
+    }
+    for r in 0..n {
+        let s = rows + r * (2 * T - 1);
+        state[0] = add(fifth(state[0]), coefficient(ws, k + T + r));
+        let first = dot(&state, ws, s);
+        for j in 1..T {
+            state[j] = add(state[j], mul(state[0], coefficient(ws, s + T + j - 1)));
+        }
+        state[0] = first;
+    }
+    for r in 0..4 {
+        for j in 0..T {
+            let mut x = state[j];
+            if r != 0 {
+                x = add(x, coefficient(ws, (4 + n + r) * T + j));
+            }
+            state[j] = fifth(x);
+        }
+        state = mix(state, ws, matrix);
+    }
+    state
+}

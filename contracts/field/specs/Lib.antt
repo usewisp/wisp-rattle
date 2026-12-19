@@ -1,0 +1,33 @@
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌^◌
+pub from Rattle.core.specs.Numbers.Bits use of_little_endian as little, of_big_endian as big
+
+abbrev pub B : ℕ
+B = 2 ^ 64
+
+abbrev pub R : ℕ
+R = B ^ 4
+
+abbrev pub p : ℕ
+p = 21888242871839275222246405745257275088548364400416034343698204186575808495617
+
+abbrev pub ri : ℕ
+ri = 9915499612839321149637521777990102151350674507940716049588462388200839649614
+
+abbrev pub pack : ℕ → ℕ → ℕ → ℕ → ℕ
+pack a b c d = a + B * (b + B * (c + B * d))
+
+abbrev pub decode : ℕ → ℕ
+decode raw = raw * ri % p
+
+abbrev pub encode : ℕ → ℕ
+encode x = x * R % p
+
+abbrev pub plus : ℕ → ℕ → ℕ
+plus x y = (x + y) % p
+
+-- ℕ subtraction saturates. Add one modulus first for reduced operands.
+abbrev pub minus : ℕ → ℕ → ℕ
+minus x y = (x + p - y) % p
+
+abbrev pub times : ℕ → ℕ → ℕ
+times x y = x * y % p

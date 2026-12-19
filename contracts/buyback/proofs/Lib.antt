@@ -1,0 +1,15 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+use Rattle.buyback.crate.needs as needs
+from std.Logic use inl, inr
+
+-- The last test chooses the constructor of the sum. All three upper
+-- bounds, both floors and the machine ranges are linear arithmetic.
+pub buy_size-returns-clause-threshold {𝓁} : needs.buy_size-returns-clause-threshold-goal {𝓁}
+buy_size-returns-clause-threshold known =
+    elim known.if-size-lt20000000.branch [
+      | inl small ↦ inl grind_qf
+      | inr large ↦ inr grind_qf
+    ]

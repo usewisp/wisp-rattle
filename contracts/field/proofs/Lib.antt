@@ -1,0 +1,6 @@
+pub mod Montgomery
+pub mod Arithmetic
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.field.crate.proofs.Montgomery use mac_bound
+pub ruleset mac-default_tactic = (auto, mac_bound)

@@ -1,0 +1,234 @@
+#![total]
+
+use std::marker::Model;
+
+// Each word is unsigned. The first field is the least significant limb.
+#[derive(Clone, Copy)]
+pub struct Words(pub u64, pub u64, pub u64, pub u64);
+
+impl Model for Words {
+    ghost Value = { ℕ };
+    ghost Words = { λ a b c d. specs.pack a b c d };
+}
+
+#[derive(Clone, Copy)]
+pub struct Fr {
+    raw: Words,
+    ghost reduced: { raw < specs.p },
+}
+
+impl Model for Fr {
+    ghost Value = { ℕ };
+    ghost Fr = { λ raw. specs.decode raw };
+}
+
+const P: Words = Words(
+    0x43e1f593f0000001, 0x2833e84879b97091,
+    0xb85045b68181585d, 0x30644e72e131a029,
+);
+const R2: Words = Words(
+    0x1bb8e645ae216da7, 0x53fe3ab1e35c59e3,
+    0x8c49833d53bb8085, 0x0216d0b17f4e44a5,
+);
+const NEG_INV: u64 = 0xc2e1f593efffffff;
+const BASE: u128 = 1u128 << 64;
+
+fn split(x: u128) -> (u64, u64)
+    ensures { result.0 + specs.B * result.1 ≡ x }
+{
+    ((x % BASE) as u64, (x / BASE) as u64)
+}
+
+fn adc(x: u64, y: u64, carry: u64) -> (u64, u64)
+    requires { carry ≤ 1 }
+    ensures { (result.0 + specs.B * result.1 ≡ x + y + carry) × (result.1 ≤ 1) }
+{
+    split(x as u128 + y as u128 + carry as u128)
+}
+
+// Add B before subtracting. The high bit means no borrow.
+fn sbb(x: u64, y: u64, borrow: u64) -> (u64, u64)
+    requires { borrow ≤ 1 }
+    ensures { (result.0 + y + borrow ≡ x + specs.B * result.1) × (result.1 ≤ 1) }
+{
+    let (lo, high) = split(BASE + x as u128 - y as u128 - borrow as u128);
+    (lo, 1 - high)
+}
+
+fn sum(a: Words, b: Words) -> Words
+    requires { a + b < specs.R }
+    ensures { result ≡ a + b }
+{
+    let (x, c1) = adc(a.0, b.0, 0);
+    let (y, c2) = adc(a.1, b.1, c1);
+    let (z, c3) = adc(a.2, b.2, c2);
+    let (w, _) = adc(a.3, b.3, c3);
+    Words(x, y, z, w)
+}
+
+fn difference(a: Words, b: Words) -> (Words, u64)
+    ensures {
+        (result.0 + b ≡ a + specs.R * result.1) ×
+        (result.0 < specs.R) × (result.1 ≤ 1)
+    }
+{
+    let (x, b1) = sbb(a.0, b.0, 0);
+    let (y, b2) = sbb(a.1, b.1, b1);
+    let (z, b3) = sbb(a.2, b.2, b2);
+    let (w, b4) = sbb(a.3, b.3, b3);
+    (Words(x, y, z, w), b4)
+}
+
+fn reduce_once(a: Words) -> Words
+    requires { a < 2 * specs.p }
+    ensures { (result < specs.p) × (result ≡ a % specs.p) }
+{
+    let (d, borrow) = difference(a, P);
+    if borrow == 1 { a } else { d }
+}
+
+pub fn zero() -> Fr
+    ensures { result ≡ 0 }
+{
+    Fr { raw: Words(0, 0, 0, 0) }
+}
+
+pub fn add(a: Fr, b: Fr) -> Fr
+    ensures { result ≡ specs.plus a b }
+{
+    Fr { raw: reduce_once(sum(a.raw, b.raw)) }
+}
+
+pub fn sub(a: Fr, b: Fr) -> Fr
+    ensures { result ≡ specs.minus a b }
+{
+    // Both the biased sum and the nonnegative difference fit below 2p.
+    let padded = sum(a.raw, P);
+    let (d, _) = difference(padded, b.raw);
+    Fr { raw: reduce_once(d) }
+}
+
+pub fn neg(a: Fr) -> Fr
+    ensures { result ≡ specs.minus 0 a }
+{
+    sub(zero(), a)
+}
+
+fn mac(x: u64, y: u64, z: u64, carry: u64) -> (u64, u64)
+    ensures { result.0 + specs.B * result.1 ≡ x * y + z + carry }
+{
+    split(x as u128 * y as u128 + z as u128 + carry as u128)
+}
+
+// Return the correction digit as well so the next proof can telescope
+// the four exact equations. The low limb of t + a*digit + m*P is zero.
+fn step(t: Words, a: Words, digit: u64) -> (Words, u64)
+    requires { (t < 2 * specs.p) × (a < specs.p) }
+    ensures {
+        (result.0 < 2 * specs.p) ×
+        (specs.B * result.0 ≡ t + a * digit + specs.p * result.1)
+    }
+{
+    let (lo, c1) = mac(a.0, digit, t.0, 0);
+    let m = lo.wrapping_mul(NEG_INV);
+    let (_, d1) = mac(m, P.0, lo, 0);
+    let (v1, c2) = mac(a.1, digit, t.1, c1);
+    let (x, d2) = mac(m, P.1, v1, d1);
+    let (v2, c3) = mac(a.2, digit, t.2, c2);
+    let (y, d3) = mac(m, P.2, v2, d2);
+    let (v3, c4) = mac(a.3, digit, t.3, c3);
+    let (z, d4) = mac(m, P.3, v3, d3);
+    let high = c4 + d4;
+    (Words(x, y, z, high), m)
+}
+
+// The second operand can be any 256-bit integer, including unreduced input.
+fn montgomery(a: Words, b: Words) -> Words
+    requires { a < specs.p }
+    ensures { (result < specs.p) × (result ≡ specs.decode (a * b)) }
+{
+    let (t1, _) = step(Words(0, 0, 0, 0), a, b.0);
+    let (t2, _) = step(t1, a, b.1);
+    let (t3, _) = step(t2, a, b.2);
+    let (t4, _) = step(t3, a, b.3);
+    reduce_once(t4)
+}
+
+pub fn mul(a: Fr, b: Fr) -> Fr
+    ensures { result ≡ specs.times a b }
+{
+    Fr { raw: montgomery(a.raw, b.raw) }
+}
+
+pub fn square(a: Fr) -> Fr
+    ensures { result ≡ specs.times a a }
+{
+    mul(a, a)
+}
+
+pub fn from_words_mod_order(words: Words) -> Fr
+    ensures { result ≡ words % specs.p }
+{
+    Fr { raw: montgomery(R2, words) }
+}
+
+pub fn from_u64(x: u64) -> Fr
+    ensures { result ≡ x % specs.p }
+{
+    from_words_mod_order(Words(x, 0, 0, 0))
+}
+
+pub fn to_words(a: Fr) -> Words
+    ensures { (result ≡ a) × (result < specs.p) }
+{
+    montgomery(a.raw, Words(1, 0, 0, 0))
+}
+
+pub fn from_le_bytes(bytes: [u8; 32]) -> Option<Fr>
+    ensures {
+        result ≡ cond (ltb (specs.little bytes) specs.p)
+            (Some (specs.little bytes)) None
+    }
+{
+    let [a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,q,r,s,t,u,v,w,x,y,z,aa,ab,ac,ad,ae,af,ag] = bytes;
+    let words = Words(
+        u64::from_le_bytes([a,b,c,d,e,f,g,h]),
+        u64::from_le_bytes([i,j,k,l,m,n,o,q]),
+        u64::from_le_bytes([r,s,t,u,v,w,x,y]),
+        u64::from_le_bytes([z,aa,ab,ac,ad,ae,af,ag]),
+    );
+    let (_, borrow) = difference(words, P);
+    if borrow == 1 { Some(from_words_mod_order(words)) } else { None }
+}
+
+pub fn from_be_bytes_mod_order(bytes: [u8; 32]) -> Fr
+    ensures { result ≡ specs.big bytes % specs.p }
+{
+    let [a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,q,r,s,t,u,v,w,x,y,z,aa,ab,ac,ad,ae,af,ag] = bytes;
+    from_words_mod_order(Words(
+        u64::from_be_bytes([z,aa,ab,ac,ad,ae,af,ag]),
+        u64::from_be_bytes([r,s,t,u,v,w,x,y]),
+        u64::from_be_bytes([i,j,k,l,m,n,o,q]),
+        u64::from_be_bytes([a,b,c,d,e,f,g,h]),
+    ))
+}
+
+pub fn to_le_bytes(a: Fr) -> [u8; 32]
+    ensures { (specs.little result ≡ a) × (specs.little result < specs.p) }
+{
+    let words = to_words(a);
+    let [a0,a1,a2,a3,a4,a5,a6,a7] = words.0.to_le_bytes();
+    let [b0,b1,b2,b3,b4,b5,b6,b7] = words.1.to_le_bytes();
+    let [c0,c1,c2,c3,c4,c5,c6,c7] = words.2.to_le_bytes();
+    let [d0,d1,d2,d3,d4,d5,d6,d7] = words.3.to_le_bytes();
+    [a0,a1,a2,a3,a4,a5,a6,a7,b0,b1,b2,b3,b4,b5,b6,b7,
+     c0,c1,c2,c3,c4,c5,c6,c7,d0,d1,d2,d3,d4,d5,d6,d7]
+}
+
+// For fixed parameter tables already in Montgomery representation.
+pub fn from_montgomery(raw: Words) -> Fr
+    requires { raw < specs.p }
+    ensures { result ≡ specs.decode raw }
+{
+    Fr { raw }
+}
