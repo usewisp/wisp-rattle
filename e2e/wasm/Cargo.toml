@@ -1,0 +1,20 @@
+[package]
+name = "e2e_wasm"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+path = "host.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+wisp_groth16 = { package = "wisp_e2e", path = ".." }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[features]
+wasm-u128 = ["wisp_groth16/wasm-u128"]

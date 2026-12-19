@@ -1,0 +1,447 @@
+{
+  "stages": [
+    {
+      "stage": "circuit",
+      "config": "4-cold",
+      "today_ms": 25.2,
+      "new_ms": 53.8
+    },
+    {
+      "stage": "builder",
+      "config": "4-cold",
+      "today_ms": 7.4,
+      "new_ms": 44.3
+    },
+    {
+      "stage": "witness",
+      "config": "4-cold",
+      "today_ms": 74,
+      "new_ms": 70.6
+    },
+    {
+      "stage": "key",
+      "config": "4-cold",
+      "today_ms": 104.9,
+      "new_ms": 102.7
+    },
+    {
+      "stage": "setup",
+      "config": "4-cold",
+      "today_ms": 0,
+      "new_ms": 12.2
+    },
+    {
+      "stage": "parse",
+      "config": "4-cold",
+      "today_ms": 112.7,
+      "new_ms": 93.5
+    },
+    {
+      "stage": "serialize",
+      "config": "4-cold",
+      "today_ms": 0.3,
+      "new_ms": 0.4
+    },
+    {
+      "stage": "total",
+      "config": "4-cold",
+      "today_ms": 2214.4,
+      "new_ms": 1027.3
+    },
+    {
+      "stage": "prove",
+      "config": "4-cold",
+      "today_ms": 1888.8,
+      "new_ms": 826
+    },
+    {
+      "stage": "beforeProve",
+      "config": "4-cold",
+      "today_ms": 325.3,
+      "new_ms": 208.7
+    },
+    {
+      "stage": "witnessTotal",
+      "config": "4-cold",
+      "today_ms": 81.1,
+      "new_ms": 113.3
+    },
+    {
+      "stage": "keyReady",
+      "config": "4-cold",
+      "today_ms": 221.9,
+      "new_ms": 196.5
+    },
+    {
+      "stage": "circuit",
+      "config": "4-warm",
+      "today_ms": 20.5,
+      "new_ms": 0
+    },
+    {
+      "stage": "builder",
+      "config": "4-warm",
+      "today_ms": 17.3,
+      "new_ms": 0
+    },
+    {
+      "stage": "witness",
+      "config": "4-warm",
+      "today_ms": 32,
+      "new_ms": 20.4
+    },
+    {
+      "stage": "key",
+      "config": "4-warm",
+      "today_ms": 96.2,
+      "new_ms": 0
+    },
+    {
+      "stage": "setup",
+      "config": "4-warm",
+      "today_ms": 0,
+      "new_ms": 0
+    },
+    {
+      "stage": "parse",
+      "config": "4-warm",
+      "today_ms": 11.7,
+      "new_ms": 6.1
+    },
+    {
+      "stage": "serialize",
+      "config": "4-warm",
+      "today_ms": 0.1,
+      "new_ms": 0.2
+    },
+    {
+      "stage": "total",
+      "config": "4-warm",
+      "today_ms": 2169.7,
+      "new_ms": 825.8
+    },
+    {
+      "stage": "prove",
+      "config": "4-warm",
+      "today_ms": 1989.4,
+      "new_ms": 800.8
+    },
+    {
+      "stage": "beforeProve",
+      "config": "4-warm",
+      "today_ms": 175.9,
+      "new_ms": 26.6
+    },
+    {
+      "stage": "witnessTotal",
+      "config": "4-warm",
+      "today_ms": 48.4,
+      "new_ms": 20.4
+    },
+    {
+      "stage": "keyReady",
+      "config": "4-warm",
+      "today_ms": 108.6,
+      "new_ms": 0
+    },
+    {
+      "stage": "circuit",
+      "config": "default-cold",
+      "today_ms": 25.2,
+      "new_ms": 75.9
+    },
+    {
+      "stage": "builder",
+      "config": "default-cold",
+      "today_ms": 8,
+      "new_ms": 41.3
+    },
+    {
+      "stage": "witness",
+      "config": "default-cold",
+      "today_ms": 76.3,
+      "new_ms": 68.7
+    },
+    {
+      "stage": "key",
+      "config": "default-cold",
+      "today_ms": 98,
+      "new_ms": 121.4
+    },
+    {
+      "stage": "setup",
+      "config": "default-cold",
+      "today_ms": 0,
+      "new_ms": 12.7
+    },
+    {
+      "stage": "parse",
+      "config": "default-cold",
+      "today_ms": 193.9,
+      "new_ms": 140.8
+    },
+    {
+      "stage": "serialize",
+      "config": "default-cold",
+      "today_ms": 0.4,
+      "new_ms": 0.5
+    },
+    {
+      "stage": "total",
+      "config": "default-cold",
+      "today_ms": 1751.3,
+      "new_ms": 877.1
+    },
+    {
+      "stage": "prove",
+      "config": "default-cold",
+      "today_ms": 1355,
+      "new_ms": 599
+    },
+    {
+      "stage": "beforeProve",
+      "config": "default-cold",
+      "today_ms": 396.9,
+      "new_ms": 277.6
+    },
+    {
+      "stage": "witnessTotal",
+      "config": "default-cold",
+      "today_ms": 84.5,
+      "new_ms": 109.6
+    },
+    {
+      "stage": "keyReady",
+      "config": "default-cold",
+      "today_ms": 291.3,
+      "new_ms": 265.9
+    },
+    {
+      "stage": "circuit",
+      "config": "default-warm",
+      "today_ms": 22,
+      "new_ms": 0
+    },
+    {
+      "stage": "builder",
+      "config": "default-warm",
+      "today_ms": 7.8,
+      "new_ms": 0
+    },
+    {
+      "stage": "witness",
+      "config": "default-warm",
+      "today_ms": 67.3,
+      "new_ms": 21.3
+    },
+    {
+      "stage": "key",
+      "config": "default-warm",
+      "today_ms": 109,
+      "new_ms": 0
+    },
+    {
+      "stage": "setup",
+      "config": "default-warm",
+      "today_ms": 0,
+      "new_ms": 0
+    },
+    {
+      "stage": "parse",
+      "config": "default-warm",
+      "today_ms": 13.5,
+      "new_ms": 10
+    },
+    {
+      "stage": "serialize",
+      "config": "default-warm",
+      "today_ms": 0.2,
+      "new_ms": 0.2
+    },
+    {
+      "stage": "total",
+      "config": "default-warm",
+      "today_ms": 1625.4,
+      "new_ms": 521.5
+    },
+    {
+      "stage": "prove",
+      "config": "default-warm",
+      "today_ms": 1421.4,
+      "new_ms": 486
+    },
+    {
+      "stage": "beforeProve",
+      "config": "default-warm",
+      "today_ms": 238.9,
+      "new_ms": 32
+    },
+    {
+      "stage": "witnessTotal",
+      "config": "default-warm",
+      "today_ms": 71.6,
+      "new_ms": 21.3
+    },
+    {
+      "stage": "keyReady",
+      "config": "default-warm",
+      "today_ms": 125.4,
+      "new_ms": 0
+    },
+    {
+      "stage": "key_load",
+      "config": "asset-raw",
+      "today_ms": 150.8,
+      "new_ms": 69.3
+    },
+    {
+      "stage": "circuit_load",
+      "config": "asset-raw",
+      "today_ms": 31.8,
+      "new_ms": 31.8
+    },
+    {
+      "stage": "key_setup",
+      "config": "asset-raw",
+      "today_ms": 26.9,
+      "new_ms": 16.9
+    },
+    {
+      "stage": "circuit_setup",
+      "config": "asset-raw",
+      "today_ms": 4.3,
+      "new_ms": 4.3
+    },
+    {
+      "stage": "key_ready",
+      "config": "asset-raw",
+      "today_ms": 177.2,
+      "new_ms": 87.2
+    },
+    {
+      "stage": "circuit_ready",
+      "config": "asset-raw",
+      "today_ms": 36.4,
+      "new_ms": 36.4
+    },
+    {
+      "stage": "key_load",
+      "config": "asset-gzip",
+      "today_ms": 285.1,
+      "new_ms": 75.2
+    },
+    {
+      "stage": "circuit_load",
+      "config": "asset-gzip",
+      "today_ms": 25.4,
+      "new_ms": 25.4
+    },
+    {
+      "stage": "key_setup",
+      "config": "asset-gzip",
+      "today_ms": 21.9,
+      "new_ms": 17.4
+    },
+    {
+      "stage": "circuit_setup",
+      "config": "asset-gzip",
+      "today_ms": 4,
+      "new_ms": 4
+    },
+    {
+      "stage": "key_ready",
+      "config": "asset-gzip",
+      "today_ms": 307,
+      "new_ms": 94.5
+    },
+    {
+      "stage": "circuit_ready",
+      "config": "asset-gzip",
+      "today_ms": 29.1,
+      "new_ms": 29.1
+    },
+    {
+      "stage": "key_load",
+      "config": "asset-br",
+      "today_ms": 144.9,
+      "new_ms": 82.7
+    },
+    {
+      "stage": "circuit_load",
+      "config": "asset-br",
+      "today_ms": 28.3,
+      "new_ms": 28.3
+    },
+    {
+      "stage": "key_setup",
+      "config": "asset-br",
+      "today_ms": 26.1,
+      "new_ms": 17.2
+    },
+    {
+      "stage": "circuit_setup",
+      "config": "asset-br",
+      "today_ms": 3.8,
+      "new_ms": 3.8
+    },
+    {
+      "stage": "key_ready",
+      "config": "asset-br",
+      "today_ms": 171,
+      "new_ms": 100.1
+    },
+    {
+      "stage": "circuit_ready",
+      "config": "asset-br",
+      "today_ms": 32.1,
+      "new_ms": 32.1
+    }
+  ],
+  "sizes": {
+    "circuit2.wasm": {
+      "raw": 3208099,
+      "gzip": 1091359,
+      "br": 956890
+    },
+    "circuit2.zkey": {
+      "raw": 16461496,
+      "gzip": 9679655,
+      "br": 9414094
+    },
+    "prover.wasm": {
+      "raw": 141679,
+      "gzip": 48406,
+      "br": 41784
+    },
+    "circuit2.wkey": {
+      "raw": 9640577,
+      "gzip": 9548680,
+      "br": 9478463
+    },
+    "e2e.wasm": {
+      "raw": 157955,
+      "gzip": 53153,
+      "br": 45958
+    }
+  },
+  "chromium": "153.0.8010.12",
+  "body_encoding": "gzip",
+  "workers": {
+    "4": [
+      4,
+      4
+    ],
+    "default": [
+      32,
+      8
+    ]
+  },
+  "samples_per_median": 5,
+  "point_compression": {
+    "points": 126151,
+    "ms": 2909.9,
+    "transfer_10_ms": 3278.5,
+    "transfer_50_ms": 701.1,
+    "bytes": 4036832
+  }
+}

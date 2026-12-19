@@ -1,0 +1,10 @@
+[package]
+name = "wisp_e2e"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+wasm-u128 = []
+
+[profile.test]
+opt-level = 2

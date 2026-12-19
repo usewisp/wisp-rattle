@@ -14,6 +14,7 @@ first to make it faster and lighter, then to prove it correct with Rattle's cont
 | [`groth16/`](groth16) | A Groth16 prover over BN254 that reads snarkjs proving keys and witnesses. Multi-threaded, with a WebAssembly build. No dependencies, no `unsafe`. | Proofs for WiSP's live circuit verify with snarkjs and match it byte for byte when the randomness is fixed. |
 | [`race/`](race) and [`page/`](page) | The prover race: today's prover against the new one, in your browser, on WiSP's live circuit. | Live at [usewisp.trade/rattle](https://usewisp.trade/rattle/) once deployed; every proof on both sides is checked by snarkjs. In real Chromium the new prover is 2.1x faster at 2, 4 and default worker counts. |
 | [`contracts/`](contracts) | The Rattle side: `.rt` sources with `requires`/`ensures` contracts and AnTT specifications for the buyback rules, the BN254 field and Poseidon. | Written, **not yet checked**: our Rattle toolchain is still bootstrapping. 33 contracts, 7 proofs with open holes, listed in the folder. |
+| [`e2e/`](e2e) | The whole wait for a private transfer, from pressing the button to the bytes the chain needs: circuit and key loading, witness, proving, encoding. One browser entry point, `prove(inputs)`, and a compact proving-key format. | In Chromium, every proof verified by snarkjs: 2.0x faster cold and 3.1x warm at browser defaults; 2.2x and 2.6x with 4 workers a side. |
 | [`scan/`](scan) | Finding your own notes among the pool's encrypted outputs, and rebuilding them: the wait before a private balance appears. No dependencies, no `unsafe`, WebAssembly build with a four-worker scanner. | Matches the reference SDK output for output on synthetic pools of 10,000 and 100,000, with no false positives. In Chromium: 100,000 outputs scanned in 33 ms against 4,105 ms today. |
 | [`poseidon/`](poseidon) | Note hashing: BN254 field arithmetic, circom-compatible Poseidon, note commitments, nullifiers and Merkle paths. No dependencies, no `unsafe`. | Matches the libraries WiSP ships today on 40,000 random hashes, 33 notes and 125 Merkle paths. |
 
@@ -44,6 +45,18 @@ Native, the form a phone or desktop app can ship, is 6.7x faster at 8 threads an
 | Verify one Merkle path | 3,354 µs | 888 µs | 465 µs |
 | Note commitment and nullifier | 745 µs | 213 µs | 86 µs |
 
+**Button to proof, in Chromium (milliseconds, lower is better)**
+
+| | Today | New | |
+|---|---:|---:|---:|
+| First proof after opening the page, 4 workers | 2,214 | 1,027 | 2.2x |
+| Later proofs, 4 workers | 2,170 | 826 | 2.6x |
+| First proof, browser defaults | 1,751 | 877 | 2.0x |
+| Later proofs, browser defaults | 1,625 | 522 | 3.1x |
+
+What did not pay off: the compact key is 9.6 MB against 16.5 MB raw, but the original compresses to about the same size in
+transit, so it saves parsing and memory, not download. Point compression cost more time than the bytes it saved.
+
 **Finding your notes (scanning 100,000 encrypted pool outputs, lower is better)**
 
 | | Today | New, browser build (4 workers) | New, native (1 thread) |
@@ -66,6 +79,8 @@ folder's README has the exact commands and the raw samples.
 - **19 Dec, 14:50 UTC.** Prover: threads and a WebAssembly build. Note hashing: 3.9x faster than today's in WebAssembly.
 - **19 Dec, 15:30 UTC.** The race page: both provers in a real browser, 2.1x. Contracts drafted for the Rattle compiler.
 - **19 Dec, 16:10 UTC.** Note scanning: 100,000 pool outputs in 33 ms in the browser, against 4.1 s today.
+- **19 Dec, 16:25 UTC.** Button to proof: the whole wait measured stage by stage, 2.0x to 3.1x end to end.
+- **In progress.** A faster browser prover with tables precomputed from the proving key; a Merkle tree the wallet keeps itself.
 - **In progress.** Hardening: constant-time arithmetic where secrets are involved, fuzzing, a panic-freedom inventory.
 - **In progress.** The whole "press the button to proof in hand" path, with a compact proving key.
 

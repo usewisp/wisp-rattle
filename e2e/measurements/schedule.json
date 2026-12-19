@@ -1,0 +1,164 @@
+[
+  {
+    "count": 4,
+    "times": {
+      "strided": 836.9,
+      "queued": 728.9
+    },
+    "samples": [
+      {
+        "queued": {
+          "prove": 841.3999999761581,
+          "elapsed": 850.1999999880791,
+          "verified": true
+        },
+        "strided": {
+          "prove": 1085.8999999761581,
+          "elapsed": 1118.8999999761581,
+          "verified": true
+        }
+      },
+      {
+        "strided": {
+          "prove": 785.3000000119209,
+          "elapsed": 801.8999999761581,
+          "verified": true
+        },
+        "queued": {
+          "prove": 733,
+          "elapsed": 738.3999999761581,
+          "verified": true
+        }
+      },
+      {
+        "queued": {
+          "prove": 723.8999999761581,
+          "elapsed": 730.1999999880791,
+          "verified": true
+        },
+        "strided": {
+          "prove": 950.3000000119209,
+          "elapsed": 967.6999999880791,
+          "verified": true
+        }
+      },
+      {
+        "strided": {
+          "prove": 949.2999999523163,
+          "elapsed": 964.5,
+          "verified": true
+        },
+        "queued": {
+          "prove": 772.5,
+          "elapsed": 778.6000000238419,
+          "verified": true
+        }
+      },
+      {
+        "queued": {
+          "prove": 699.2000000476837,
+          "elapsed": 704.8000000119209,
+          "verified": true
+        },
+        "strided": {
+          "prove": 835.5999999642372,
+          "elapsed": 854.0999999642372,
+          "verified": true
+        }
+      },
+      {
+        "strided": {
+          "prove": 836.8999999761581,
+          "elapsed": 855.6999999880791,
+          "verified": true
+        },
+        "queued": {
+          "prove": 728.8999999761581,
+          "elapsed": 736.0999999642372,
+          "verified": true
+        }
+      }
+    ]
+  },
+  {
+    "count": 8,
+    "times": {
+      "strided": 567.3,
+      "queued": 454.4
+    },
+    "samples": [
+      {
+        "queued": {
+          "prove": 521.1999999880791,
+          "elapsed": 529.8999999761581,
+          "verified": true
+        },
+        "strided": {
+          "prove": 712.7000000476837,
+          "elapsed": 756,
+          "verified": true
+        }
+      },
+      {
+        "strided": {
+          "prove": 582.6999999880791,
+          "elapsed": 612.1999999880791,
+          "verified": true
+        },
+        "queued": {
+          "prove": 414.39999997615814,
+          "elapsed": 424.19999998807907,
+          "verified": true
+        }
+      },
+      {
+        "queued": {
+          "prove": 439.69999998807907,
+          "elapsed": 449.69999998807907,
+          "verified": true
+        },
+        "strided": {
+          "prove": 561.2000000476837,
+          "elapsed": 590.7000000476837,
+          "verified": true
+        }
+      },
+      {
+        "strided": {
+          "prove": 563.2000000476837,
+          "elapsed": 591.2000000476837,
+          "verified": true
+        },
+        "queued": {
+          "prove": 454.39999997615814,
+          "elapsed": 463.60000002384186,
+          "verified": true
+        }
+      },
+      {
+        "queued": {
+          "prove": 455.69999998807907,
+          "elapsed": 465.0999999642372,
+          "verified": true
+        },
+        "strided": {
+          "prove": 604.6999999880791,
+          "elapsed": 635.0999999642372,
+          "verified": true
+        }
+      },
+      {
+        "strided": {
+          "prove": 567.3000000119209,
+          "elapsed": 595.8000000119209,
+          "verified": true
+        },
+        "queued": {
+          "prove": 510,
+          "elapsed": 520.8999999761581,
+          "verified": true
+        }
+      }
+    ]
+  }
+]
