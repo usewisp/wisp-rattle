@@ -1,0 +1,37 @@
+[
+  {
+    "item": "Chained hash (decimal)",
+    "unit": "µs",
+    "reference": 144.141,
+    "ours_native": 13.612,
+    "ours_wasm": 36.636
+  },
+  {
+    "item": "Chained hash (raw Fr, reference BN proxy)",
+    "unit": "µs",
+    "reference": 144.104,
+    "ours_native": 12.177,
+    "ours_wasm": 33.928
+  },
+  {
+    "item": "Tree build (4096 leaves, depth 26)",
+    "unit": "ms",
+    "reference": 559.62885,
+    "ours_native": 71.749245,
+    "ours_wasm": 130.65631
+  },
+  {
+    "item": "One path verification",
+    "unit": "µs",
+    "reference": 3354.448,
+    "ours_native": 465.361,
+    "ours_wasm": 888.294
+  },
+  {
+    "item": "Note commitment + nullifier",
+    "unit": "µs",
+    "reference": 744.992,
+    "ours_native": 85.76,
+    "ours_wasm": 213.118
+  }
+]

@@ -5,7 +5,8 @@ fn fixed() {
     let load = |name| std::fs::read(std::env::var(name).unwrap()).unwrap();
     let key = zkey::parse(&load("CIRCUIT_ZKEY")).unwrap();
     let witness = wtns::parse(&load("TEST_WTNS")).unwrap();
-    for threads in [1, 2, 4, 8] {
+    assert!(prove_with_threads(&key, &witness, Fr::ONE, Fr::ONE, 0).is_err());
+    for threads in 1..=8 {
         let p = prove_with_threads(
             &key,
             &witness,

@@ -1,0 +1,14 @@
+{"dir":"run/native-1","verified":true,"signals":7}
+{"dir":"run/native-2","verified":true,"signals":7}
+{"dir":"run/native-4","verified":true,"signals":7}
+{"dir":"run/native-8","verified":true,"signals":7}
+{"dir":"run/wasm-1","verified":true,"signals":7}
+{"dir":"run/wasm-2","verified":true,"signals":7}
+{"dir":"run/wasm-4","verified":true,"signals":7}
+{"dir":"run/wasm-8","verified":true,"signals":7}
+{"dir":"run/wasm-wide","verified":true,"signals":7}
+{"dir":"run/wasm-narrow","verified":true,"signals":7}
+{"dir":"run/coarse-1","verified":true,"signals":7}
+{"dir":"run/coarse-2","verified":true,"signals":7}
+{"dir":"run/coarse-4","verified":true,"signals":7}
+{"dir":"run/coarse-8","verified":true,"signals":7}

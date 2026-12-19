@@ -31,7 +31,7 @@ pub(crate) fn reduce(a: Words, p: Words) -> Words {
 // (t + a * digit + m * p) / 2^64, choosing m to cancel the low word.
 // t stays below 2p for reduced inputs, or 3p for the Fq2 sums. Both fit.
 // Each multiply-add is bounded by (2^64-1)^2 + 2*(2^64-1).
-#[cfg(any(not(target_arch="wasm32"), feature="wasm-u128"))]
+#[cfg(any(not(target_arch = "wasm32"), feature = "wasm-u128"))]
 #[inline(always)]
 pub(crate) fn mont(a: Words, b: Words, p: Words, inv: u64) -> Words {
     let mut t = [0; 4];
@@ -57,7 +57,7 @@ pub(crate) fn mont(a: Words, b: Words, p: Words, inv: u64) -> Words {
 // Six off-diagonal products, doubled together, plus the four diagonal
 // squares. The full square is below p². REDC adds less than p*2^256,
 // so the discarded ninth limb is always zero.
-#[cfg(any(not(target_arch="wasm32"), feature="wasm-u128"))]
+#[cfg(any(not(target_arch = "wasm32"), feature = "wasm-u128"))]
 #[inline(always)]
 pub(crate) fn square(a: Words, p: Words, inv: u64) -> Words {
     let mut t = [0u64; 8];
@@ -99,42 +99,47 @@ pub(crate) fn square(a: Words, p: Words, inv: u64) -> Words {
 
 // Same R = 2^256 as the native path. Eight 32-bit digits keep every
 // product plus accumulator plus carry within one wasm i64.
-#[cfg(all(target_arch="wasm32",not(feature="wasm-u128")))]
+#[cfg(all(target_arch = "wasm32", not(feature = "wasm-u128")))]
 #[inline(always)]
-pub(crate) fn mont(a:Words,b:Words,p:Words,inv:u64)->Words{
-    fn split(a:Words)->[u32;8] {
-        let mut d=[0;8];
-        for i in 0..4 {d[2*i]=a[i] as u32; d[2*i+1]=(a[i]>>32) as u32;}
+pub(crate) fn mont(a: Words, b: Words, p: Words, inv: u64) -> Words {
+    fn split(a: Words) -> [u32; 8] {
+        let mut d = [0; 8];
+        for i in 0..4 {
+            d[2 * i] = a[i] as u32;
+            d[2 * i + 1] = (a[i] >> 32) as u32;
+        }
         d
     }
-    let a=split(a);
-    let modulus=split(p);
-    let mut t=[0u32;8];
+    let a = split(a);
+    let modulus = split(p);
+    let mut t = [0u32; 8];
     for digit in split(b) {
-        let mut c=0u64;
+        let mut c = 0u64;
         for j in 0..8 {
-            let v=a[j] as u64 * digit as u64+t[j] as u64+c;
-            t[j]=v as u32;
-            c=v>>32;
+            let v = a[j] as u64 * digit as u64 + t[j] as u64 + c;
+            t[j] = v as u32;
+            c = v >> 32;
         }
-        let m=t[0].wrapping_mul(inv as u32) as u64;
-        let mut d=(m*modulus[0] as u64+t[0] as u64)>>32;
+        let m = t[0].wrapping_mul(inv as u32) as u64;
+        let mut d = (m * modulus[0] as u64 + t[0] as u64) >> 32;
         for j in 1..8 {
-            let v=m*modulus[j] as u64+t[j] as u64+d;
-            t[j-1]=v as u32;
-            d=v>>32;
+            let v = m * modulus[j] as u64 + t[j] as u64 + d;
+            t[j - 1] = v as u32;
+            d = v >> 32;
         }
-        t[7]=(c+d) as u32;
+        t[7] = (c + d) as u32;
     }
-    let mut out=[0;4];
-    for i in 0..4 {out[i]=t[2*i] as u64 | ((t[2*i+1] as u64)<<32);}
-    reduce(out,p)
+    let mut out = [0; 4];
+    for i in 0..4 {
+        out[i] = t[2 * i] as u64 | ((t[2 * i + 1] as u64) << 32);
+    }
+    reduce(out, p)
 }
 
-#[cfg(all(target_arch="wasm32",not(feature="wasm-u128")))]
+#[cfg(all(target_arch = "wasm32", not(feature = "wasm-u128")))]
 #[inline(always)]
-pub(crate) fn square(a:Words,p:Words,inv:u64)->Words{
-    mont(a,a,p,inv)
+pub(crate) fn square(a: Words, p: Words, inv: u64) -> Words {
+    mont(a, a, p, inv)
 }
 
 pub(crate) fn decode(bytes: &[u8]) -> Option<Words> {

@@ -64,4 +64,4 @@ const summary = times.map((key,i) => {
 record('summary',summary)
 console.log('Matched baseline chain, tree parameters, roots, proofs, notes and medians for 20 runs')
 console.table([reference,native,scalar,simd].map(r=>({name:r.variant ?? r.impl,
-  ...Object.fromEntries(times.map(t=>[t,r[t] ?? r.bn_ns_per_hash]))})))
+  ...Object.fromEntries(times.map(t=>[t,r[t]])),bn_ns_per_hash:r.bn_ns_per_hash})))

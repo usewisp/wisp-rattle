@@ -1,0 +1,72 @@
+[
+  {
+    "config": "snarkjs 1 worker",
+    "prove_ms": 4641.801,
+    "peak_rss_mib": 314.637
+  },
+  {
+    "config": "snarkjs 2 workers",
+    "prove_ms": 2480.023,
+    "peak_rss_mib": 432.52
+  },
+  {
+    "config": "snarkjs 4 workers",
+    "prove_ms": 1446.56,
+    "peak_rss_mib": 626.918
+  },
+  {
+    "config": "snarkjs 8 workers",
+    "prove_ms": 933.182,
+    "peak_rss_mib": 1003.238
+  },
+  {
+    "config": "snarkjs singleThread",
+    "prove_ms": 4598.012,
+    "peak_rss_mib": 271.328
+  },
+  {
+    "config": "native 1 thread",
+    "prove_ms": 833.237,
+    "peak_rss_mib": 44.91
+  },
+  {
+    "config": "native 2 threads",
+    "prove_ms": 434.726,
+    "peak_rss_mib": 46.109
+  },
+  {
+    "config": "native 4 threads",
+    "prove_ms": 255.067,
+    "peak_rss_mib": 49.512
+  },
+  {
+    "config": "native 8 threads",
+    "prove_ms": 138.896,
+    "peak_rss_mib": 55.516
+  },
+  {
+    "config": "wasm 1 thread",
+    "prove_ms": 2383.027,
+    "peak_rss_mib": 116.313
+  },
+  {
+    "config": "wasm 2 workers",
+    "prove_ms": 1272.193,
+    "peak_rss_mib": 341.777
+  },
+  {
+    "config": "wasm 4 workers",
+    "prove_ms": 797.633,
+    "peak_rss_mib": 451.723
+  },
+  {
+    "config": "wasm 8 workers",
+    "prove_ms": 481.229,
+    "peak_rss_mib": 672.121
+  },
+  {
+    "config": "wasm 1 thread u128",
+    "prove_ms": 3891.58,
+    "peak_rss_mib": 117.883
+  }
+]
