@@ -1,6 +1,12 @@
 # WiSP in Rattle
 
-WiSP is moving its zero-knowledge code to [Rattle](https://github.com/anthropics/rattle), the verified, Rust-like language
+**[usewisp.trade](https://usewisp.trade)** · private trading on Solana
+
+**$WiSP** `USEu5qroduzuvrSZfvs3xM1MwyU83joapQF5LMyWiSP`
+
+X [@WiSPzk](https://x.com/WiSPzk)
+
+WiSP's zero-knowledge code is being rewritten for [Rattle](https://github.com/anthropics/rattle), the verified, Rust-like language
 Anthropic released on 17 December 2026. This repository is that work, in the open, as it happens.
 
 WiSP's private balance runs on zero-knowledge proofs made on your own device. Today that code is a mix of JavaScript and
