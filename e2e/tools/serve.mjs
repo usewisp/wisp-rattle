@@ -53,8 +53,8 @@ export async function serve(final=false, timed=true) {
     files.set('/'+name,files.get('/gzip/'+name));
   }
   const release='wasm/target/wasm32-unknown-unknown/release/';
-  asset('circuit2.wasm','../../ref/circuit2.wasm');
-  asset('circuit2.zkey','../../ref/circuit2.zkey');
+  asset('circuit2.wasm','circuit2.wasm');
+  asset('circuit2.zkey','circuit2.zkey');
   asset('prover.wasm','../groth16/'+release+'wisp_wasm.wasm');
   if(final) {
     asset('circuit2.wkey','target/circuit2.wkey');
