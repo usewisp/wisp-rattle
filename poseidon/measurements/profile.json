@@ -1,0 +1,13 @@
+{
+  "unit": "ns",
+  "samples": 5,
+  "items": ["828 multiplies", "162 squares", "195 constant additions", "65 dense MDS", "81 fifth powers", "decimal parse", "decimal format", "string allocation, copy and drop", "hash2"],
+  "before": {
+    "native": [13506,2594,439,12816,3967,163,134,10,17603],
+    "wasm": [77530,14742,628,60038,22050,1058,449,15,79177]
+  },
+  "after": {
+    "native": [13719,2842,448,12056,4042,89,114,11,10416],
+    "wasm": [71284,8220,648,40869,12397,261,279,15,30685]
+  }
+}

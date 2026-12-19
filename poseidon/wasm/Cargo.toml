@@ -1,0 +1,19 @@
+[package]
+name = "wisp_poseidon_wasm"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wisp_poseidon = { path = ".." }
+
+[profile.release]
+lto = true
+opt-level = 3
+codegen-units = 1
+
+[features]
+wide-mul = ["wisp_poseidon/wide-mul"]

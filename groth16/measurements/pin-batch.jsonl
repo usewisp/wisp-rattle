@@ -1,0 +1,1 @@
+{"impl":"wisp_groth16","threads":1,"warmups":1,"runs":5,"parse_ms":9.881,"prove_ms":955.722,"peak_rss_kib":47064,"parse_samples_ms":[9.062801, 12.623321, 9.880635, 9.657234, 10.256852],"prove_samples_ms":[964.47361, 809.288781, 955.721914, 824.723805, 996.998616]}
