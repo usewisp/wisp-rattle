@@ -1,0 +1,770 @@
+[
+  {
+    "host": "node",
+    "kind": "sdk",
+    "n": 10000,
+    "base": 0,
+    "mode": "paced",
+    "requests": 164,
+    "bytes": 1851883,
+    "identifying": 6,
+    "indices": 5,
+    "proofs": 1,
+    "rpc": 79,
+    "nullifiers": 91,
+    "ranges": 79,
+    "peakMiB": 420.6328125,
+    "balanceMs": 9050.460053,
+    "spendMs": 9102.245651
+  },
+  {
+    "host": "node",
+    "kind": "sync",
+    "n": 10000,
+    "base": 0,
+    "mode": "paced",
+    "requests": 2,
+    "bytes": 1295852,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 6,
+    "ranges": 1,
+    "peakMiB": 173.32421875,
+    "balanceMs": 534.616542,
+    "spendMs": 539.74719
+  },
+  {
+    "host": "chromium",
+    "kind": "sdk",
+    "n": 10000,
+    "base": 0,
+    "mode": "paced",
+    "requests": 164,
+    "bytes": 1851883,
+    "identifying": 6,
+    "indices": 5,
+    "proofs": 1,
+    "rpc": 79,
+    "nullifiers": 91,
+    "ranges": 79,
+    "peakMiB": 261.66015625,
+    "balanceMs": 9596.5,
+    "spendMs": 9648.400000035763
+  },
+  {
+    "host": "chromium",
+    "kind": "sync",
+    "n": 10000,
+    "base": 0,
+    "mode": "paced",
+    "requests": 2,
+    "bytes": 1295852,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 6,
+    "ranges": 1,
+    "peakMiB": 229.79296875,
+    "balanceMs": 460.10000002384186,
+    "spendMs": 460.30000001192093
+  },
+  {
+    "host": "node",
+    "kind": "sdk",
+    "n": 11000,
+    "base": 10000,
+    "mode": "paced",
+    "requests": 19,
+    "bytes": 198597,
+    "identifying": 3,
+    "indices": 2,
+    "proofs": 1,
+    "rpc": 8,
+    "nullifiers": 32,
+    "ranges": 8,
+    "peakMiB": 394.78515625,
+    "balanceMs": 1126.815366,
+    "spendMs": 1178.676755
+  },
+  {
+    "host": "node",
+    "kind": "sync",
+    "n": 11000,
+    "base": 10000,
+    "mode": "paced",
+    "requests": 2,
+    "bytes": 131764,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 8,
+    "ranges": 1,
+    "peakMiB": 170.421875,
+    "balanceMs": 232.558537,
+    "spendMs": 237.60828300000003
+  },
+  {
+    "host": "chromium",
+    "kind": "sdk",
+    "n": 11000,
+    "base": 10000,
+    "mode": "paced",
+    "requests": 19,
+    "bytes": 198597,
+    "identifying": 3,
+    "indices": 2,
+    "proofs": 1,
+    "rpc": 8,
+    "nullifiers": 32,
+    "ranges": 8,
+    "peakMiB": 470.62890625,
+    "balanceMs": 1169.199999988079,
+    "spendMs": 1221.199999988079
+  },
+  {
+    "host": "chromium",
+    "kind": "sync",
+    "n": 11000,
+    "base": 10000,
+    "mode": "paced",
+    "requests": 2,
+    "bytes": 131764,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 8,
+    "ranges": 1,
+    "peakMiB": 229.51171875,
+    "balanceMs": 182,
+    "spendMs": 182.10000002384186
+  },
+  {
+    "host": "node",
+    "kind": "sdk",
+    "n": 10000,
+    "base": 0,
+    "mode": "virtual",
+    "requests": 164,
+    "bytes": 1851883,
+    "identifying": 6,
+    "indices": 5,
+    "proofs": 1,
+    "rpc": 79,
+    "nullifiers": 91,
+    "ranges": 79,
+    "peakMiB": 378.6484375,
+    "balanceMs": 563.383015,
+    "spendMs": 563.6505950000001,
+    "model50": {
+      "balanceMs": 9008.587655,
+      "spendMs": 9059.951874999999
+    },
+    "model150": {
+      "balanceMs": 26489.406215,
+      "spendMs": 26645.156994999998
+    }
+  },
+  {
+    "host": "node",
+    "kind": "sync",
+    "n": 10000,
+    "base": 0,
+    "mode": "virtual",
+    "requests": 2,
+    "bytes": 1295852,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 6,
+    "ranges": 1,
+    "peakMiB": 176.97265625,
+    "balanceMs": 208.846202,
+    "spendMs": 214.21493200000003,
+    "model50": {
+      "balanceMs": 516.1825220000001,
+      "spendMs": 521.551252
+    },
+    "model150": {
+      "balanceMs": 1545.527802,
+      "spendMs": 1550.8965320000002
+    }
+  },
+  {
+    "host": "chromium",
+    "kind": "sdk",
+    "n": 10000,
+    "base": 0,
+    "mode": "virtual",
+    "requests": 164,
+    "bytes": 1851883,
+    "identifying": 6,
+    "indices": 5,
+    "proofs": 1,
+    "rpc": 79,
+    "nullifiers": 91,
+    "ranges": 79,
+    "peakMiB": 494.0859375,
+    "balanceMs": 852.9000000357628,
+    "spendMs": 853.2000000476837,
+    "model50": {
+      "balanceMs": 9298.104640035763,
+      "spendMs": 9349.501280047683
+    },
+    "model150": {
+      "balanceMs": 26778.923200035762,
+      "spendMs": 26934.706400047682
+    }
+  },
+  {
+    "host": "chromium",
+    "kind": "sync",
+    "n": 10000,
+    "base": 0,
+    "mode": "virtual",
+    "requests": 2,
+    "bytes": 1295852,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 6,
+    "ranges": 1,
+    "peakMiB": 229.66796875,
+    "balanceMs": 176.5,
+    "spendMs": 176.69999998807907,
+    "model50": {
+      "balanceMs": 483.83632,
+      "spendMs": 484.0363199880791
+    },
+    "model150": {
+      "balanceMs": 1513.1816000000001,
+      "spendMs": 1513.3815999880792
+    }
+  },
+  {
+    "host": "node",
+    "kind": "sdk",
+    "n": 11000,
+    "base": 10000,
+    "mode": "virtual",
+    "requests": 19,
+    "bytes": 198597,
+    "identifying": 3,
+    "indices": 2,
+    "proofs": 1,
+    "rpc": 8,
+    "nullifiers": 32,
+    "ranges": 8,
+    "peakMiB": 235.58984375,
+    "balanceMs": 166.663637,
+    "spendMs": 167.00023799999997,
+    "model50": {
+      "balanceMs": 1096.9841170000002,
+      "spendMs": 1148.775758
+    },
+    "model150": {
+      "balanceMs": 3018.2660370000003,
+      "spendMs": 3175.877838
+    }
+  },
+  {
+    "host": "node",
+    "kind": "sync",
+    "n": 11000,
+    "base": 10000,
+    "mode": "virtual",
+    "requests": 2,
+    "bytes": 131764,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 8,
+    "ranges": 1,
+    "peakMiB": 170.90234375,
+    "balanceMs": 106.72028,
+    "spendMs": 110.99556799999999,
+    "model50": {
+      "balanceMs": 227.80252000000002,
+      "spendMs": 232.077808
+    },
+    "model150": {
+      "balanceMs": 512.13148,
+      "spendMs": 516.406768
+    }
+  },
+  {
+    "host": "chromium",
+    "kind": "sdk",
+    "n": 11000,
+    "base": 10000,
+    "mode": "virtual",
+    "requests": 19,
+    "bytes": 198597,
+    "identifying": 3,
+    "indices": 2,
+    "proofs": 1,
+    "rpc": 8,
+    "nullifiers": 32,
+    "ranges": 8,
+    "peakMiB": 330.0703125,
+    "balanceMs": 208.89999997615814,
+    "spendMs": 209.19999998807907,
+    "model50": {
+      "balanceMs": 1139.2204799761582,
+      "spendMs": 1190.975519988079
+    },
+    "model150": {
+      "balanceMs": 3060.5023999761584,
+      "spendMs": 3218.077599988079
+    }
+  },
+  {
+    "host": "chromium",
+    "kind": "sync",
+    "n": 11000,
+    "base": 10000,
+    "mode": "virtual",
+    "requests": 2,
+    "bytes": 131764,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 8,
+    "ranges": 1,
+    "peakMiB": 229.65625,
+    "balanceMs": 63.30000001192093,
+    "spendMs": 63.5,
+    "model50": {
+      "balanceMs": 184.38224001192094,
+      "spendMs": 184.58224
+    },
+    "model150": {
+      "balanceMs": 468.71120001192094,
+      "spendMs": 468.9112
+    }
+  },
+  {
+    "host": "node",
+    "kind": "sdk",
+    "n": 100000,
+    "base": 0,
+    "mode": "virtual",
+    "requests": 1575,
+    "bytes": 18632293,
+    "identifying": 11,
+    "indices": 10,
+    "proofs": 1,
+    "rpc": 782,
+    "nullifiers": 799,
+    "ranges": 782,
+    "peakMiB": 462.3046875,
+    "balanceMs": 3445.86913,
+    "spendMs": 3446.1071899999997,
+    "model50": {
+      "balanceMs": 85125.93905,
+      "spendMs": 85177.27407
+    },
+    "model150": {
+      "balanceMs": 254446.21873000002,
+      "spendMs": 254601.94159
+    }
+  },
+  {
+    "host": "node",
+    "kind": "sync",
+    "n": 100000,
+    "base": 0,
+    "mode": "virtual",
+    "requests": 5,
+    "bytes": 13050725,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 11,
+    "ranges": 4,
+    "peakMiB": 250.984375,
+    "balanceMs": 1357.165282,
+    "spendMs": 1362.890623,
+    "model50": {
+      "balanceMs": 3695.281282,
+      "spendMs": 3701.006623
+    },
+    "model150": {
+      "balanceMs": 12547.745282,
+      "spendMs": 12553.470623000001
+    }
+  },
+  {
+    "host": "chromium",
+    "kind": "sdk",
+    "n": 100000,
+    "base": 0,
+    "mode": "virtual",
+    "requests": 1575,
+    "bytes": 18632293,
+    "identifying": 11,
+    "indices": 10,
+    "proofs": 1,
+    "rpc": 782,
+    "nullifiers": 799,
+    "ranges": 782,
+    "peakMiB": 620.63671875,
+    "balanceMs": 6143.100000023842,
+    "spendMs": 6143.399999976158,
+    "model50": {
+      "balanceMs": 87823.16992002384,
+      "spendMs": 87874.56687997616
+    },
+    "model150": {
+      "balanceMs": 257143.44960002386,
+      "spendMs": 257299.23439997615
+    }
+  },
+  {
+    "host": "chromium",
+    "kind": "sync",
+    "n": 100000,
+    "base": 0,
+    "mode": "virtual",
+    "requests": 5,
+    "bytes": 13050725,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 11,
+    "ranges": 4,
+    "peakMiB": 265.37890625,
+    "balanceMs": 1065.300000011921,
+    "spendMs": 1065.5,
+    "model50": {
+      "balanceMs": 3403.416000011921,
+      "spendMs": 3403.616
+    },
+    "model150": {
+      "balanceMs": 12255.88000001192,
+      "spendMs": 12256.08
+    }
+  },
+  {
+    "host": "node",
+    "kind": "sdk",
+    "n": 101000,
+    "base": 100000,
+    "mode": "virtual",
+    "requests": 19,
+    "bytes": 200625,
+    "identifying": 3,
+    "indices": 2,
+    "proofs": 1,
+    "rpc": 8,
+    "nullifiers": 32,
+    "ranges": 8,
+    "peakMiB": 227.01953125,
+    "balanceMs": 157.90515000000005,
+    "spendMs": 158.17740500000002,
+    "model50": {
+      "balanceMs": 1088.55043,
+      "spendMs": 1140.2774049999998
+    },
+    "model150": {
+      "balanceMs": 3011.13155,
+      "spendMs": 3168.677405
+    }
+  },
+  {
+    "host": "node",
+    "kind": "sync",
+    "n": 101000,
+    "base": 100000,
+    "mode": "virtual",
+    "requests": 2,
+    "bytes": 133546,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 13,
+    "ranges": 1,
+    "peakMiB": 167.76171875,
+    "balanceMs": 109.39130300000005,
+    "spendMs": 113.86041800000004,
+    "model50": {
+      "balanceMs": 230.75866300000004,
+      "spendMs": 235.22777800000003
+    },
+    "model150": {
+      "balanceMs": 516.228103,
+      "spendMs": 520.697218
+    }
+  },
+  {
+    "host": "chromium",
+    "kind": "sdk",
+    "n": 101000,
+    "base": 100000,
+    "mode": "virtual",
+    "requests": 19,
+    "bytes": 200625,
+    "identifying": 3,
+    "indices": 2,
+    "proofs": 1,
+    "rpc": 8,
+    "nullifiers": 32,
+    "ranges": 8,
+    "peakMiB": 332.11328125,
+    "balanceMs": 204.0999999642372,
+    "spendMs": 204.19999998807907,
+    "model50": {
+      "balanceMs": 1134.7452799642372,
+      "spendMs": 1186.299999988079
+    },
+    "model150": {
+      "balanceMs": 3057.326399964237,
+      "spendMs": 3214.699999988079
+    }
+  },
+  {
+    "host": "chromium",
+    "kind": "sync",
+    "n": 101000,
+    "base": 100000,
+    "mode": "virtual",
+    "requests": 2,
+    "bytes": 133546,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 13,
+    "ranges": 1,
+    "peakMiB": 229.9609375,
+    "balanceMs": 51.30000001192093,
+    "spendMs": 51.60000002384186,
+    "model50": {
+      "balanceMs": 172.66736001192092,
+      "spendMs": 172.96736002384185
+    },
+    "model150": {
+      "balanceMs": 458.1368000119209,
+      "spendMs": 458.43680002384184
+    }
+  },
+  {
+    "host": "node",
+    "kind": "sdk",
+    "n": 1000000,
+    "base": 0,
+    "mode": "virtual",
+    "requests": 15642,
+    "bytes": 188239990,
+    "identifying": 16,
+    "indices": 15,
+    "proofs": 1,
+    "rpc": 7813,
+    "nullifiers": 7835,
+    "ranges": 7813,
+    "peakMiB": 748.1796875,
+    "balanceMs": 33798.722777,
+    "spendMs": 33798.967636,
+    "model50": {
+      "balanceMs": 845966.024377,
+      "spendMs": 846017.366036
+    },
+    "model150": {
+      "balanceMs": 2530535.230777,
+      "spendMs": 2530690.959636
+    }
+  },
+  {
+    "host": "node",
+    "kind": "sync",
+    "n": 1000000,
+    "base": 0,
+    "mode": "virtual",
+    "requests": 32,
+    "bytes": 131492371,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 16,
+    "ranges": 31,
+    "peakMiB": 439.703125,
+    "balanceMs": 12191.379537,
+    "spendMs": 12198.292092,
+    "model50": {
+      "balanceMs": 34830.158897,
+      "spendMs": 34837.071452000004
+    },
+    "model150": {
+      "balanceMs": 122185.27633700002,
+      "spendMs": 122192.18889200002
+    }
+  },
+  {
+    "host": "chromium",
+    "kind": "sdk",
+    "n": 1000000,
+    "base": 0,
+    "mode": "virtual",
+    "requests": 15642,
+    "bytes": 188239990,
+    "identifying": 16,
+    "indices": 15,
+    "proofs": 1,
+    "rpc": 7813,
+    "nullifiers": 7835,
+    "ranges": 7813,
+    "peakMiB": 2281.65234375,
+    "balanceMs": 63535.09999996424,
+    "spendMs": 63535.39999997616,
+    "model50": {
+      "balanceMs": 875702.4015999642,
+      "spendMs": 875753.7983999761
+    },
+    "model150": {
+      "balanceMs": 2560271.607999964,
+      "spendMs": 2560427.3919999762
+    }
+  },
+  {
+    "host": "chromium",
+    "kind": "sync",
+    "n": 1000000,
+    "base": 0,
+    "mode": "virtual",
+    "requests": 32,
+    "bytes": 131492371,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 16,
+    "ranges": 31,
+    "peakMiB": 1030.77734375,
+    "balanceMs": 12492,
+    "spendMs": 12492.199999988079,
+    "model50": {
+      "balanceMs": 35130.77936,
+      "spendMs": 35130.97935998808
+    },
+    "model150": {
+      "balanceMs": 122485.89680000002,
+      "spendMs": 122486.0967999881
+    }
+  },
+  {
+    "host": "node",
+    "kind": "sdk",
+    "n": 1001000,
+    "base": 1000000,
+    "mode": "virtual",
+    "requests": 19,
+    "bytes": 202644,
+    "identifying": 3,
+    "indices": 2,
+    "proofs": 1,
+    "rpc": 8,
+    "nullifiers": 32,
+    "ranges": 8,
+    "peakMiB": 221.984375,
+    "balanceMs": 155.76610700000003,
+    "spendMs": 156.06946500000004,
+    "model50": {
+      "balanceMs": 1086.734907,
+      "spendMs": 1138.492505
+    },
+    "model150": {
+      "balanceMs": 3010.610107,
+      "spendMs": 3168.184665
+    }
+  },
+  {
+    "host": "node",
+    "kind": "sync",
+    "n": 1001000,
+    "base": 1000000,
+    "mode": "virtual",
+    "requests": 2,
+    "bytes": 135327,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 18,
+    "ranges": 1,
+    "peakMiB": 170.87890625,
+    "balanceMs": 155.36249699999996,
+    "spendMs": 161.69853999999998,
+    "model50": {
+      "balanceMs": 277.01481699999994,
+      "spendMs": 283.35085999999995
+    },
+    "model150": {
+      "balanceMs": 563.624097,
+      "spendMs": 569.96014
+    }
+  },
+  {
+    "host": "chromium",
+    "kind": "sdk",
+    "n": 1001000,
+    "base": 1000000,
+    "mode": "virtual",
+    "requests": 19,
+    "bytes": 202644,
+    "identifying": 3,
+    "indices": 2,
+    "proofs": 1,
+    "rpc": 8,
+    "nullifiers": 32,
+    "ranges": 8,
+    "peakMiB": 332.25,
+    "balanceMs": 230.89999997615814,
+    "spendMs": 231.0999999642372,
+    "model50": {
+      "balanceMs": 1161.8687999761582,
+      "spendMs": 1213.5230399642371
+    },
+    "model150": {
+      "balanceMs": 3085.743999976158,
+      "spendMs": 3243.2151999642374
+    }
+  },
+  {
+    "host": "chromium",
+    "kind": "sync",
+    "n": 1001000,
+    "base": 1000000,
+    "mode": "virtual",
+    "requests": 2,
+    "bytes": 135327,
+    "identifying": 0,
+    "indices": 0,
+    "proofs": 0,
+    "rpc": 1,
+    "nullifiers": 18,
+    "ranges": 1,
+    "peakMiB": 229.53125,
+    "balanceMs": 65.59999996423721,
+    "spendMs": 65.79999995231628,
+    "model50": {
+      "balanceMs": 187.25231996423722,
+      "spendMs": 187.4523199523163
+    },
+    "model150": {
+      "balanceMs": 473.8615999642372,
+      "spendMs": 474.06159995231627
+    }
+  }
+]

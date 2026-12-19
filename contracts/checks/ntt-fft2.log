@@ -1,0 +1,32 @@
+[x, y] -> [y, x]
+error: `fft2` has goals that its tactic doesn't prove
+  --> ntt/src/lib.rt:16:1
+   |
+16 | pub fn fft2(a: Fr, b: Fr) -> [Fr; 2]
+   | ^
+      this-call : ThisCall
+      args : { a : Fr-Value; b : Fr-Value; }
+      one : { result : Fr-Value; ensures : { value : ⟦result ≡ 1⟧ where result = one.result; }; }
+      butterfly-x : { result : TupleOf (cons Fr-Value (cons Fr-Value nil)); ensures : { value : ⟦(result.0 ≡ plus u (times v w)) × (result.1 ≡ minus u (times v w)) × (result.1 ≡ plus u (times v (minus 0 (w % specs.modulus))))⟧ where u = args.a, v = args.b, w = one.result, result = butterfly-x.result; }; }
+    goal returns, line 20 : ⟦result ≡ specs.transform 1 specs.w2 (a ∷ b ∷ [])⟧ where a = args.a, b = args.b, result = butterfly-x.result.1 ∷ (butterfly-x.result.0 ∷ [])
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for
+      -- `Rattle.ntt.contracts.fft2-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b (RattleTyping.Proofs.Citations.cons {𝓁, 0} known.butterfly-x.result.1 (RattleTyping.Proofs.Citations.cons {𝓁, 0} known.butterfly-x.result.0 (RattleTyping.Proofs.Citations.empty_list {𝓁, 0} {A = Rattle.field.contracts.Fr-Value})))`
+      -- at `known.butterfly-x.result.0` = `2`, `known.args.a` = `1`, `known.args.b` = `1`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.b 1) 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      -- = `1`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.a (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.b 1) 21888242871839275222246405745257275088548364400416034343698204186575808495617)) 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      -- = `2`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.b 21888242871839275222246405745257275088548364400416034343698204186575808495616) 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      -- = `21888242871839275222246405745257275088548364400416034343698204186575808495616`, `known.butterfly-x.result.1` = `0`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.a (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.b 21888242871839275222246405745257275088548364400416034343698204186575808495616) 21888242871839275222246405745257275088548364400416034343698204186575808495617)) 2188824287183927…`
+      -- = `0`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ known.args.a (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.b 21888242871839275222246405745257275088548364400416034343698204186575808495616) 21888242871839275222246405745257275088548364400416034343698204186575808495617)) 2188824287183927…`
+      -- = `1`, `known.one.result` = `1`, `Prim.Native.Nat.◌*◌ known.args.b known.one.result` = `1`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.b known.one.result) 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      -- = `1`, and 19 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.ntt.crate.needs use fft2-returns-goal
+      pub fft2-returns {𝓁} : fft2-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      fft2-returns known = grind_qf
+
+found 1 error

@@ -1,0 +1,9 @@
+times n i * d % p -> times n i * i % p
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `times n i * i` = 1, `times n i * i % p` = 1, `d * i` = 1, `times d i` = 1, and 0 for every other atom. These values may be no real counterexample: `omega` takes `n * i` for a number of its own, and may not know how it depends on `n`. It read 3 hypotheses about numbers. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> g1/proofs/Curve.antt:52:5
+   |
+52 |     omega (mod-mul-mod (n * i) d p)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

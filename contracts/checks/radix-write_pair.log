@@ -1,0 +1,10 @@
+(h + j) v) f h -> (h + j) u) f h
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind`: the goal does not follow.
+  --> radix/proofs/Lib.antt:80:20
+   |
+80 |         inl here ↦ grind (get_or-set_same, get_or-set-ne)
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `get_or (set (set xs j u) (h + j) u) (h + i) 0 ≡ f (h + i)`, at `get_or (set (set xs j u) (h + j) u) (h + i) 0` = `1`, `f (h + i)` = `0`, `xs` = `0 ∷ 0 ∷ []`, `h` = `1`, `u` = `1`, `j` = `0`, `i` = `0`, `length (set xs j u)` = `2`, `length xs` = `2`, `f j` = `1`, `get_or (set (set xs j u) (h + j) u) (h + j) 0` = `1`, `v` = `0`,
+        `f (h + j)` = `0`
+
+found 1 error

@@ -1,0 +1,17 @@
+mul(acc, x) -> mul(acc, acc)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> g1/proofs/Lib.antt:47:5
+   |
+47 |     grind_qf (step k.args.x)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that:
+        `(x : ℕ) → power x (prefix (suc k.loop-i.i) k.args.bits) ≡ cond k.element-bits.value (times (times (power x (prefix k.loop-i.i k.args.bits)) (power x (prefix k.loop-i.i k.args.bits))) x) (times (power x (prefix k.loop-i.i k.args.bits)) (power x (prefix k.loop-i.i k.args.bits)))`
+      `Target`, `record {if-bits : record {is : Equal {𝓁} Bool k.element-bits.value true}; mul-acc : record {result : Fq-Value; ensures : record {value : mul-ensures-as-written {𝓁} record {} k.this-call k.square-acc.result k.square-acc.result result}}; acc-is : Equal {𝓁} Fq-Value k.if-bits.acc mul-acc.result}`.
+      By the other facts alone, the goal fails, where it asks for `k.if-bits.acc ≡ power k.args.x (prefix ((k.loop-i.i + 1) % address_space k.target) k.args.bits)`
+      at `power k.args.x (prefix ((k.loop-i.i + 1) % address_space k.target) k.args.bits)` = `0`, `k.if-bits.acc` = `1`, `k.target.pointer_size` = `bits32`, `word_bytes k.target` = `4`
+      `256 ^ word_bytes k.target` = `4294967296`, `(k.loop-i.i + 1) % 256 ^ word_bytes k.target` = `1`, `k.loop-i.i` = `0`, `get_or k.args.bits k.loop-i.i false` = `false`, `k.element-bits.value` = `true`, `get_elem? k.args.bits k.loop-i.i` = `some k.element-bits.value`, `k.square-acc.result` = `1`, `k.loop-i.acc` = `1`, and 24 more terms
+      long terms are shown computed here, as a hole's goal is
+      these don't unfold here, and an `unfolding` line may name them: `power`, `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Rattle.fq.contracts use Fq-Value, mul-ensures-as-written; from RattleLanguage.Target use Target, address_space, bits32, word_bytes; from RattleTyping.Proofs.Citations use Equal)
+
+found 1 error

@@ -1,0 +1,10 @@
+decode (encode x) ≡ x % p -> decode (encode x) ≡ x
+error: computed as far as they go, the two types differ only where one has `x` (expected) and the other has `(x % 21888242871839275222246405745257275088696311157297823662689037894645226208583)` (found)
+  --> fq/proofs/Montgomery.antt:13:5
+   |
+13 |     mod-mul-mod (x * R) ri p
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+      expected type `decode (encode x) ≡ x`, but this has type `x * R % p * ri % p ≡ x % p`
+
+found 1 error

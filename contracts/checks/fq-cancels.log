@@ -1,0 +1,9 @@
+low < B → low ≡ 0 -> low < B → low ≡ 1
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `low` = 0, `high` = 0, `lo` = 0, `lo * 9786893198990664585 / B` = 0, `lo * 9786893198990664585 % B` = 0, `m` = 0. It read 4 hypotheses about numbers. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> fq/proofs/Montgomery.antt:66:5
+   |
+66 |     omega
+   |     ^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

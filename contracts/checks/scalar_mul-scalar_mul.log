@@ -1,0 +1,21 @@
+to_words(n), 256 -> to_words(n), 255
+error: `scalar_mul` has goals that its tactic doesn't prove
+  --> scalar_mul/src/lib.rt:25:1
+   |
+25 | pub fn scalar_mul(a: Affine, n: Fr) -> Point
+   | ^
+      this-call : ThisCall
+      args : { a : Affine-Value; n : Fr-Value; }
+      to_words : { result : Words-Value; ensures : { value : ⟦(result ≡ a) × (result < specs.p)⟧ where a = args.n, result = to_words.result; }; }
+      scan : { result : Point-Value; ensures : { value : ⟦result ≡ specs.multiple depth n a⟧ where a = args.a, n = to_words.result, depth = 255, result = scan.result; }; }
+    goal returns, line 28 : ⟦result ≡ specs.multiple 256 n a⟧ where a = args.a, n = args.n, result = scan.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.scalar_mul.crate.needs use scalar_mul-returns-goal
+      pub scalar_mul-returns {𝓁} : scalar_mul-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      scalar_mul-returns known = grind_qf
+
+found 1 error

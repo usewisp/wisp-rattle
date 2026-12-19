@@ -1,0 +1,13 @@
+multiple 256 (get_or ns -> multiple 255 (get_or ns
+error: computed as far as they go, the two types differ only where one has `255` (expected) and the other has `256` (found), in 17 places
+  --> scalar_mul/proofs/Lib.antt:38:16
+   |
+38 | next i ps ns = refl
+   |                ^^^^
+      as printed, the two types differ only where one has `sum (fold i ps ns) (multiple 255 (get_or ns i 0) (get_or ps i infinity))` (expected), right after `fold (suc i) ps ns ≡`
+      and the other has `fold (suc i) ps ns` (found)
+      `multiple` does not unfold here: if the body needs it, name it on an `unfolding` line under this declaration's signature (in a `mutual` block: first inside the block; a definition unfolds by itself only if it is marked `abbrev` and unfolds nothing itself; a line can name it in its own module and those below it, and everywhere if it is marked `unfoldable`)
+      expected type `fold (suc i) ps ns ≡ sum (fold i ps ns) (multiple 255 (get_or ns i 0) (get_or ps i infinity))`, but this has type `fold (suc i) ps ns ≡ fold (suc i) ps ns`
+      `fold i ps ns` computes no further: `fold` matches on `i`; `get_or ns i 0` is stuck on `ns`
+
+found 1 error

@@ -1,0 +1,19 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+use Rattle.ntt.crate.needs as needs
+from Prim.Native.Nat use ℕ, ◌%◌, ◌+◌, ◌*◌, ◌-◌
+from Rattle.field.specs use times, plus, minus, p
+from std.Path use ◌≡◌, ap
+from native.Nat use mul-mod-mod
+
+negative : (u v w : ℕ) →
+    minus u (times v w) ≡ plus u (times v (minus 0 (w % p)))
+negative u v w =
+    let e : w % p + (p - w % p) ≡ p = omega in
+    let h = ap (λ z. v * z) e in
+    omega (mul-mod-mod v w p, mul-mod-mod v (p - w % p) p)
+
+pub butterfly-returns {𝓁} : needs.butterfly-returns-goal {𝓁}
+butterfly-returns k = grind_qf (negative k.args.u k.args.v k.args.w)

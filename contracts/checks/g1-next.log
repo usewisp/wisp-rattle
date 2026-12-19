@@ -1,0 +1,11 @@
+prefix i bs + prefix i bs -> prefix i bs + 1
+error: computed as far as they go, the two types differ only where one has `1` (expected) and the other has `prefix i bs` (found)
+  --> g1/proofs/Lib.antt:31:13
+   |
+31 | next i bs = refl
+   |             ^^^^
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+      expected type `prefix (suc i) bs ≡ prefix i bs + 1 + cond {A = ℕ} (get_or bs i false) 1 0`, but this has type `prefix (suc i) bs ≡ prefix (suc i) bs`
+      `prefix i bs` computes no further: `prefix` matches on `i`; `get_or bs i false` computes no further: `get_or` matches on `bs`
+
+found 1 error

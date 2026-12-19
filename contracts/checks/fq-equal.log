@@ -1,0 +1,61 @@
+== b.raw.3 -> != b.raw.3
+error: `equal` has goals that its tactic doesn't prove
+   --> fq/src/lib.rt:106:1
+    |
+106 | pub fn equal(a: Fq, b: Fq) -> bool
+    | ^
+      this-call : ThisCall
+      args : { a : Fq-Value; b : Fq-Value; }
+      fields_of-a : { raw : Words-Value; is : args.a ≡ Fq-make-Fq fields_of-a.raw; }
+      invariant_of-a : Fq-invariant-Fq-as-written fields_of-a.raw
+      fields_of-a-raw : { field-0 : ℕ; field-1 : ℕ; field-2 : ℕ; field-3 : ℕ; is : fields_of-a.raw ≡ Words-make-Words fields_of-a-raw.field-0 fields_of-a-raw.field-1 fields_of-a-raw.field-2 fields_of-a-raw.field-3; }
+      ranges-fields_of-a-raw : { a-raw-field-0 : fields_of-a-raw.field-0 < (2 ^ 64); a-raw-field-1 : fields_of-a-raw.field-1 < (2 ^ 64); a-raw-field-2 : fields_of-a-raw.field-2 < (2 ^ 64); a-raw-field-3 : fields_of-a-raw.field-3 < (2 ^ 64); }
+      fields_of-b : { raw : Words-Value; is : args.b ≡ Fq-make-Fq fields_of-b.raw; }
+      invariant_of-b : Fq-invariant-Fq-as-written fields_of-b.raw
+      fields_of-b-raw : { field-0 : ℕ; field-1 : ℕ; field-2 : ℕ; field-3 : ℕ; is : fields_of-b.raw ≡ Words-make-Words fields_of-b-raw.field-0 fields_of-b-raw.field-1 fields_of-b-raw.field-2 fields_of-b-raw.field-3; }
+      ranges-fields_of-b-raw : { b-raw-field-0 : fields_of-b-raw.field-0 < (2 ^ 64); b-raw-field-1 : fields_of-b-raw.field-1 < (2 ^ 64); b-raw-field-2 : fields_of-b-raw.field-2 < (2 ^ 64); b-raw-field-3 : fields_of-b-raw.field-3 < (2 ^ 64); }
+      after-if-raw-raw : { value : Bool; branch :
+      | inl way
+        if-raw-raw : { is : fields_of-a-raw.field-0 ≡ fields_of-b-raw.field-0; }
+        if-raw-raw-then-raw-raw : { is : fields_of-a-raw.field-1 ≡ fields_of-b-raw.field-1; }
+        if-raw-raw-then-raw-raw-2 : { is : fields_of-a-raw.field-2 ≡ fields_of-b-raw.field-2; }
+        if-raw-raw-then-raw-raw-3 : { is : ¬ (fields_of-a-raw.field-3 ≡ fields_of-b-raw.field-3); }
+        value-is : after-if-raw-raw.value ≡ true
+      | inr way
+        not-then-raw-raw : { branch :
+        | inl way
+          if-raw-raw : { is : ¬ (fields_of-a-raw.field-0 ≡ fields_of-b-raw.field-0); }
+        | inr (inl way)
+          if-raw-raw : { is : fields_of-a-raw.field-0 ≡ fields_of-b-raw.field-0; }
+          if-raw-raw-then-raw-raw : { is : ¬ (fields_of-a-raw.field-1 ≡ fields_of-b-raw.field-1); }
+        | inr (inr (inl way))
+          -- as in the way before, through if-raw-raw
+          if-raw-raw-then-raw-raw : { is : fields_of-a-raw.field-1 ≡ fields_of-b-raw.field-1; }
+          if-raw-raw-then-raw-raw-2 : { is : ¬ (fields_of-a-raw.field-2 ≡ fields_of-b-raw.field-2); }
+        | inr (inr (inr way))
+          -- as in the way before, through if-raw-raw-then-raw-raw
+          if-raw-raw-then-raw-raw-2 : { is : fields_of-a-raw.field-2 ≡ fields_of-b-raw.field-2; }
+          if-raw-raw-then-raw-raw-3 : { is : fields_of-a-raw.field-3 ≡ fields_of-b-raw.field-3; }
+        }
+        value-is : after-if-raw-raw.value ≡ false
+      }
+    goal returns, line 110 : ⟦result ≡ eqb a b⟧ where a = args.a, b = args.b, result = after-if-raw-raw.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.fq.contracts.equal-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.after-if-raw-raw.value`
+      -- at `native.Bool.eqb known.args.a known.args.b` = `std.Bool.false`, `known.after-if-raw-raw.value` = `std.Bool.true`, `known.args.b` = `11612775373490694599845756993208707938454258878795119706039989805204389739841`
+      -- `known.args.a` = `0`, `known.fields_of-b.raw` = `6277101735386680763835789423207666416102355444464034512896`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.fields_of-b.raw 20988524275117001072002809824448087578619730785600314334253784976379291040311) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `11612775373490694599845756993208707938454258878795119706039989805204389739841`
+      -- `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.fields_of-b.raw 20988524275117001072002809824448087578619730785600314334253784976379291040311) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `6019080787889286482578663454250225389749876935635772271305`, `known.fields_of-b-raw.field-3` = `1`, `known.fields_of-a.raw` = `0`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.fields_of-a.raw 20988524275117001072002809824448087578619730785600314334253784976379291040311) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `0`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.fields_of-a.raw 20988524275117001072002809824448087578619730785600314334253784976379291040311) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `0`, `known.fields_of-a-raw.field-0` = `0`, and 6 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fq.crate.needs use equal-returns-goal
+      pub equal-returns {𝓁} : equal-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      equal-returns known = grind_qf
+
+found 1 error

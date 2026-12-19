@@ -1,0 +1,30 @@
+pub from Rattle.field.specs use p as modulus
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌%◌, ◌^◌
+from Rattle.field.specs use p, plus, times
+from native.List use get_or
+from std.List use List, [], ◌∷◌
+
+-- P(x) = E(x²) + x O(x²), with coefficients at offset + j * stride.
+abbrev pub eval : ℕ → List ℕ → ℕ → ℕ → ℕ → ℕ
+eval zero a offset stride x = get_or a offset 0
+eval (suc k) a offset stride x =
+    let s = stride + stride in
+    let t = times x x in
+    plus (eval k a offset s t) (times (eval k a (offset + stride) s t) x)
+
+abbrev pub powers : ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ
+powers zero j root k a = []
+powers (suc n) j root k a =
+    eval k a 0 1 (root ^ j % p) ∷ powers n (suc j) root k a
+
+abbrev pub transform : ℕ → ℕ → List ℕ → List ℕ
+transform k root a = powers (2 ^ k) 0 root k a
+
+abbrev pub w8 : ℕ
+w8 = 19540430494807482326159819597004422086093766032135589407132600596362845576832
+
+abbrev pub w4 : ℕ
+w4 = times w8 w8
+
+abbrev pub w2 : ℕ
+w2 = times w4 w4

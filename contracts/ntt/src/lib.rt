@@ -1,0 +1,51 @@
+#![total]
+use field::{Fr, Words, add, sub, mul, one, square, from_words_mod_order};
+ghost { from Rattle.field.specs use times, plus, minus };
+
+pub fn butterfly(u: Fr, v: Fr, w: Fr) -> (Fr, Fr)
+    ensures {
+        (result.0 ≡ plus u (times v w)) ×
+        (result.1 ≡ minus u (times v w)) ×
+        (result.1 ≡ plus u (times v (minus 0 (w % specs.modulus))))
+    }
+{
+    let t = mul(v, w);
+    (add(u, t), sub(u, t))
+}
+
+pub fn fft2(a: Fr, b: Fr) -> [Fr; 2]
+    ensures { result ≡ specs.transform 1 specs.w2 (a ∷ b ∷ []) }
+{
+    let (x, y) = butterfly(a, b, one());
+    [x, y]
+}
+
+pub fn fft4(a: Fr, b: Fr, c: Fr, d: Fr) -> [Fr; 4]
+    ensures { result ≡ specs.transform 2 specs.w4 (a ∷ b ∷ c ∷ d ∷ []) }
+{
+    let [e0,e1] = fft2(a, c);
+    let [o0,o1] = fft2(b, d);
+    let (x0,x2) = butterfly(e0, o0, one());
+    let (x1,x3) = butterfly(e1, o1, square(root8()));
+    [x0,x1,x2,x3]
+}
+
+pub fn root8() -> Fr
+    ensures { (result ≡ specs.w8) × (result ^ 4 % specs.modulus ≡ specs.modulus - 1) × (result ^ 8 % specs.modulus ≡ 1) }
+{
+    from_words_mod_order(Words(0x948dad4ac1bd5e80, 0x52627366f8170a0a,
+        0xec9b9e2f96afef36, 0x2b337de1c8c14f22))
+}
+
+pub fn fft8(a: Fr, b: Fr, c: Fr, d: Fr, e: Fr, f: Fr, g: Fr, h: Fr) -> [Fr; 8]
+    ensures { result ≡ specs.transform 3 specs.w8 (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ []) }
+{
+    let [e0,e1,e2,e3] = fft4(a, c, e, g);
+    let [o0,o1,o2,o3] = fft4(b, d, f, h);
+    let w = root8();
+    let (x0,x4) = butterfly(e0, o0, one());
+    let (x1,x5) = butterfly(e1, o1, w);
+    let (x2,x6) = butterfly(e2, o2, square(w));
+    let (x3,x7) = butterfly(e3, o3, mul(square(w), w));
+    [x0,x1,x2,x3,x4,x5,x6,x7]
+}

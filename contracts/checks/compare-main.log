@@ -1,0 +1,15 @@
+b11509c6e306460b -> b11509c6e306460a
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one; list the hypothesis that the call needs, or take `only` out
+  --> compare/proofs/Lib.antt:12:19
+   |
+12 |     (size, λ pos. grind_qf only (size, k.from_words_mod_order-w.ensures.value))
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      under `only` the hypotheses are just those that the goal binds: `grind_qf` finds no proof from the facts alone. As far as they tell, the goal fails, where it asks for `k.from_words_mod_order-w.result ^ (length k.loop-j.v / 2) % p ≡ p - 1`
+      at `k.from_words_mod_order-w.result ^ (length k.loop-j.v / 2) % 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      = `20234519347048145982674427084641298115390185324140339685302316910045252137349`, `k.from_words_mod_order-w.result ^ (length k.loop-j.v / 2)`
+      = `248303650095532565137228030917218569345291964522157932547783659552435830964526171444525398801464710248678801927917503936300223230054677314519700102376819772049501701143822960066434458118898575984780860243356152207922259305573741072447593119392678784962312245151391646804328354295518690566549953442847…`
+      `length k.loop-j.v / 2` = `8`, `length k.loop-j.v` = `16`, `k.from_words_mod_order-w.result` = `14940766826517323942636479241147756311199852622225275649687664389641784935946`
+      `length k.loop-j.v % 2` = `0`, and 1 more terms. It knows nothing more about `length k.loop-j.v`
+      (to paste this, add: from Prim.Native.Nat use ◌%◌, ◌-◌, ◌/◌, ◌^◌; from Rattle.field.specs use p)
+
+found 1 error

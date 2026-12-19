@@ -1,0 +1,26 @@
+(n.1 % 2) -> (n.2 % 2)
+error: `half` has goals that its tactic doesn't prove
+ --> scalar_mul/src/lib.rt:6:1
+  |
+6 | fn half(n: Words) -> Words
+  | ^
+      this-call : ThisCall
+      args : { n : Words-Value; }
+      fields_of-n : { field-0 : ℕ; field-1 : ℕ; field-2 : ℕ; field-3 : ℕ; is : args.n ≡ Words-make-Words fields_of-n.field-0 fields_of-n.field-1 fields_of-n.field-2 fields_of-n.field-3; }
+      ranges-fields_of-n : { n-field-0 : fields_of-n.field-0 < (2 ^ 64); n-field-1 : fields_of-n.field-1 < (2 ^ 64); n-field-2 : fields_of-n.field-2 < (2 ^ 64); n-field-3 : fields_of-n.field-3 < (2 ^ 64); }
+    goal returns, line 13 : ⟦result ≡ n / 2⟧ where n = args.n, result = Words-make-Words ((fields_of-n.field-0 / 2) + ((fields_of-n.field-2 % 2) * 9223372036854775808)) ((fields_of-n.field-1 / 2) + ((fields_of-n.field-2 % 2) * 9223372036854775808)) ((fields_of-n.field-2 / 2) + ((fields_of-n.field-3 % 2) * 9223372036854775808)) (fields_of-n.field-3 / 2)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.scalar_mul.crate.contracts.half-ensures-as-written {𝓁} record {} known.this-call known.args.n (Rattle.field.contracts.Words-make-Words {𝓁} (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌/◌ known.fields_of-n.field-0 2) (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌%◌ known.fields_of-n.field-2 2) 9223372036854775808))
+      -- (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌/◌ known.fields_of-n.…`
+      -- at `Prim.Native.Nat.◌%◌ known.fields_of-n.field-2 2` = `1`, `Prim.Native.Nat.◌/◌ known.args.n 2` = `170141183460469231731687303715884105728`, `Prim.Native.Nat.◌/◌ known.fields_of-n.field-0 2` = `0`, `Prim.Native.Nat.◌/◌ known.fields_of-n.field-1 2` = `0`, `Prim.Native.Nat.◌/◌ known.fields_of-n.field-2 2` = `0`, `Prim.Native.Nat.◌%◌ known.fields_of-n.field-3 2` = `0`,
+      -- `Prim.Native.Nat.◌/◌ known.fields_of-n.field-3 2` = `0`, `known.fields_of-n.field-2` = `1`, `known.args.n` = `340282366920938463463374607431768211456`, `known.fields_of-n.field-0` = `0`, `known.fields_of-n.field-1` = `0`, `known.fields_of-n.field-3` = `0`, and 3 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.scalar_mul.crate.needs use half-returns-goal
+      pub half-returns {𝓁} : half-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      half-returns known = grind_qf
+
+found 1 error

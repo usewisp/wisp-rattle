@@ -65,7 +65,7 @@ The optimized partial rounds and affine proofs live in `//optimized`. The caller
 
 ## Historical benchmarks
 
-This lane contains the earlier buyback benchmark only. Benchmark builds are outside the proof and unnecessary for the checks above.
+This folder contains the earlier buyback benchmark only. Benchmark builds are outside the proof and unnecessary for the checks above.
 
 ## Independent checks
 
@@ -74,3 +74,30 @@ python3 -B tools/check.py
 ```
 
 This reads the sibling vectors, checks the constants, recomputes the parameter file in memory and compares Python arithmetic with the expected values. To refresh the checked-in tables after changing the sibling constants, run `python3 -B tools/parameters.py` and repeat the checks. The parameter generator writes only `poseidon/src/params.rt`. To recompute the affine witnesses, run `python3 -B tools/check-sparse.py --write` and rebuild `//sparse:sparse`. The checker verifies every witness against the original dense and compressed tables.
+
+## Prover arithmetic
+
+The Fq source specializes the existing Fr source, preserving the limb API. Check it with `python3 -B tools/fq.py`. To refresh from Fr, use `python3 -B tools/fq.py --write`. To regenerate the public exponent bits use `python3 -B tools/exponent.py`. The proofs check the constants.
+
+Run these sequentially from the module root.
+
+```bash
+tools/check-bazel build //field //buyback //poseidon //example //optimized //sparse //notes //merkle //transfer //differential //fq //g1 //ntt //radix //scalar_mul //arithmetic //compare
+python3 -B tools/check-arithmetic.py
+cargo run --manifest-path tools/prover/Cargo.toml --target-dir .build/prover --offline --locked --release -- bazel-bin/compare/compare
+```
+
+The fixed program returns an exit byte. The Python check uses independent modular inversion and evaluates the cubic directly. The random test sends 1,024 cases to the linked Rattle driver, reads 53 field values per case, and checks every byte against the sibling prover. Inputs are generated in memory. An optional final count argument changes the size for debugging.
+
+For focused checks and replay, run the following with no other build running. The scripts change one source at a time, restore it and write diagnostics to checks/. Run a normal build again after replay.
+
+```bash
+tools/check-bazel build //fq:fq.dev //g1:g1.dev //ntt:ntt.dev //radix:radix.dev //scalar_mul:scalar_mul.dev //arithmetic:arithmetic.dev //compare:compare.dev
+CRATE=g1 tools/trial double
+python3 -B tools/check-prover-mutations.py
+tools/check-fq-lemmas
+tools/check-prover-lemmas
+CRATE=compare python3 -B tools/mutate.py main b11509c6e306460b b11509c6e306460a
+```
+
+The function mutation script accepts crate names to limit the replay. The lemma scripts cover individual mathematical statements. `compare` uses Rust dialect IO. Its manual proof checks the 16-point root precondition. Functional correctness of the test harness and the external Cargo library is outside the proof.

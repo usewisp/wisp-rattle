@@ -1,0 +1,21 @@
+z: zero() -> z: one()
+error: `identity` has goals that its tactic doesn't prove
+  --> g1/src/lib.rt:40:1
+   |
+40 | pub fn identity() -> Point
+   | ^
+      this-call : ThisCall
+      zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      one : { result : Fq-Value; ensures : { value : ⟦result ≡ 1⟧ where result = one.result; }; }
+      one-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ 1⟧ where result = one-2.result; }; }
+    goal returns, line 43 : ⟦result ≡ specs.infinity⟧ where result = Point-make-Point zero.result one.result one-2.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g1.crate.needs use identity-returns-goal
+      pub identity-returns {𝓁} : identity-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      identity-returns known = grind_qf
+
+found 1 error

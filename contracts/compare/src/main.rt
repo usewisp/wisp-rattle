@@ -1,0 +1,84 @@
+#![dialect(Rust)]
+// Outside the functional proofs. Read only synthetic cases from the pipe.
+use std::io::{self, Read, Write};
+use g1::{Affine, Point};
+use fq::Fq;
+use field::Fr;
+
+fn read32() -> [u8; 32] {
+    let mut bytes = [0u8; 32];
+    io::stdin().read_exact(&mut bytes).unwrap();
+    bytes
+}
+
+fn base() -> Fq {
+    fq::from_le_bytes(read32()).unwrap()
+}
+
+fn scalar() -> Fr {
+    field::from_le_bytes(read32()).unwrap()
+}
+
+fn point() -> Point {
+    Point { x: base(), y: base(), z: base() }
+}
+
+fn emit(x: Fq) {
+    io::stdout().write_all(&fq::to_le_bytes(x)).unwrap();
+}
+
+fn emit_fr(x: Fr) {
+    io::stdout().write_all(&field::to_le_bytes(x)).unwrap();
+}
+
+fn coordinates(a: Affine) {
+    assert!(g1::on_curve(a));
+    emit(a.x);
+    emit(a.y);
+}
+
+fn main() {
+    let mut count = [0u8; 4];
+    io::stdin().read_exact(&mut count).unwrap();
+    for _ in 0..u32::from_le_bytes(count) {
+        let x = base();
+        let y = base();
+        emit(fq::add(x,y));
+        emit(fq::sub(x,y));
+        emit(fq::neg(x));
+        emit(fq::mul(x,y));
+        emit(fq::square(x));
+        emit(g1::fermat(x));
+        emit(fq::from_be_bytes_mod_order(read32()));
+        let p = point();
+        let q = point();
+        let a = g1::to_affine(p);
+        let b = g1::to_affine(q);
+        coordinates(a);
+        coordinates(b);
+        coordinates(g1::to_affine(g1::double(p)));
+        coordinates(g1::to_affine(g1::add(p,q)));
+        coordinates(g1::to_affine(g1::add_mixed(p,b)));
+        let m = scalar();
+        let n = scalar();
+        coordinates(g1::to_affine(scalar_mul::scalar_mul(a,m)));
+        coordinates(g1::to_affine(scalar_mul::msm(&[a,b], &[m,n])));
+        let mut v = [field::zero(); 16];
+        for j in 0..16 { v[j] = scalar(); }
+        let (lo,hi) = ntt::butterfly(v[0],v[1],v[2]);
+        emit_fr(lo);
+        emit_fr(hi);
+        let s = ntt::fft2(v[0],v[1]);
+        let t = ntt::fft4(v[0],v[1],v[2],v[3]);
+        let u = ntt::fft8(v[0],v[1],v[2],v[3],v[4],v[5],v[6],v[7]);
+        for j in 0..2 { emit_fr(s[j]); }
+        for j in 0..4 { emit_fr(t[j]); }
+        for j in 0..8 { emit_fr(u[j]); }
+        let w = field::from_words_mod_order(field::Words(
+            0xb11509c6e306460b, 0x996dfbe1174efb98,
+            0x1c6e4f4594dd508c, 0x21082ca216cbbf4e));
+        let all = radix::fft(&v, 4, w);
+        for j in 0..16 { emit_fr(all[j]); }
+    }
+    io::stdout().flush().unwrap();
+}

@@ -1,0 +1,12 @@
+minus 0 a.y -> a.y
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+  --> g1/proofs/Curve.antt:11:22
+   |
+11 | exceptions a bound = grind_qf
+   |                      ^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `(sum a a).y ≡ 0`, at `(sum a a).y` = `21888242871839275222246405745257275088696311157297823662689037894645226208582`, `a.y` = `1`
+      `compare a.x 0` = `Prim.Native.Nat.eq`, `eqb a.x 0` = `true`, `compare a.y 0` = `gt`, `eqb a.y 0` = `false`, `inf a` = `false`, `compare a.x a.x` = `Prim.Native.Nat.eq`, `eqb a.x a.x` = `true`, `compare a.y a.y` = `Prim.Native.Nat.eq`, `eqb a.y a.y` = `true`, `2 * a.y % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `2`, and 56 more terms. It knows nothing more about `power`
+      (to paste this, add: from Prim.Native.Nat use compare, gt; from Rattle.g1.specs use inf, power; from native.Bool use eqb; from std.Bool use false)
+
+found 1 error

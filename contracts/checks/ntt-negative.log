@@ -1,0 +1,9 @@
+plus u (times v -> plus v (times v
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `v` = 1, `u + p - times v w` = 1, `minus u (times v w)` = 1, `0 + p - w % p` = 1, `minus 0 (w % p)` = 1, `v * minus 0 (w % p)` = 1, `times v (minus 0 (w % p))` = 1, `plus v (times v (minus 0 (w % p)))` = 2, and others: 18 in all, 9 of them at 0. These values may be no real counterexample: `omega` takes `v * w` for a number of its own, and may not know how it depends on `v`. It read 6 hypotheses about numbers, 2 of them from the fields of hypotheses that are records. 2 of them have no atom in common with the goal, directly or through others, and are not absurd by themselves. It passed over 1 in reach that it does not read. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> ntt/proofs/Lib.antt:16:5
+   |
+16 |     omega (mul-mod-mod v w p, mul-mod-mod v (p - w % p) p)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

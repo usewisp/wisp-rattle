@@ -1,0 +1,17 @@
+n.0 % 2 == 0 -> n.0 % 2 == 1
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> scalar_mul/proofs/Lib.antt:33:5
+   |
+33 |     grind_qf (twice k.scan-h.result, step (k.args.depth - 1) k.args.n k.args.a)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`,
+        `record {if-n-eq1 : record {is : Unequal {𝓁} (Natural {𝓁}) (k.fields_of-n.field-0 % 2) 1}; add_mixed : record {result : Point-Value; ensures : record {value : add_mixed-ensures-as-written {𝓁} record {} k.this-call k.double-d.result k.args.a result}}; value-is : Equal {𝓁} Point-Value k.if-n-eq1.value add_mixed.result}`.
+      By the other facts alone, the goal fails, where it asks for `k.if-n-eq1.value.y ≡ (multiple k.args.depth k.args.n k.args.a).y`, at `(multiple k.args.depth k.args.n k.args.a).y` = `0`
+      `k.if-n-eq1.value.y` = `2`, `k.args.depth` = `1`, `k.args.n` = `1`, `k.scan-h.result.y` = `21888242871839275222246405745257275088696311157297823662689037894645226208581`
+      `compare k.scan-h.result.y 0` = `gt`, `eqb k.scan-h.result.y 0` = `false`, `2 * k.scan-h.result.y % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `21888242871839275222246405745257275088696311157297823662689037894645226208579`, `compare k.scan-h.result.x 0` = `eq`, `eqb k.scan-h.result.x 0` = `true`, `inf k.scan-h.result` = `false`
+      `compare k.scan-h.result.x k.scan-h.result.x` = `eq`, and 159 more terms
+      these don't unfold here, and an `unfolding` line may name them: `Rattle.g1.specs.power`
+      (to paste this, add: from Prim.Native.Nat use compare, eq, gt, ◌*◌; from Rattle.g1.contracts use Point-Value, add_mixed-ensures-as-written; from Rattle.g1.specs use inf; from RattleLanguage.Target use Target; from RattleTyping.Proofs.Citations use Equal, Natural; from RattleTyping.Scalars use Unequal; from std.Bool use false, true)
+
+found 1 error

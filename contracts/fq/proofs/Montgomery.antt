@@ -1,0 +1,137 @@
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.fq.specs use B, R, decode, encode, minus, p, pack, plus, ri, times
+from native.Nat use
+    add-mod, add-mod_right, add-mul, add-mul-mod_self_left,
+    mod-add-mod, mod-lt, mod-mod, mod-mul-mod, mul-mod, mul-mod-mod, mul-one, mul_assoc, mul_right_comm, mul-le-mul_right
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub inverse : R * ri % p ≡ 1
+inverse = refl
+
+pub decode_encode : (x : ℕ) → decode (encode x) ≡ x % p
+decode_encode x =
+    mod-mul-mod (x * R) ri p
+    ∙ ap (λ v. v % p) (mul_assoc x R ri)
+    ∙ sym (mul-mod-mod x (R * ri) p)
+    ∙ ap (λ v. x * v % p) inverse
+    ∙ ap (λ v. v % p) (mul-one x)
+
+pub decode_add : (x y : ℕ) → decode (plus x y) ≡ plus (decode x) (decode y)
+decode_add x y =
+    mod-mul-mod (x + y) ri p
+    ∙ ap (λ v. v % p) (add-mul x y ri)
+    ∙ add-mod (x * ri) (y * ri) p
+
+-- If u + y = x + p, decode_add identifies the sum of the two
+-- representatives. Normalize that sum before solving for decode u.
+pub decode_sub : (x y u : ℕ) → u + y ≡ x + p → decode (u % p) ≡ minus (decode x) (decode y)
+decode_sub x y u eq =
+    let h = sym (decode_add u y)
+          ∙ ap decode (ap (λ v. v % p) eq ∙ add-mod_right x p)
+          ∙ mod-mul-mod x ri p in
+    let a = decode u in
+    let b = decode y in
+    let bound : b < p = mod-lt (y * ri) omega in
+    let e : a + p ≡ a + b + (p - b) = omega in
+    let f : decode x + (p - b) ≡ decode x + p - b = omega in
+    mod-mul-mod u ri p
+    ∙ sym (mod-mod (u * ri) p)
+    ∙ sym (add-mod_right a p)
+    ∙ ap (λ v. v % p) e
+    ∙ sym (mod-add-mod (a + b) p (p - b))
+    ∙ ap (λ v. (v + (p - b)) % p) h
+    ∙ ap (λ v. v % p) f
+
+-- Multiplication by a full digit and both additions fit in u128.
+pub mac_bound : (x y z c : ℕ) → x < B → y < B → z < B → c < B →
+    x * y + z + c < B * B
+mac_bound x y z c hx hy hz hc =
+    let h : x ≤ B - 1 = omega in
+    omega (mul-le-mul_right y h)
+
+pub split_chain : (v lo hi : ℕ) → v < B * B → lo < B →
+    lo + B * hi ≡ v → hi < B
+split_chain v lo hi hv hl eq = omega
+
+pub correction_inverse : (9786893198990664585 * 4332616871279656263 + 1) % B ≡ 0
+correction_inverse = refl
+
+pub cancels : (lo m low high : ℕ) →
+    m ≡ lo * 9786893198990664585 % B →
+    low + B * high ≡ m * 4332616871279656263 + lo →
+    low < B → low ≡ 0
+cancels lo m low high hm eq hl =
+    let h : low + B * (high + (lo * 9786893198990664585 / B) * 4332616871279656263)
+            ≡ B * (lo * 2298663570217357516) = omega in
+    omega
+
+-- First combine each pair of mac equations, retaining the sum of
+-- the two output carries. The intermediate v cancels exactly.
+pub column : (a digit t c v carry m modulus d w correction : ℕ) →
+    v + B * carry ≡ a * digit + t + c →
+    w + B * correction ≡ m * modulus + v + d →
+    w + B * (carry + correction) ≡ t + a * digit + m * modulus + (c + d)
+column a digit t c v carry m modulus d w correction first second = omega
+
+-- k1..k4 are sums of the two high limbs, not yet machine words.
+-- Use cancels to replace w0 by zero in the first column.
+pub carry_chain : (a0 a1 a2 a3 t0 t1 t2 t3 p0 p1 p2 p3 digit m
+                   k1 k2 k3 k4 w1 w2 w3 : ℕ) →
+    B * k1 ≡ t0 + a0 * digit + m * p0 →
+    w1 + B * k2 ≡ t1 + a1 * digit + m * p1 + k1 →
+    w2 + B * k3 ≡ t2 + a2 * digit + m * p2 + k2 →
+    w3 + B * k4 ≡ t3 + a3 * digit + m * p3 + k3 →
+    B * pack w1 w2 w3 k4 ≡
+        pack t0 t1 t2 t3 + pack a0 a1 a2 a3 * digit + pack p0 p1 p2 p3 * m
+carry_chain a0 a1 a2 a3 t0 t1 t2 t3 p0 p1 p2 p3 digit m
+            k1 k2 k3 k4 w1 w2 w3 e0 e1 e2 e3 = omega
+
+-- This bound also gives the last machine addition: if
+-- next = packed_three + B^3 * (carry + correction), then
+-- next < 2p < B^4, so the sum of the two high words fits.
+pub step_bound : (t a digit m next : ℕ) →
+    t < 2 * p → a < p → digit < B → m < B →
+    B * next ≡ t + a * digit + p * m → next < 2 * p
+step_bound t a digit m next ht ha hd hm eq =
+    let h : a ≤ p = omega in
+    omega (mul-le-mul_right digit h)
+
+pub high_bound : (low c d : ℕ) →
+    low + B * B * B * (c + d) < 2 * p → c + d < B
+high_bound low c d h = omega
+
+-- Weight the four step equalities by 1, B, B², B³.
+pub telescope : (a b0 b1 b2 b3 m0 m1 m2 m3 t1 t2 t3 t4 : ℕ) →
+    B * t1 ≡ a * b0 + p * m0 →
+    B * t2 ≡ t1 + a * b1 + p * m1 →
+    B * t3 ≡ t2 + a * b2 + p * m2 →
+    B * t4 ≡ t3 + a * b3 + p * m3 →
+    R * t4 ≡ a * pack b0 b1 b2 b3 + p * pack m0 m1 m2 m3
+telescope a b0 b1 b2 b3 m0 m1 m2 m3 t1 t2 t3 t4 e1 e2 e3 e4 = omega
+
+-- REDC: R*t = a*b + p*q. Taking the residue eliminates q.
+pub redc : (a b t q : ℕ) → R * t ≡ a * b + p * q → t % p ≡ decode (a * b)
+redc a b t q eq =
+    let e : t * R ≡ a * b + p * q = omega in
+    let h : t * R % p ≡ a * b % p =
+            ap (λ v. v % p) e
+            ∙ add-mul-mod_self_left (a * b) p q in
+    sym (decode_encode t) ∙ ap decode h ∙ mod-mul-mod (a * b) ri p
+
+pub decode_product : (x y : ℕ) →
+    decode (decode (x * y)) ≡ times (decode x) (decode y)
+decode_product x y =
+    mod-mul-mod (x * y * ri) ri p
+    ∙ ap (λ v. v * ri % p) (mul_right_comm x y ri)
+    ∙ ap (λ v. v % p) (mul_assoc (x * ri) y ri)
+    ∙ mul-mod (x * ri) (y * ri) p
+
+pub import_words : (x : ℕ) → decode (decode (R * R % p * x)) ≡ x % p
+import_words x =
+    let e : decode (R * R % p) * (x * ri) ≡ x * (R % p * ri) = omega in
+    decode_product (R * R % p) x
+    ∙ mul-mod-mod (decode (R * R % p)) (x * ri) p
+    ∙ ap (λ v. v % p) e
+    ∙ sym (mul-mod-mod x (R % p * ri) p)
+    ∙ ap (λ v. x * v % p) (mod-mul-mod R ri p ∙ inverse)
+    ∙ ap (λ v. v % p) (mul-one x)

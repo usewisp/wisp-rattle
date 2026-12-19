@@ -1,0 +1,21 @@
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌/◌
+from Rattle.g1.specs use XY, infinity, sum
+from native.List use get_or
+from native.Bool use eqb
+from std.List use List
+from std.Bool use cond
+
+-- Binary definition of nP, using only the affine sum.
+-- At depth k only the low k bits contribute.
+unfoldable pub multiple : ℕ → ℕ → XY → XY
+multiple zero n a = infinity
+multiple (suc k) n a =
+    let h = multiple k (n / 2) a in
+    let d = sum h h in
+    cond (eqb (n % 2) 0) d (sum d a)
+
+unfoldable pub fold : ℕ → List XY → List ℕ → XY
+fold zero bases scalars = infinity
+fold (suc i) bases scalars =
+    sum (fold i bases scalars)
+        (multiple 256 (get_or scalars i 0) (get_or bases i infinity))

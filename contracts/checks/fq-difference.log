@@ -1,0 +1,31 @@
+b.3, b3 -> b.3, 0
+error: `difference` has goals that its tactic doesn't prove
+  --> fq/src/lib.rt:69:1
+   |
+69 | fn difference(a: Words, b: Words) -> (Words, u64)
+   | ^
+      this-call : ThisCall
+      args : { a : Words-Value; b : Words-Value; }
+      fields_of-a : { field-0 : ℕ; field-1 : ℕ; field-2 : ℕ; field-3 : ℕ; is : args.a ≡ Words-make-Words fields_of-a.field-0 fields_of-a.field-1 fields_of-a.field-2 fields_of-a.field-3; }
+      ranges-fields_of-a : { a-field-0 : fields_of-a.field-0 < (2 ^ 64); a-field-1 : fields_of-a.field-1 < (2 ^ 64); a-field-2 : fields_of-a.field-2 < (2 ^ 64); a-field-3 : fields_of-a.field-3 < (2 ^ 64); }
+      fields_of-b : { field-0 : ℕ; field-1 : ℕ; field-2 : ℕ; field-3 : ℕ; is : args.b ≡ Words-make-Words fields_of-b.field-0 fields_of-b.field-1 fields_of-b.field-2 fields_of-b.field-3; }
+      ranges-fields_of-b : { b-field-0 : fields_of-b.field-0 < (2 ^ 64); b-field-1 : fields_of-b.field-1 < (2 ^ 64); b-field-2 : fields_of-b.field-2 < (2 ^ 64); b-field-3 : fields_of-b.field-3 < (2 ^ 64); }
+      sbb-x : { result : TupleOf (cons ℕ (cons ℕ nil)); ensures : { value : ⟦(result.0 + y + borrow ≡ x + specs.B * result.1) × (result.1 ≤ 1)⟧ where x = fields_of-a.field-0, y = fields_of-b.field-0, borrow = 0, result = sbb-x.result; }; range-field-0 : sbb-x.result.0 < (2 ^ 64); range-field-1 : sbb-x.result.1 < (2 ^ 64); }
+      sbb-y : { result : TupleOf (cons ℕ (cons ℕ nil)); ensures : { value : ⟦(result.0 + y + borrow ≡ x + specs.B * result.1) × (result.1 ≤ 1)⟧ where x = fields_of-a.field-1, y = fields_of-b.field-1, borrow = sbb-x.result.1, result = sbb-y.result; }; range-field-0; range-field-1; }
+      sbb-z : { result : TupleOf (cons ℕ (cons ℕ nil)); ensures : { value : ⟦(result.0 + y + borrow ≡ x + specs.B * result.1) × (result.1 ≤ 1)⟧ where x = fields_of-a.field-2, y = fields_of-b.field-2, borrow = sbb-y.result.1, result = sbb-z.result; }; range-field-0; range-field-1; }
+      sbb-w : { result : TupleOf (cons ℕ (cons ℕ nil)); ensures : { value : ⟦(result.0 + y + borrow ≡ x + specs.B * result.1) × (result.1 ≤ 1)⟧ where x = fields_of-a.field-3, y = fields_of-b.field-3, borrow = 0, result = sbb-w.result; }; range-field-0; range-field-1; }
+    goal returns, line 79 : ⟦(result.0 + b ≡ a + specs.R * result.1) × (result.0 < specs.R) × (result.1 ≤ 1)⟧ where a = args.a, b = args.b, result = (Words-make-Words sbb-x.result.0 sbb-y.result.0 sbb-z.result.0 sbb-w.result.0, sbb-w.result.1)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Prim.Native.Nat.◌+◌ (Rattle.fq.contracts.Words-make-Words {𝓁} known.sbb-x.result.0 known.sbb-y.result.0 known.sbb-z.result.0 known.sbb-w.result.0) known.args.b) (Prim.Native.Nat.◌+◌ known.args.a (Prim.Native.Nat.◌*◌ Rattle.fq.specs.R known.sbb-w.result.1))`
+      -- at `known.sbb-x.result.0` = `18446744073709551615`, `known.args.b` = `1`, `known.args.a` = `0`, `known.sbb-y.result.0` = `18446744073709551615`, `known.sbb-z.result.0` = `18446744073709551615`, `known.sbb-w.result.0` = `0`, `known.sbb-w.result.1` = `0`, `known.sbb-z.result.1` = `1`, `known.sbb-y.result.1` = `1`, `known.sbb-x.result.1` = `1`, `known.fields_of-b.field-0` = `1`,
+      -- `known.fields_of-b.field-3` = `0`, and 6 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fq.crate.needs use difference-returns-goal
+      pub difference-returns {𝓁} : difference-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      difference-returns known = grind_qf
+
+found 1 error

@@ -1,0 +1,42 @@
+#!/bin/bash
+# One altered statement at a time, with source restoration in mutate-lemma.py.
+set -eu
+function reject_theorem {
+    python3 -B tools/mutate-lemma.py "$1" "$file" "$2" "$3"
+}
+
+file=g1/proofs/Curve.antt
+reject_theorem exceptions 'minus 0 a.y' 'a.y'
+reject_theorem tangent_closed 'tangent (xy x y)' 'tangent (xy y x)'
+reject_theorem chord_closed 'sum (xy x y) (xy b c)' 'sum (xy x y) (xy c b)'
+reject_theorem normalize 'affine x y z).x' 'affine x y z).y'
+reject_theorem residual 'u * u * u + 3' 'u * u * u + 4'
+reject_theorem lift '(b * c) % p' '(b + c) % p'
+reject_theorem closed 'curve (line (xy x y) b m)' 'curve (line (xy x y) b x)'
+reject_theorem divide 'times n i * d % p' 'times n i * i % p'
+reject_theorem cancel 'a % p ≡ b % p
+cancel' 'a % p ≡ d % p
+cancel'
+reject_theorem chord_balance '≡ 1 → Balanced x y b m' '≡ 1 → Balanced x y x m'
+
+file=g1/proofs/Lib.antt
+reject_theorem base 'power x 0 ≡ 1' 'power x 0 ≡ 0'
+reject_theorem twice 'power x (n + n)' 'power x (n + 1)'
+reject_theorem more 'power x (suc n)' 'power x n'
+reject_theorem next 'prefix i bs + prefix i bs' 'prefix i bs + 1'
+reject_theorem advance 'cond b (times (times a a) x)' 'cond b (times a x)'
+
+file=radix/proofs/Lib.antt
+reject_theorem square_pow 'w ^ (j + j) % p' 'w ^ (j + 1) % p'
+reject_theorem even '× (2 ≤ n)' '× (3 ≤ n)'
+reject_theorem pair 'plus u (times v t)' 'plus u (times u t)'
+reject_theorem write_pair '(h + j) v) f h' '(h + j) u) f h'
+
+file=ntt/proofs/Lib.antt
+reject_theorem negative 'plus u (times v' 'plus v (times v'
+
+file=scalar_mul/proofs/Lib.antt
+reject_theorem twice 'tangent a ≡ sum a a' 'tangent a ≡ sum infinity a'
+reject_theorem base 'multiple 0 n a ≡ infinity' 'multiple 0 n a ≡ a'
+reject_theorem step 'multiple i (n / 2)' 'multiple i (n / 3)'
+reject_theorem next 'multiple 256 (get_or ns' 'multiple 255 (get_or ns'

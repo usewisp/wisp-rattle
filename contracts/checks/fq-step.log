@@ -1,0 +1,11 @@
+v3, d3 -> v3, d2
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> fq/proofs/Arithmetic.antt:42:62
+   |
+42 |     let e : B * next ≡ k.args.t + k.args.a * digit + p * m = grind_qf in
+   |                                                              ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `18446744073709551616 * (k.mac-x.result.0 + 18446744073709551616 * (k.mac-y.result.0 + 18446744073709551616 * (k.mac-z.result.0 + 18446744073709551616 * k.high.result))) ≡ k.args.t + k.args.a * k.args.digit + 21888242871839275222246405745257275088696311157297823662689037894645226208583 * k.wrapping_mul-m.result`
+      at `k.args.a * k.args.digit` = `0`, `k.args.t` = `138896971806839616083036006653679043257`, `k.wrapping_mul-m.result` = `1`, `k.args.a` = `0`, `k.args.digit` = `0`, `k.mac-x.result.0` = `0`, `k.mac-y.result.0` = `13281191951274694750`, `k.mac-z.result.0` = `3486998266802970666`, `k.high.result` = `0`, `k.fields_of-value-4.field-0` = `4332616871279656263`, `k.fields_of-value-4.field-1` =
+        `10917124144477883021`, `k.fields_of-value-4.field-2` = `13281191951274694749`, and 51 more terms
+
+found 1 error

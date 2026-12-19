@@ -1,0 +1,25 @@
+#!/bin/bash
+set -eu
+function reject_fq_lemma {
+    python3 -B tools/mutate-lemma.py "$1" "$file" "$2" "$3"
+}
+file=fq/proofs/Montgomery.antt
+reject_fq_lemma inverse 'ri % p ≡ 1' 'ri % p ≡ 0'
+reject_fq_lemma decode_encode 'decode (encode x) ≡ x % p' 'decode (encode x) ≡ x'
+reject_fq_lemma decode_add 'plus (decode x) (decode y)' 'plus (decode x) (decode x)'
+reject_fq_lemma decode_sub 'minus (decode x) (decode y)' 'minus (decode y) (decode x)'
+reject_fq_lemma mac_bound 'z + c < B * B' 'z + c < B'
+reject_fq_lemma split_chain '→ hi < B' '→ hi < 1'
+reject_fq_lemma correction_inverse '+ 1) % B ≡ 0' '+ 2) % B ≡ 0'
+reject_fq_lemma cancels 'low < B → low ≡ 0' 'low < B → low ≡ 1'
+reject_fq_lemma column 'm * modulus + (c + d)' 'm * modulus + c'
+reject_fq_lemma carry_chain 'pack w1 w2 w3 k4' 'pack w1 w2 w2 k4'
+reject_fq_lemma step_bound '→ next < 2 * p' '→ next < p'
+reject_fq_lemma high_bound '→ c + d < B' '→ c + d < 1'
+reject_fq_lemma telescope 'pack m0 m1 m2 m3' 'pack m0 m1 m2 m2'
+reject_fq_lemma redc 't % p ≡ decode (a * b)' 't % p ≡ decode (a * a)'
+reject_fq_lemma decode_product 'times (decode x) (decode y)' 'times (decode x) (decode x)'
+reject_fq_lemma import_words 'R * R % p * x)) ≡ x % p' 'R * R % p * x)) ≡ x'
+file=fq/proofs/Arithmetic.antt
+reject_fq_lemma collect_id 'λ i. get_or xs i 0) ≡ xs' 'λ i. get_or xs 0 0) ≡ xs'
+reject_fq_lemma expand 'collect 32 (λ i. get_or xs i 0)' 'collect 31 (λ i. get_or xs i 0)'

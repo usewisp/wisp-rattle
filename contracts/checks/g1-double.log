@@ -1,0 +1,35 @@
+from_u64(3) -> from_u64(2)
+error: `double` has goals that its tactic doesn't prove
+  --> g1/src/lib.rt:82:1
+   |
+82 | pub fn double(p: Point) -> Point
+   | ^
+      this-call : ThisCall
+      args : { p : Point-Value; }
+      to_affine-a : { result : Affine-Value; ensures : { value : ⟦result ≡ a⟧ where a = args.p, result = to_affine-a.result; }; }
+      fields_of-a : { x : Fq-Value; y : Fq-Value; is : to_affine-a.result ≡ Affine-make-Affine fields_of-a.x fields_of-a.y; }
+      zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.y, b = zero.result, result = equal.result; }; }
+      if-equal : { is : equal.result ≡ true; }
+      identity : { result : Point-Value; ensures : { value : ⟦result ≡ specs.infinity⟧ where result = identity.result; }; }
+      -- no longer known: if-equal, identity
+      if-equal : { is : equal.result ≡ false; }
+      from_u64 : { result : Fq-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 2, result = from_u64.result; }; }
+      square : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = fields_of-a.x, result = square.result; }; }
+      mul : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = from_u64.result, b = square.result, result = mul.result; }; }
+      from_u64-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 2, result = from_u64-2.result; }; }
+      mul-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = from_u64-2.result, b = fields_of-a.y, result = mul-2.result; }; }
+      fermat : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.inv x⟧ where x = mul-2.result, result = fermat.result; }; }
+      mul-slope : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = mul.result, b = fermat.result, result = mul-slope.result; }; }
+      line : { result : Point-Value; ensures : { value : ⟦result ≡ specs.line a bx slope⟧ where a = to_affine-a.result, bx = fields_of-a.x, slope = mul-slope.result, result = line.result; }; }
+    goal returns, line 88 : ⟦result ≡ specs.tangent p⟧ where p = args.p, result = line.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g1.crate.needs use double-returns-goal
+      pub double-returns {𝓁} : double-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      double-returns known = grind_qf
+
+found 1 error

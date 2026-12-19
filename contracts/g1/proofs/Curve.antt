@@ -1,0 +1,105 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌, ◌%◌, ◌<◌
+from Rattle.fq.specs use p, times, minus
+from Rattle.g1.specs use XY, xy, affine, inv, curve, tangent, line, infinity, sum, sq
+from native.Nat use mod-mul-mod, mul-mod-mod
+from std.Path use ◌≡◌, ap, sym, ◌∙◌
+from std.Bool use true
+
+pub exceptions : (a : XY) → a.y < p →
+    (sum a infinity ≡ a) × (sum infinity a ≡ a) ×
+    (sum a a ≡ tangent a) × (sum a (xy a.x (minus 0 a.y)) ≡ infinity)
+exceptions a bound = grind_qf
+
+lift : (a b c : ℕ) → a % p ≡ b % p → (a * c) % p ≡ (b * c) % p
+lift a b c h = sym (mod-mul-mod a c p) ∙ ap (λ x. times x c) h ∙ mod-mul-mod b c p
+
+-- Eliminate the slope and line equations in the cubic residual.
+residual : (x y b m u v : ℕ) →
+    (y * y) % p ≡ (x * x * x + 3) % p →
+    (u + x + b) % p ≡ (m * m) % p →
+    (v + y + m * u) % p ≡ (m * x) % p →
+    (x * x + x * b + b * b + x * m * m) % p ≡ (b * m * m + 2 * m * y) % p →
+    (v * v) % p ≡ (u * u * u + 3) % p
+residual x y b m u v on horizontal vertical bracket =
+    let ry = lift (v + y + m * u) (m * x) in
+    let rx = lift (u + x + b) (m * m) in
+    let rb = lift (x * x + x * b + b * b + x * m * m) (b * m * m + 2 * m * y) in
+    omega (ry (v + m * x) vertical, ry (y + m * u) vertical,
+        rx (x * u + u * b) horizontal, rx (x * b + u * u) horizontal,
+        rb x bracket, rb u bracket)
+
+abbrev On : ℕ → ℕ → Type 0
+On x y = y * y % p ≡ (x * x * x + 3) % p
+
+abbrev Balanced : ℕ → ℕ → ℕ → ℕ → Type 0
+Balanced x y b m =
+    (x * x + x * b + b * b + x * m * m) % p ≡ (b * m * m + 2 * m * y) % p
+
+closed : (x y b m : ℕ) → x < p → y < p → b < p → On x y →
+    Balanced x y b m → curve (line (xy x y) b m) ≡ true
+closed x y b m hx hy hb on bal =
+    let u = (line (xy x y) b m).x in
+    let v = (line (xy x y) b m).y in
+    let e : (minus x u + u) % p ≡ x % p = omega in
+    let h = lift (minus x u + u) x m e in
+    let r = residual x y b m u v on omega omega bal in
+    grind_qf (mod-mul-mod (u * u) u p)
+
+-- If d*i is one, multiplying the proposed quotient by d recovers n.
+divide : (d i n : ℕ) → times d i ≡ 1 → times n i * d % p ≡ n % p
+divide d i n ok =
+    let e = lift (d * i) 1 n ok in
+    omega (mod-mul-mod (n * i) d p)
+
+pub tangent_closed : (x y : ℕ) → x < p → y < p → On x y →
+    times (times 2 y) (inv (times 2 y)) ≡ 1 →
+    curve (tangent (xy x y)) ≡ true
+tangent_closed x y hx hy on ok =
+    let d = times 2 y in
+    let n = times 3 (sq x) in
+    let m = times n (inv d) in
+    let h = divide d (inv d) n ok in
+    let bal : Balanced x y x m = omega (mul-mod-mod 3 (x * x) p, mul-mod-mod m (2 * y) p) in
+    grind_qf (closed x y x m hx hy hx on bal)
+
+cancel : (d i a b : ℕ) → times d i ≡ 1 → times d a ≡ times d b →
+    a % p ≡ b % p
+cancel d i a b ok eq =
+    omega (lift (d * a) (d * b) i eq, lift (d * i) 1 a ok, lift (d * i) 1 b ok)
+
+-- Multiplying the required identity by the x difference gives
+-- b³ - x³ = c² - y² after substituting m(b-x) = c-y.
+chord_balance : (x y b c d m : ℕ) → On x y → On b c →
+    (d + x) % p ≡ b % p → (m * d + y) % p ≡ c % p →
+    times d (inv d) ≡ 1 → Balanced x y b m
+chord_balance x y b c d m a_on b_on dx dy ok =
+    let l = x * x + x * b + b * b + x * m * m in
+    let r = b * m * m + 2 * m * y in
+    let e = lift (d + x) b (x * x + x * b + b * b) dx in
+    let f = lift (d + x) b (m * m * d) dx in
+    let g = lift (m * d + y) c (m * d + y + c) dy in
+    cancel d (inv d) l r ok omega
+
+pub chord_closed : (x y b c : ℕ) →
+    x < p → y < p → b < p → c < p → On x y → On b c →
+    times (minus b x) (inv (minus b x)) ≡ 1 →
+    curve (sum (xy x y) (xy b c)) ≡ true
+chord_closed x y b c hx hy hb hc a_on b_on ok =
+    let d = minus b x in
+    let m = times (minus c y) (inv d) in
+    let h = divide d (inv d) (minus c y) ok in
+    let bal = chord_balance x y b c d m a_on b_on omega omega ok in
+    grind_qf (closed x y b m hx hy hb a_on bal)
+
+-- For a certified denominator the two coordinate equations recover
+-- the original Jacobian numerators without using field division.
+pub normalize : (x y z : ℕ) → x < p → y < p → times z (inv z) ≡ 1 →
+    (times (times (affine x y z).x z) z ≡ x) ×
+    (times (times (times (affine x y z).y z) z) z ≡ y)
+normalize x y z hx hy ok =
+    let i = inv z in
+    let two : (a : ℕ) → times a (sq i) ≡ times (times a i) i = λ a.
+        omega (mul-mod-mod a (i * i) p, mod-mul-mod (a * i) i p) in
+    let drop : (a : ℕ) → times (times a i) z ≡ a % p = λ a. divide z i a ok in
+    grind_qf (two x, two y, drop x, drop y, drop (times x i), drop (times y i),
+        drop (times y (sq i)))

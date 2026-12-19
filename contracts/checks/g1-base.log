@@ -1,0 +1,11 @@
+power x 0 ≡ 1 -> power x 0 ≡ 0
+error: computed as far as they go, the two types differ only where one has `0` (expected) and the other has `1` (found)
+  --> g1/proofs/Lib.antt:19:10
+   |
+19 | base x = ap (λ v. v % p) (pow-zero x)
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+      expected type `power x 0 ≡ 0`, but this has type `x ^ 0 % p ≡ one % p`
+      (to paste this, add: from Prim.Native.Nat use one)
+
+found 1 error

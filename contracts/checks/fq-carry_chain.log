@@ -1,0 +1,9 @@
+pack w1 w2 w3 k4 -> pack w1 w2 w2 k4
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `w2` = 1, `k2` = 1, `m * p1` = 18446744073709551616, and others: 28 in all, 27 of them at 0. These values may be no real counterexample: `omega` takes `pack a0 a1 a2 a3 * digit` for a number of its own, and may not know how it depends on `a0`. It read 4 hypotheses about numbers. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> fq/proofs/Montgomery.antt:87:48
+   |
+87 |             k1 k2 k3 k4 w1 w2 w3 e0 e1 e2 e3 = omega
+   |                                                ^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

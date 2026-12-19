@@ -1,0 +1,9 @@
+multiple 0 n a ≡ infinity -> multiple 0 n a ≡ a
+error: expected type `multiple 0 n a ≡ a`, but this has type `multiple 0 n a ≡ multiple 0 n a`
+  --> scalar_mul/proofs/Lib.antt:20:12
+   |
+20 | base a n = refl
+   |            ^^^^
+      computed as far as they go, the two types are `Path XY record {x = 0; y = 0} a` (expected) and `Path XY record {x = 0; y = 0} record {x = 0; y = 0}` (found)
+
+found 1 error

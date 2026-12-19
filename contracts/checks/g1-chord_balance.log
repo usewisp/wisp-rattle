@@ -1,0 +1,9 @@
+≡ 1 → Balanced x y b m -> ≡ 1 → Balanced x y x m
+error: expected type `Balanced x y x m`, but this has type `(x * x + x * b + b * b + x * m * m) % p ≡ (b * m * m + 2 * m * y) % p`
+  --> g1/proofs/Curve.antt:81:5
+   |
+81 |     cancel d (inv d) l r ok omega
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      computed as far as they go, the two types first differ where one has `x` (expected) and the other has `b` (found)
+
+found 1 error

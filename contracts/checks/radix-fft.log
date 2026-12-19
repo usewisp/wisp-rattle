@@ -1,0 +1,27 @@
+a.len(), w -> a.len(), square(w)
+error: `fft` has goals that its tactic doesn't prove
+ --> radix/src/lib.rt:5:1
+  |
+5 | pub fn fft(a: &[Fr], k: usize, w: Fr) -> Vec<Fr>
+  | ^
+      this-call : ThisCall
+      args : { a : slice-RefSlice-Value Fr-Value; k : ℕ; w : Fr-Value; }
+      requires : ⟦specs.Domain k (length a.now) w⟧ where a = args.a, k = args.k, w = args.w
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { a-length : (length args.a.now) < (address_space target); k : args.k < (address_space target); }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.a, result = len.result; }; range : len.result < (address_space target); }
+      square : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = args.w, result = square.result; }; }
+    goal layer-requires, line 11 : ⟦specs.Domain k n w × (o < s) × (s * n ≡ length a.now)⟧ where a = args.a, k = args.k, n = len.result, w = square.result, o = 0, s = 1
+      layer : { result : vec-Vec-Value Fr-Value alloc-Global-Value; ensures : { value : ⟦(length result ≡ n) × specs.Prefix result (specs.values a.now k o s w) n⟧ where a = args.a, k = args.k, n = len.result, w = square.result, o = 0, s = 1, result = layer.result; }; range-facts : vec-Vec-facts Fr-Value alloc-Global-Value target (λ item. NoFact) (λ item. NoFact) layer.result; }
+    goal returns, line 11 : ⟦(length result ≡ length a.now) × specs.Prefix result (specs.values a.now k 0 1 w) (length a.now)⟧ where a = args.a, k = args.k, w = args.w, result = layer.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.radix.crate.needs use fft-layer-requires-goal
+      pub fft-layer-requires {𝓁} : fft-layer-requires-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      fft-layer-requires known = grind_qf
+
+found 1 error

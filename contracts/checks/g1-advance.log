@@ -1,0 +1,14 @@
+cond b (times (times a a) x) -> cond b (times a x)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> g1/proofs/Lib.antt:43:5
+   |
+43 |     grind_qf (next i bs, twice x n, more x (n + n), get_elem?-eq-get_or bs false h)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `power x (prefix (suc i) bs) ≡ cond b (times (power x (prefix i bs)) x) (times (power x (prefix i bs)) (power x (prefix i bs)))`
+      at `power x (prefix i bs + prefix i bs + cond (get_or bs i false) 1 0)` = `1`, `cond b (times (power x n) x) (times (power x n) (power x n))` = `0`, `b` = `true`, `get_or bs i false` = `true`
+      `cond {A = ℕ} (get_or bs i false) 1 0` = `1`, `i` = `0`, `get_elem? bs i` = `some (get_or bs i false)`, `length bs` = `1`, `power x (prefix i bs) * x` = `0`, `x * power x (prefix i bs)` = `0`, and 11 more terms
+      long terms are shown computed here, as a hole's goal is
+      these don't unfold here, and an `unfolding` line may name them: `power`
+      (to paste this, add: from Prim.Native.Nat use ◌*◌; from RattleLanguage.Target use Target)
+
+found 1 error

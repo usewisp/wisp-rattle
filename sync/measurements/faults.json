@@ -1,0 +1,59 @@
+{
+  "passed": [
+    "mixed SOL and SPL, legacy layouts, zero amount, all path elements and directions",
+    "SIGKILL halfway through second range, resume from 100",
+    "unchanged snapshot with fresh spent evidence, zero reads",
+    "new spend with unchanged output count",
+    "short range rejected",
+    "reordered range rejected",
+    "different pool rejected",
+    "wrong signature rejected",
+    "snapshot corruption rejected",
+    "sparse spent flags rejected",
+    "wrong trusted root rejected",
+    "wrong owned commitment rejected",
+    "growth mid-read from 153 to 433, exact suffix",
+    "replay across snapshot boundary rejected",
+    "empty pool with no range or spent request"
+  ],
+  "resume": [
+    [
+      100,
+      200
+    ],
+    [
+      200,
+      300
+    ],
+    [
+      300,
+      400
+    ],
+    [
+      400,
+      433
+    ]
+  ],
+  "growth": [
+    [
+      0,
+      100
+    ],
+    [
+      100,
+      153
+    ],
+    [
+      153,
+      253
+    ],
+    [
+      253,
+      353
+    ],
+    [
+      353,
+      433
+    ]
+  ]
+}

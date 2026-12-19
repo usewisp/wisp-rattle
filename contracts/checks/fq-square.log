@@ -1,0 +1,27 @@
+mul(a, a) -> mul(a, zero())
+error: `square` has goals that its tactic doesn't prove
+   --> fq/src/lib.rt:180:1
+    |
+180 | pub fn square(a: Fq) -> Fq
+    | ^
+      this-call : ThisCall
+      args : { a : Fq-Value; }
+      zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      mul : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = args.a, b = zero.result, result = mul.result; }; }
+    goal returns, line 183 : ⟦result ≡ specs.times a a⟧ where a = args.a, result = mul.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.fq.contracts.square-ensures-as-written {𝓁} record {} known.this-call known.args.a known.mul.result`
+      -- at `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.a known.args.a) 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `4`
+      -- `Prim.Native.Nat.◌*◌ known.args.a known.args.a` = `4`, `known.mul.result` = `0`, `known.args.a` = `2`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.a known.args.a) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `0`, `known.zero.result` = `0`, `Prim.Native.Nat.◌*◌ known.args.a known.zero.result` = `0`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.a known.zero.result) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `0`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.a known.zero.result) 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fq.crate.needs use square-returns-goal
+      pub square-returns {𝓁} : square-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      square-returns known = grind_qf
+
+found 1 error

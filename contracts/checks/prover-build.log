@@ -1,0 +1,5 @@
+INFO: Analyzed 17 targets (190 packages loaded, 8392 targets configured).
+INFO: Found 17 targets...
+INFO: Elapsed time: 9.669s, Critical Path: 4.42s
+INFO: 3 processes: 202 action cache hit, 1 internal, 2 linux-sandbox.
+INFO: Build completed successfully, 3 total actions

@@ -1,0 +1,59 @@
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌-◌, ◌^◌, ◌%◌
+from Rattle.fq.specs use p, times, plus, minus
+from native.List use get_or
+from native.Bool use eqb
+from std.List use List
+from std.Bool use Bool, cond, false, ◌&&◌
+from std.Path use ◌≡◌
+
+-- Keep enormous powers symbolic even at concrete inputs.
+unfoldable pub power : ℕ → ℕ → ℕ
+power x n = x ^ n % p
+
+abbrev pub inv : ℕ → ℕ
+inv x = power x (p - 2)
+
+abbrev pub prefix : ℕ → List Bool → ℕ
+prefix zero bits = 0
+prefix (suc i) bits =
+    let k = prefix i bits in
+    k + k + cond (get_or bits i false) 1 0
+
+pub record XY : Type 0 where
+    pub x : ℕ
+    pub y : ℕ
+
+abbrev pub xy : ℕ → ℕ → XY
+xy x y = record { x = x; y = y }
+
+abbrev pub infinity : XY
+infinity = xy 0 0
+
+abbrev pub inf : XY → Bool
+inf a = eqb a.x 0 && eqb a.y 0
+
+abbrev pub sq : ℕ → ℕ
+sq x = times x x
+
+abbrev pub curve : XY → Bool
+curve a = cond (inf a) (eqb 0 0) (eqb (sq a.y) (plus (times (sq a.x) a.x) 3))
+
+abbrev pub affine : ℕ → ℕ → ℕ → XY
+affine x y z =
+    let i = inv z in
+    cond (eqb z 0) infinity (cond (eqb z 1) (xy x y)
+        (xy (times x (sq i)) (times (times y (sq i)) i)))
+
+abbrev pub line : XY → ℕ → ℕ → XY
+line a bx slope =
+    let x = minus (minus (sq slope) a.x) bx in
+    xy x (minus (times slope (minus a.x x)) a.y)
+
+abbrev pub tangent : XY → XY
+tangent a = cond (eqb a.y 0) infinity
+    (line a a.x (times (times 3 (sq a.x)) (inv (times 2 a.y))))
+
+abbrev pub sum : XY → XY → XY
+sum a b = cond (inf a) b (cond (inf b) a
+    (cond (eqb a.x b.x) (cond (eqb a.y b.y) (tangent a) infinity)
+        (line a b.x (times (minus b.y a.y) (inv (minus b.x a.x))))))

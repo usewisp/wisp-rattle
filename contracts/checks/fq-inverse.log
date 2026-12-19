@@ -1,0 +1,8 @@
+ri % p ≡ 1 -> ri % p ≡ 0
+error: computed as far as they go, the two types are `Path ℕ 1 0` (expected) and `Path ℕ 1 1` (found): expected type `R * ri % p ≡ 0`, but this has type `R * ri % p ≡ R * ri % p`
+ --> fq/proofs/Montgomery.antt:9:11
+  |
+9 | inverse = refl
+  |           ^^^^
+
+found 1 error

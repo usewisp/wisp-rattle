@@ -1,0 +1,9 @@
+z + c < B * B -> z + c < B
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `x` = 0, `y` = 0, `x * y` = 0, `z` = 18446744073709551615, `c` = 1. These values may be no real counterexample: `omega` takes `x * y` for a number of its own, and may not know how it depends on `x`. It read 6 hypotheses about numbers. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> fq/proofs/Montgomery.antt:50:5
+   |
+50 |     omega (mul-le-mul_right y h)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

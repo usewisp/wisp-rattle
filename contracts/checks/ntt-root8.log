@@ -1,0 +1,22 @@
+c1bd5e80 -> c1bd5e81
+error: `root8` has goals that its tactic doesn't prove
+  --> ntt/src/lib.rt:33:1
+   |
+33 | pub fn root8() -> Fr
+   | ^
+      this-call : ThisCall
+      from_words_mod_order : { result : Fr-Value; ensures : { value : ⟦result ≡ words % specs.p⟧ where words = Words-make-Words 10704402425919135361 5936434144913852938 17049394741569908534 3112970176132370210, result = from_words_mod_order.result; }; }
+    goal returns, line 37 : ⟦(result ≡ specs.w8) × (result ^ 4 % specs.modulus ≡ specs.modulus - 1) × (result ^ 8 % specs.modulus ≡ 1)⟧ where result = from_words_mod_order.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.from_words_mod_order.result Rattle.ntt.specs.w8`, at `known.from_words_mod_order.result`
+      -- = `19540430494807482326159819597004422086093766032135589407132600596362845576833`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.ntt.crate.needs use root8-returns-goal
+      pub root8-returns {𝓁} : root8-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      root8-returns known = grind_qf
+
+found 1 error

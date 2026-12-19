@@ -1,0 +1,11 @@
+(b * c) % p -> (b + c) % p
+error: expected type `a * c % p ≡ (b + c) % p`, but this has type `a * c % p ≡ b * c % p`
+  --> g1/proofs/Curve.antt:14:16
+   |
+14 | lift a b c h = sym (mod-mul-mod a c p) ∙ ap (λ x. times x c) h ∙ mod-mul-mod b c p
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+      `◌%◌` (of `Prim.Native.Nat`) does not unfold here: a native operation computes only at literals. Rewrite by its laws: the modules below `Prim.Native.Nat` state the clauses of the operations (`use Prim.Native.Nat.compare`, then `compare.suc-suc`; likewise `div` and `mod`; `bit_and-bitwise`, `shift_right-div` and their kin stand in `Prim.Native.Nat` itself), and the library `native` proves
+        more (`native.Nat` and the modules beside it)
+
+found 1 error

@@ -1,0 +1,36 @@
+mul(mul(a.y, ii), i) -> mul(a.y, ii)
+error: `to_affine` has goals that its tactic doesn't prove
+  --> g1/src/lib.rt:64:1
+   |
+64 | pub fn to_affine(a: Point) -> Affine
+   | ^
+      this-call : ThisCall
+      args : { a : Point-Value; }
+      fields_of-a : { x : Fq-Value; y : Fq-Value; z : Fq-Value; is : args.a ≡ Point-make-Point fields_of-a.x fields_of-a.y fields_of-a.z; }
+      zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.z, b = zero.result, result = equal.result; }; }
+      if-equal : { is : equal.result ≡ true; }
+      zero-then-equal : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-then-equal.result; }; }
+      zero-then-equal-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-then-equal-2.result; }; }
+      -- no longer known: if-equal, zero-then-equal, zero-then-equal-2
+      if-equal : { is : equal.result ≡ false; }
+      one : { result : Fq-Value; ensures : { value : ⟦result ≡ 1⟧ where result = one.result; }; }
+      equal-2 : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.z, b = one.result, result = equal-2.result; }; }
+      if-equal-2 : { is : equal-2.result ≡ true; }
+      -- no longer known: if-equal-2
+      if-equal-2 : { is : equal-2.result ≡ false; }
+      fermat-i : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.inv x⟧ where x = fields_of-a.z, result = fermat-i.result; }; }
+      square-ii : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = fermat-i.result, result = square-ii.result; }; }
+      mul : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = fields_of-a.x, b = square-ii.result, result = mul.result; }; }
+      mul-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = fields_of-a.y, b = square-ii.result, result = mul-2.result; }; }
+    goal returns, line 71 : ⟦result ≡ a⟧ where a = args.a, result = Affine-make-Affine mul.result mul-2.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g1.crate.needs use to_affine-returns-goal
+      pub to_affine-returns {𝓁} : to_affine-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      to_affine-returns known = grind_qf
+
+found 1 error

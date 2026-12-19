@@ -1,0 +1,10 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattle.g1.crate.given use pow_bits-given
+from Rattle.g1.specs use prefix, power
+from std.Path use ◌≡◌
+
+abbrev pub pow_bits {𝓁} : pow_bits-given {𝓁, _}
+pow_bits = record {
+    loop-i = λ now. now.acc ≡ power now.args.x (prefix now.i now.bits);
+}

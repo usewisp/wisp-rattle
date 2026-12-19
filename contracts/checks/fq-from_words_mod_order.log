@@ -1,0 +1,47 @@
+words % specs.p -> (words + 1) % specs.p
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> fq/proofs/Arithmetic.antt:30:38
+   |
+30 | from_words_mod_order-returns known = grind_qf (import_words known.args.words)
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `from_words_mod_order-ensures-as-written {𝓁} record {} known.this-call known.args.words (Fq-make-Fq {𝓁} known.montgomery.result)`
+      at `(known.args.words + 1) % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+      `known.montgomery.result * 20988524275117001072002809824448087578619730785600314334253784976379291040311 % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `21888242871839275222246405745257275088696311157297823662689037894645226208582`, `known.args.words` = `21888242871839275222246405745257275088696311157297823662689037894645226208582`
+      `known.montgomery.result` = `15537367993719455909907449462855742678907882278146377936676643359958227611562`
+      `3096616502983703923843567936837374451735540968419076528771170197431451843209 * known.args.words * 20988524275117001072002809824448087578619730785600314334253784976379291040311 % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `15537367993719455909907449462855742678907882278146377936676643359958227611562`
+      `3096616502983703923843567936837374451735540968419076528771170197431451843209 * known.args.words * 20988524275117001072002809824448087578619730785600314334253784976379291040311 % 21888242871839275222246405745257275088696311157297823662689037894645226208583 * 209885242751170010720028098244480875786197…`
+      = `21888242871839275222246405745257275088696311157297823662689037894645226208582`, `known.args.words % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `21888242871839275222246405745257275088696311157297823662689037894645226208582`
+      `3096616502983703923843567936837374451735540968419076528771170197431451843209 * known.args.words * 20988524275117001072002809824448087578619730785600314334253784976379291040311 % 21888242871839275222246405745257275088696311157297823662689037894645226208583 * 209885242751170010720028098244480875786197…`
+      = `14898702797526292329428484662935827103352337905022046357558176037299302398400`
+      `3096616502983703923843567936837374451735540968419076528771170197431451843209 * known.args.words * 20988524275117001072002809824448087578619730785600314334253784976379291040311 / 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `64993410643601387185434162451299639290060994668674972546887881725343975843887548536623067045405180498372997561151922566510191008770086198394977618676432`
+      `known.montgomery.result * 20988524275117001072002809824448087578619730785600314334253784976379291040311 / 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `14898702797526292329428484662935827103352337905022046357558176037299302398400`, `(known.args.words + 1) / 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `1`
+      `known.args.words / 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+      (to paste this, add: from Prim.Native.Nat use ◌%◌, ◌/◌; from Rattle.fq.contracts use Fq-make-Fq, from_words_mod_order-ensures-as-written)
+
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> fq/proofs/Arithmetic.antt:62:5
+   |
+62 |     grind (get_elem?-eq-get_or xs 0)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `big k.args.bytes`, `2 ^ this_target.target.are_powers.0`, `2 ^ this_target.target.are_powers.1`, nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `from_be_bytes_mod_order-ensures-as-written {𝓁} record {} k.this-call xs k.from_words_mod_order.result`
+      at `big xs % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`, `big xs` = `0`, `k.from_words_mod_order.result` = `1`, `get_or k.args.bytes 0 0` = `0`
+      `get_or k.args.bytes 1 0` = `0`, `get_or k.args.bytes 2 0` = `0`, `get_or k.args.bytes 3 0` = `0`, `get_or k.args.bytes 4 0` = `0`, `get_or k.args.bytes 5 0` = `0`, `get_or k.args.bytes 6 0` = `0`, `get_or k.args.bytes 7 0` = `0`, `get_or k.args.bytes 8 0` = `0`, and 227 more terms
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Prim.Native.Nat use ◌%◌, ◌^◌; from Rattle.fq.contracts use from_be_bytes_mod_order-ensures-as-written)
+
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> fq/proofs/Arithmetic.antt:67:5
+   |
+67 |     grind (get_elem?-eq-get_or xs 0)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `little k.args.bytes`, `2 ^ this_target.target.are_powers.0`, `2 ^ this_target.target.are_powers.1`, nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `x.from_words_mod_order.result ≡ little xs`, at `little xs` = `0`, `get_or k.args.bytes 0 0` = `0`, `get_or k.args.bytes 1 0` =
+        `0`, `get_or k.args.bytes 2 0` = `0`, `get_or k.args.bytes 3 0` = `0`, `get_or k.args.bytes 4 0` = `0`, `get_or k.args.bytes 5 0` = `0`, `get_or k.args.bytes 6 0` = `0`, `get_or k.args.bytes 7 0` = `0`, `get_or k.args.bytes 8 0` = `0`, `get_or k.args.bytes 9 0` = `0`, `get_or k.args.bytes 10 0` = `0`, and 165 more terms
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Prim.Native.Nat use ◌^◌)
+
+found 3 errors

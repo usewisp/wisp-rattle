@@ -1,0 +1,51 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+use Rattle.scalar_mul.crate.needs as needs
+from Rattle.scalar_mul.specs use multiple, fold
+from Rattle.g1.specs use infinity, XY, tangent, sum
+from Prim.Native.Nat use ℕ, suc, ◌-◌, ◌/◌, ◌%◌
+from native.List use get_or, get_elem?-eq-get_or
+from native.Bool use eqb
+from std.Bool use cond
+from std.List use List
+from std.Path use ◌≡◌, refl
+
+twice : (a : XY) → tangent a ≡ sum a a
+twice a = grind_qf
+
+base : (a : XY) (n : ℕ) → multiple 0 n a ≡ infinity
+unfolding multiple
+base a n = refl
+
+step : (i n : ℕ) (a : XY) → multiple (suc i) n a ≡
+    (let h = multiple i (n / 2) a in
+     cond (eqb (n % 2) 0) (sum h h) (sum (sum h h) a))
+unfolding multiple
+step i n a = refl
+
+pub scan-returns-then-depth-eq0 {𝓁} : needs.scan-returns-then-depth-eq0-goal {𝓁}
+scan-returns-then-depth-eq0 k = grind_qf (base k.args.a k.args.n)
+
+pub scan-returns {𝓁} : needs.scan-returns-goal {𝓁}
+scan-returns k =
+    grind_qf (twice k.scan-h.result, step (k.args.depth - 1) k.args.n k.args.a)
+
+next : (i : ℕ) (ps : List XY) (ns : List ℕ) → fold (suc i) ps ns ≡
+    sum (fold i ps ns) (multiple 256 (get_or ns i 0) (get_or ps i infinity))
+unfolding fold
+next i ps ns = refl
+
+pub msm-loop-i-init {𝓁} : needs.msm-loop-i-init-goal {𝓁}
+unfolding fold
+msm-loop-i-init g k = grind_qf
+
+pub msm-loop-i-preserved {𝓁} : needs.msm-loop-i-preserved-goal {𝓁}
+msm-loop-i-preserved g k =
+    let i = k.loop-i.i in
+    let ps = k.args.bases.now in
+    let ns = k.args.scalars.now in
+    let a = get_elem?-eq-get_or ps infinity {n = i} omega in
+    let b = get_elem?-eq-get_or ns 0 {n = i} omega in
+    grind_qf (next i ps ns)

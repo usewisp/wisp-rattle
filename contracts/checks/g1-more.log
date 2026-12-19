@@ -1,0 +1,11 @@
+power x (suc n) -> power x n
+error: computed as far as they go, the two types differ only where one has `n` (expected) and the other has `suc n` (found)
+  --> g1/proofs/Lib.antt:27:12
+   |
+27 | more x n = ap (λ v. v % p) (pow-suc x n) ∙ sym (mod-mul-mod (x ^ n) x p)
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+      expected type `power x n ≡ times (power x n) x`, but this has type `x ^ suc n % p ≡ x ^ n % p * x % p`
+      (to paste this, add: from Prim.Native.Nat use ◌*◌)
+
+found 1 error

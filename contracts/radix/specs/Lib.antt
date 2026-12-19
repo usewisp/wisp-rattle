@@ -1,0 +1,19 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌^◌, ◌/◌, ◌-◌, ◌%◌, ◌<◌
+from Rattle.field.specs use p
+from Rattle.ntt.specs use eval
+from native.List use get_or
+from std.List use List
+from std.Path use ◌≡◌
+
+abbrev pub Domain : ℕ → ℕ → ℕ → Type 0
+Domain k n w = (n ≡ 2 ^ k) × (0 < k → w ^ (n / 2) % p ≡ p - 1)
+
+abbrev pub values : List ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+values a k o s w j = eval k a o s (w ^ j % p)
+
+abbrev pub Prefix : List ℕ → (ℕ → ℕ) → ℕ → Type 0
+Prefix out f n = (j : ℕ) → j < n → get_or out j 0 ≡ f j
+
+abbrev pub Pairs : List ℕ → (ℕ → ℕ) → ℕ → ℕ → Type 0
+Pairs out f h i = (j : ℕ) → j < i →
+    (get_or out j 0 ≡ f j) × (get_or out (h + j) 0 ≡ f (h + j))

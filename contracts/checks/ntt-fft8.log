@@ -1,0 +1,39 @@
+mul(square(w), w) -> square(w)
+error: `fft8` has goals that its tactic doesn't prove
+  --> ntt/src/lib.rt:40:1
+   |
+40 | pub fn fft8(a: Fr, b: Fr, c: Fr, d: Fr, e: Fr, f: Fr, g: Fr, h: Fr) -> [Fr; 8]
+   | ^
+      this-call : ThisCall
+      args : { a : Fr-Value; b : Fr-Value; c : Fr-Value; d : Fr-Value; e : Fr-Value; f : Fr-Value; g : Fr-Value; h : Fr-Value; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      fft4-e0 : { result : List Fr-Value; ensures : { value : ⟦result ≡ specs.transform 2 specs.w4 (a ∷ b ∷ c ∷ d ∷ [])⟧ where a = args.a, b = args.c, c = args.e, d = args.g, result = fft4-e0.result; }; range-length : length fft4-e0.result ≡ 4; }
+      element-value : { value : Fr-Value; is : get_elem? fft4-e0.result 0 ≡ Some element-value.value; }
+      element-value-2 : { value : Fr-Value; is : get_elem? fft4-e0.result 1 ≡ Some element-value-2.value; }
+      element-value-3 : { value : Fr-Value; is : get_elem? fft4-e0.result 2 ≡ Some element-value-3.value; }
+      element-value-4 : { value : Fr-Value; is : get_elem? fft4-e0.result 3 ≡ Some element-value-4.value; }
+      fft4-o0 : { result : List Fr-Value; ensures : { value : ⟦result ≡ specs.transform 2 specs.w4 (a ∷ b ∷ c ∷ d ∷ [])⟧ where a = args.b, b = args.d, c = args.f, d = args.h, result = fft4-o0.result; }; range-length; }
+      element-value-5 : { value : Fr-Value; is : get_elem? fft4-o0.result 0 ≡ Some element-value-5.value; }
+      element-value-6 : { value : Fr-Value; is : get_elem? fft4-o0.result 1 ≡ Some element-value-6.value; }
+      element-value-7 : { value : Fr-Value; is : get_elem? fft4-o0.result 2 ≡ Some element-value-7.value; }
+      element-value-8 : { value : Fr-Value; is : get_elem? fft4-o0.result 3 ≡ Some element-value-8.value; }
+      root8-w : { result : Fr-Value; ensures : { value : ⟦(result ≡ specs.w8) × (result ^ 4 % specs.modulus ≡ specs.modulus - 1) × (result ^ 8 % specs.modulus ≡ 1)⟧ where result = root8-w.result; }; }
+      one : { result : Fr-Value; ensures : { value : ⟦result ≡ 1⟧ where result = one.result; }; }
+      butterfly-x0 : { result : TupleOf (cons Fr-Value (cons Fr-Value nil)); ensures : { value : ⟦(result.0 ≡ plus u (times v w)) × (result.1 ≡ minus u (times v w)) × (result.1 ≡ plus u (times v (minus 0 (w % specs.modulus))))⟧ where u = element-value.value, v = element-value-5.value, w = one.result, result = butterfly-x0.result; }; }
+      butterfly-x1 : { result : TupleOf (cons Fr-Value (cons Fr-Value nil)); ensures : { value : ⟦(result.0 ≡ plus u (times v w)) × (result.1 ≡ minus u (times v w)) × (result.1 ≡ plus u (times v (minus 0 (w % specs.modulus))))⟧ where u = element-value-2.value, v = element-value-6.value, w = root8-w.result, result = butterfly-x1.result; }; }
+      square : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = root8-w.result, result = square.result; }; }
+      butterfly-x2 : { result : TupleOf (cons Fr-Value (cons Fr-Value nil)); ensures : { value : ⟦(result.0 ≡ plus u (times v w)) × (result.1 ≡ minus u (times v w)) × (result.1 ≡ plus u (times v (minus 0 (w % specs.modulus))))⟧ where u = element-value-3.value, v = element-value-7.value, w = square.result, result = butterfly-x2.result; }; }
+      square-2 : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = root8-w.result, result = square-2.result; }; }
+      butterfly-x3 : { result : TupleOf (cons Fr-Value (cons Fr-Value nil)); ensures : { value : ⟦(result.0 ≡ plus u (times v w)) × (result.1 ≡ minus u (times v w)) × (result.1 ≡ plus u (times v (minus 0 (w % specs.modulus))))⟧ where u = element-value-4.value, v = element-value-8.value, w = square-2.result, result = butterfly-x3.result; }; }
+    goal returns, line 50 : ⟦result ≡ specs.transform 3 specs.w8 (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ [])⟧ where a = args.a, b = args.b, c = args.c, d = args.d, e = args.e, f = args.f, g = args.g, h = args.h, result = butterfly-x0.result.0 ∷ (butterfly-x1.result.0 ∷ (butterfly-x2.result.0 ∷ (butterfly-x3.result.0 ∷ (butterfly-x0.result.1 ∷ (butterfly-x1.result.1 ∷ (butterfly-x2.result.1 ∷ (butterfly-x3.result.1 ∷ [])))))))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.ntt.crate.needs use fft8-returns-goal
+      pub fft8-returns {𝓁} : fft8-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      fft8-returns known = grind_qf
+
+found 1 error

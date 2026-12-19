@@ -1,0 +1,41 @@
+v[1] -> v[2]
+error: `main` has goals that its tactic doesn't prove
+ --> arithmetic/src/main.rt:9:1
+  |
+9 | fn main() -> u8
+  | ^
+      this-call : ThisCall
+      lock_limit : main-lock_limit ≤ this-call.lock_limit
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      one : { result : Fq-Value; ensures : { value : ⟦result ≡ 1⟧ where result = one.result; }; }
+      from_u64 : { result : Fq-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 2, result = from_u64.result; }; }
+      jacobian : { result : Point-Value; ensures : { value : ⟦result ≡ a⟧ where a = Affine-make-Affine one.result from_u64.result, result = jacobian.result; }; }
+      double : { result : Point-Value; ensures : { value : ⟦result ≡ specs.tangent p⟧ where p = jacobian.result, result = double.result; }; }
+      to_affine-d : { result : Affine-Value; ensures : { value : ⟦result ≡ a⟧ where a = double.result, result = to_affine-d.result; }; }
+      from_u64-2 : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 3, result = from_u64-2.result; }; }
+      from_u64-3 : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 5, result = from_u64-3.result; }; }
+      from_u64-4 : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 7, result = from_u64-4.result; }; }
+      from_u64-5 : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 11, result = from_u64-5.result; }; }
+      fft4-v : { result : List Fr-Value; ensures : { value : ⟦result ≡ specs.transform 2 specs.w4 (a ∷ b ∷ c ∷ d ∷ [])⟧ where a = from_u64-2.result, b = from_u64-3.result, c = from_u64-4.result, d = from_u64-5.result, result = fft4-v.result; }; range-length : length fft4-v.result ≡ 4; }
+      fields_of-d : { x : Fq-Value; y : Fq-Value; is : to_affine-d.result ≡ Affine-make-Affine fields_of-d.x fields_of-d.y; }
+      to_words : { result : Words-Value; ensures : { value : ⟦(result ≡ a) × (result < specs.p)⟧ where a = fields_of-d.x, result = to_words.result; }; }
+      fields_of-value : { field-0 : ℕ; field-1 : ℕ; field-2 : ℕ; field-3 : ℕ; is : to_words.result ≡ Words-make-Words fields_of-value.field-0 fields_of-value.field-1 fields_of-value.field-2 fields_of-value.field-3; }
+      ranges-fields_of-value : { value-field-0 : fields_of-value.field-0 < (2 ^ 64); value-field-1 : fields_of-value.field-1 < (2 ^ 64); value-field-2 : fields_of-value.field-2 < (2 ^ 64); value-field-3 : fields_of-value.field-3 < (2 ^ 64); }
+      x : { result : ℕ; is : x.result ≡ fields_of-value.field-0 % 256; range : x.result < (2 ^ 64); }
+      element-v : { value : Fr-Value; is : get_elem? fft4-v.result 2 ≡ Some element-v.value; }
+      to_words-2 : { result : Words-Value; ensures : { value : ⟦(result ≡ a) × (result < specs.p)⟧ where a = element-v.value, result = to_words-2.result; }; }
+      fields_of-value-2 : { field-0 : ℕ; field-1 : ℕ; field-2 : ℕ; field-3 : ℕ; is : to_words-2.result ≡ Words-make-Words fields_of-value-2.field-0 fields_of-value-2.field-1 fields_of-value-2.field-2 fields_of-value-2.field-3; }
+      ranges-fields_of-value-2 : { value-field-0; value-field-1; value-field-2; value-field-3; }
+      y : { result : ℕ; is : y.result ≡ fields_of-value-2.field-0 % 256; range : y.result < (2 ^ 64); }
+    goal returns, line 20 : ⟦result ≡ ((tangent (xy 1 2)).x + get_or (transform 2 w4 (3 ∷ 5 ∷ 7 ∷ 11 ∷ [])) 1 0) % 256⟧ where result = (x.result + y.result) % 256
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.arithmetic.crate.needs use main-returns-goal
+      pub main-returns {𝓁} : main-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      main-returns known = grind_qf
+
+found 1 error

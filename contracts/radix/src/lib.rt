@@ -1,0 +1,35 @@
+#![total]
+use field::{Fr, zero, one, mul, square};
+use ntt::butterfly;
+
+pub fn fft(a: &[Fr], k: usize, w: Fr) -> Vec<Fr>
+    requires { specs.Domain k (length a.now) w }
+    ensures {
+        (length result ≡ length a.now) ×
+        specs.Prefix result (specs.values a.now k 0 1 w) (length a.now) }
+{
+    layer(a, k, a.len(), w, 0, 1)
+}
+
+fn layer(a: &[Fr], k: usize, n: usize, w: Fr, o: usize, s: usize) -> Vec<Fr>
+    requires { specs.Domain k n w × (o < s) × (s * n ≡ length a.now) }
+    ensures {
+        (length result ≡ n) ×
+        specs.Prefix result (specs.values a.now k o s w) n }
+{
+    if k == 0 { return vec![a[o]]; }
+    let h = n / 2;
+    let r = square(w);
+    prove! { (n ≡ h + h) × (s + s ≤ length a.now) × ((s + s) * h ≡ length a.now) × specs.Domain (k - 1) h r };
+    let even = layer(a, k - 1, h, r, o, s + s);
+    let odd = layer(a, k - 1, h, r, o + s, s + s);
+    let mut out = vec![zero(); n];
+    let mut t = one();
+    for j in 0..h {
+        let (u, v) = butterfly(even[j], odd[j], t);
+        out[j] = u;
+        out[h + j] = v;
+        t = mul(t, w);
+    }
+    out
+}

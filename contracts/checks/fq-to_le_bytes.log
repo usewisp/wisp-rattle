@@ -1,0 +1,92 @@
+[a0,a1,a2,a3,a4,a5,a6,a7,b0 -> [a1,a0,a2,a3,a4,a5,a6,a7,b0
+error: `to_le_bytes` has goals that its tactic doesn't prove
+   --> fq/src/lib.rt:233:1
+    |
+233 | pub fn to_le_bytes(a: Fq) -> [u8; 32]
+    | ^
+      this-call : ThisCall
+      args : { a : Fq-Value; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      to_words-words : { result : Words-Value; ensures : { value : ⟦(result ≡ a) × (result < specs.p)⟧ where a = args.a, result = to_words-words.result; }; }
+      fields_of-words : { field-0 : ℕ; field-1 : ℕ; field-2 : ℕ; field-3 : ℕ; is : to_words-words.result ≡ Words-make-Words fields_of-words.field-0 fields_of-words.field-1 fields_of-words.field-2 fields_of-words.field-3; }
+      ranges-fields_of-words : { words-field-0 : fields_of-words.field-0 < (2 ^ 64); words-field-1 : fields_of-words.field-1 < (2 ^ 64); words-field-2 : fields_of-words.field-2 < (2 ^ 64); words-field-3 : fields_of-words.field-3 < (2 ^ 64); }
+      to_le_bytes-a0 : { result : List ℕ; ensures : { value : ⟦result ≡ specs.bits.little_endian $bytes self⟧ where self = fields_of-words.field-0, result = to_le_bytes-a0.result; }; range-length : length to_le_bytes-a0.result ≡ 8; range-items : EachItem ℕ (λ item. item < (2 ^ 8)) to_le_bytes-a0.result; }
+      element-value : { value : ℕ; is : get_elem? to_le_bytes-a0.result 0 ≡ Some element-value.value; }
+      ranges-a0 : { a0 : element-value.value < (2 ^ 8); }
+      element-value-2 : { value : ℕ; is : get_elem? to_le_bytes-a0.result 1 ≡ Some element-value-2.value; }
+      ranges-a1 : { a1 : element-value-2.value < (2 ^ 8); }
+      element-value-3 : { value : ℕ; is : get_elem? to_le_bytes-a0.result 2 ≡ Some element-value-3.value; }
+      ranges-a2 : { a2 : element-value-3.value < (2 ^ 8); }
+      element-value-4 : { value : ℕ; is : get_elem? to_le_bytes-a0.result 3 ≡ Some element-value-4.value; }
+      ranges-a3 : { a3 : element-value-4.value < (2 ^ 8); }
+      element-value-5 : { value : ℕ; is : get_elem? to_le_bytes-a0.result 4 ≡ Some element-value-5.value; }
+      ranges-a4 : { a4 : element-value-5.value < (2 ^ 8); }
+      element-value-6 : { value : ℕ; is : get_elem? to_le_bytes-a0.result 5 ≡ Some element-value-6.value; }
+      ranges-a5 : { a5 : element-value-6.value < (2 ^ 8); }
+      element-value-7 : { value : ℕ; is : get_elem? to_le_bytes-a0.result 6 ≡ Some element-value-7.value; }
+      ranges-a6 : { a6 : element-value-7.value < (2 ^ 8); }
+      element-value-8 : { value : ℕ; is : get_elem? to_le_bytes-a0.result 7 ≡ Some element-value-8.value; }
+      ranges-a7 : { a7 : element-value-8.value < (2 ^ 8); }
+      to_le_bytes-b0 : { result : List ℕ; ensures : { value : ⟦result ≡ specs.bits.little_endian $bytes self⟧ where self = fields_of-words.field-1, result = to_le_bytes-b0.result; }; range-length; range-items; }
+      element-value-9 : { value : ℕ; is : get_elem? to_le_bytes-b0.result 0 ≡ Some element-value-9.value; }
+      ranges-b0 : { b0 : element-value-9.value < (2 ^ 8); }
+      element-value-10 : { value : ℕ; is : get_elem? to_le_bytes-b0.result 1 ≡ Some element-value-10.value; }
+      ranges-b1 : { b1 : element-value-10.value < (2 ^ 8); }
+      element-value-11 : { value : ℕ; is : get_elem? to_le_bytes-b0.result 2 ≡ Some element-value-11.value; }
+      ranges-b2 : { b2 : element-value-11.value < (2 ^ 8); }
+      element-value-12 : { value : ℕ; is : get_elem? to_le_bytes-b0.result 3 ≡ Some element-value-12.value; }
+      ranges-b3 : { b3 : element-value-12.value < (2 ^ 8); }
+      element-value-13 : { value : ℕ; is : get_elem? to_le_bytes-b0.result 4 ≡ Some element-value-13.value; }
+      ranges-b4 : { b4 : element-value-13.value < (2 ^ 8); }
+      element-value-14 : { value : ℕ; is : get_elem? to_le_bytes-b0.result 5 ≡ Some element-value-14.value; }
+      ranges-b5 : { b5 : element-value-14.value < (2 ^ 8); }
+      element-value-15 : { value : ℕ; is : get_elem? to_le_bytes-b0.result 6 ≡ Some element-value-15.value; }
+      ranges-b6 : { b6 : element-value-15.value < (2 ^ 8); }
+      element-value-16 : { value : ℕ; is : get_elem? to_le_bytes-b0.result 7 ≡ Some element-value-16.value; }
+      ranges-b7 : { b7 : element-value-16.value < (2 ^ 8); }
+      to_le_bytes-c0 : { result : List ℕ; ensures : { value : ⟦result ≡ specs.bits.little_endian $bytes self⟧ where self = fields_of-words.field-2, result = to_le_bytes-c0.result; }; range-length; range-items; }
+      element-value-17 : { value : ℕ; is : get_elem? to_le_bytes-c0.result 0 ≡ Some element-value-17.value; }
+      ranges-c0 : { c0 : element-value-17.value < (2 ^ 8); }
+      element-value-18 : { value : ℕ; is : get_elem? to_le_bytes-c0.result 1 ≡ Some element-value-18.value; }
+      ranges-c1 : { c1 : element-value-18.value < (2 ^ 8); }
+      element-value-19 : { value : ℕ; is : get_elem? to_le_bytes-c0.result 2 ≡ Some element-value-19.value; }
+      ranges-c2 : { c2 : element-value-19.value < (2 ^ 8); }
+      element-value-20 : { value : ℕ; is : get_elem? to_le_bytes-c0.result 3 ≡ Some element-value-20.value; }
+      ranges-c3 : { c3 : element-value-20.value < (2 ^ 8); }
+      element-value-21 : { value : ℕ; is : get_elem? to_le_bytes-c0.result 4 ≡ Some element-value-21.value; }
+      ranges-c4 : { c4 : element-value-21.value < (2 ^ 8); }
+      element-value-22 : { value : ℕ; is : get_elem? to_le_bytes-c0.result 5 ≡ Some element-value-22.value; }
+      ranges-c5 : { c5 : element-value-22.value < (2 ^ 8); }
+      element-value-23 : { value : ℕ; is : get_elem? to_le_bytes-c0.result 6 ≡ Some element-value-23.value; }
+      ranges-c6 : { c6 : element-value-23.value < (2 ^ 8); }
+      element-value-24 : { value : ℕ; is : get_elem? to_le_bytes-c0.result 7 ≡ Some element-value-24.value; }
+      ranges-c7 : { c7 : element-value-24.value < (2 ^ 8); }
+      to_le_bytes-d0 : { result : List ℕ; ensures : { value : ⟦result ≡ specs.bits.little_endian $bytes self⟧ where self = fields_of-words.field-3, result = to_le_bytes-d0.result; }; range-length; range-items; }
+      element-value-25 : { value : ℕ; is : get_elem? to_le_bytes-d0.result 0 ≡ Some element-value-25.value; }
+      ranges-d0 : { d0 : element-value-25.value < (2 ^ 8); }
+      element-value-26 : { value : ℕ; is : get_elem? to_le_bytes-d0.result 1 ≡ Some element-value-26.value; }
+      ranges-d1 : { d1 : element-value-26.value < (2 ^ 8); }
+      element-value-27 : { value : ℕ; is : get_elem? to_le_bytes-d0.result 2 ≡ Some element-value-27.value; }
+      ranges-d2 : { d2 : element-value-27.value < (2 ^ 8); }
+      element-value-28 : { value : ℕ; is : get_elem? to_le_bytes-d0.result 3 ≡ Some element-value-28.value; }
+      ranges-d3 : { d3 : element-value-28.value < (2 ^ 8); }
+      element-value-29 : { value : ℕ; is : get_elem? to_le_bytes-d0.result 4 ≡ Some element-value-29.value; }
+      ranges-d4 : { d4 : element-value-29.value < (2 ^ 8); }
+      element-value-30 : { value : ℕ; is : get_elem? to_le_bytes-d0.result 5 ≡ Some element-value-30.value; }
+      ranges-d5 : { d5 : element-value-30.value < (2 ^ 8); }
+      element-value-31 : { value : ℕ; is : get_elem? to_le_bytes-d0.result 6 ≡ Some element-value-31.value; }
+      ranges-d6 : { d6 : element-value-31.value < (2 ^ 8); }
+      element-value-32 : { value : ℕ; is : get_elem? to_le_bytes-d0.result 7 ≡ Some element-value-32.value; }
+      ranges-d7 : { d7 : element-value-32.value < (2 ^ 8); }
+    goal returns, line 242 : ⟦(specs.little result ≡ a) × (specs.little result < specs.p)⟧ where a = args.a, result = element-value-2.value ∷ (element-value.value ∷ (element-value-3.value ∷ (element-value-4.value ∷ (element-value-5.value ∷ (element-value-6.value ∷ (element-value-7.value ∷ (element-value-8.value ∷ (element-value-9.value ∷ (element-value-10.value ∷ (element-value-11.value ∷ (element-value-12.value ∷ (element-value-13.value ∷ (element-value-14.value ∷ (element-value-15.value ∷ (element-value-16.value ∷ (element-value-17.value ∷ (element-value-18.value ∷ (element-value-19.value ∷ (element-value-20.value ∷ (element-value-21.value ∷ (element-value-22.value ∷ (element-value-23.value ∷ (element-value-24.value ∷ (element-value-25.value ∷ (element-value-26.value ∷ (element-value-27.value ∷ (element-value-28.value ∷ (element-value-29.value ∷ (element-value-30.value ∷ (element-value-31.value ∷ (element-value-32.value ∷ [])))))))))))))))))))))))))))))))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fq.crate.needs use to_le_bytes-returns-goal
+      pub to_le_bytes-returns {𝓁} : to_le_bytes-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      to_le_bytes-returns known = grind_qf
+
+found 1 error

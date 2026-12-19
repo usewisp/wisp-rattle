@@ -1,0 +1,13 @@
+power x (n + n) -> power x (n + 1)
+error: computed as far as they go, the two types differ only where one has `1` (expected) and the other has `n` (found)
+  --> g1/proofs/Lib.antt:23:13
+   |
+23 | twice x n = ap (λ v. v % p) (pow-add x n n) ∙ mul-mod (x ^ n) (x ^ n) p
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+      `◌%◌`, `◌^◌` (of `Prim.Native.Nat`) do not unfold here: write `simp unary_clauses at h` to rewrite the type of a term `h`, or `simp unary_clauses t` to rewrite the goal for `t` to prove, with `from native.Numerals use unary_clauses`. A native operation computes only at literals. That set serves `a + suc n`. For `0 + n` and `suc a + n` put `zero-add` and `suc-add` of `native.Nat` beside
+        it, `simp (unary_clauses, zero-add, suc-add) t`, or rewrite by an equation that `omega` proves
+      expected type `power x (n + 1) ≡ times (power x n) (power x n)`, but this has type `x ^ (n + n) % p ≡ x ^ n % p * (x ^ n % p) % p`
+      (to paste this, add: from Prim.Native.Nat use ◌*◌)
+
+found 1 error

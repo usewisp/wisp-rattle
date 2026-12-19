@@ -1,0 +1,29 @@
+Words(1 -> Words(2
+error: `to_words` has goals that its tactic doesn't prove
+   --> fq/src/lib.rt:198:1
+    |
+198 | pub fn to_words(a: Fq) -> Words
+    | ^
+      this-call : ThisCall
+      args : { a : Fq-Value; }
+      fields_of-a : { raw : Words-Value; is : args.a ≡ Fq-make-Fq fields_of-a.raw; }
+      invariant_of-a : Fq-invariant-Fq-as-written fields_of-a.raw
+      montgomery : { result : Words-Value; ensures : { value : ⟦(result < specs.p) × (result ≡ specs.decode (a * b))⟧ where a = fields_of-a.raw, b = Words-make-Words 2 0 0 0, result = montgomery.result; }; }
+    goal returns, line 201 : ⟦(result ≡ a) × (result < specs.p)⟧ where a = args.a, result = montgomery.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.montgomery.result known.args.a`, at `known.args.a` = `1981232208582791686020106315000016213468`, `known.montgomery.result` = `3962464417165583372040212630000032426936`, `known.fields_of-a.raw` = `437184410243206053615926071408094323`,
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.fields_of-a.raw 20988524275117001072002809824448087578619730785600314334253784976379291040311) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `1981232208582791686020106315000016213468`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.fields_of-a.raw 20988524275117001072002809824448087578619730785600314334253784976379291040311) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `419213897653594073996611814110723295`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.fields_of-a.raw 2) 20988524275117001072002809824448087578619730785600314334253784976379291040311) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `3962464417165583372040212630000032426936`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.fields_of-a.raw 2) 20988524275117001072002809824448087578619730785600314334253784976379291040311) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `838427795307188147993223628221446590`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fq.crate.needs use to_words-returns-goal
+      pub to_words-returns {𝓁} : to_words-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      to_words-returns known = grind_qf
+
+found 1 error

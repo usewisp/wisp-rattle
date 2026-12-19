@@ -1,0 +1,7 @@
+INFO: Analyzed target //compare:compare (179 packages loaded, 8328 targets configured).
+INFO: Found 1 target...
+Target //compare:compare up-to-date:
+  bazel-bin/compare/compare
+INFO: Elapsed time: 13.526s, Critical Path: 8.55s
+INFO: 10 processes: 79 action cache hit, 5 internal, 5 linux-sandbox.
+INFO: Build completed successfully, 10 total actions

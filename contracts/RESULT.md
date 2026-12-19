@@ -1,6 +1,8 @@
 # Verification record
 
-All 51 contracted Rattle functions in [PROVED.md](PROVED.md) passed, including the 39 from the earlier pass. The table links 59 distinct rejection logs covering those functions and eight supporting theorems. There are no open requested goals.
+The [prover arithmetic pass](#prover-arithmetic) adds 47 checked function contracts and a test driver. The [combined build](checks/prover-build.log) passed for all 17 targets. The [open goals](#open-goals) describe the remaining group-law and MSM work.
+
+All 51 earlier contracted Rattle functions in [PROVED.md](PROVED.md) passed, including the 39 from the earlier pass. The table links 59 distinct rejection logs covering those functions and eight supporting theorems. This covers the two earlier passes.
 
 ## Earlier pass
 
@@ -70,3 +72,49 @@ The Rattle driver also compared every output lane of sparse and dense permutatio
 ## Final checks
 
 The [combined build](checks/combined.log) of all ten targets passed with no axioms reported. All ten have nonempty .theorem files. The published binaries for example, transfer and differential matched their respective verdicts byte for byte. None emitted a .verdict.axioms file. The independent exit checks returned 151 for example and 168 for transfer. `python3 -B tools/check.py` also passed with 512 field vectors, six field boundaries, 32 permutation vectors per width and a nonzero capacity case for each width.
+
+## Prover arithmetic
+
+The [proof index](PROVED.md#prover-arithmetic) links the rejected mutations. See [BUILDING.md](BUILDING.md#prover-arithmetic) for reproduction.
+
+1. **Fq proved** in the [full build](checks/fq-build.log) with all 24 [mutations](PROVED.md#fq) rejected. [Specialization](tools/fq.py) shares source with Fr, including the proof text. Both the correction equation and the tactic's arithmetic rely on concrete numerals. The targets are separately checked instances, with no generic theorem over arbitrary moduli.
+2. **G1 formulas proved** against the power-based affine specification, with separate conditional closure results.
+3. **Forward NTT proved** for arbitrary k, given the length and root conditions below.
+4. **Reference scalar multiplication and MSM proved** against binary multiples and an ordered fold.
+5. [Linked example](PROVED.md#linked-arithmetic) proved. `python3 -B tools/check-arithmetic.py` printed `expected 145, process returned 145`. The Python check uses modular division and direct polynomial evaluation with a root derived from 5.
+
+### G1 scope
+
+[All 11 reference contracts](PROVED.md#g1-reference) passed and rejected their mutations. The affine specification uses inv(x) = x^(q−2) mod q. The loop proof uses exponent addition and reduction, and the fixed bits check against q−2. These function contracts need no premise about inversion or primality. [Separate lemmas](PROVED.md#curve-lemmas) prove identity, inverse-point cancellation and doubling inside addition. The coordinate recovery and closure lemmas require d·inv(d) = 1 for the relevant denominator d. They use modular polynomial equalities, including elimination of the line equation from the cubic. No unconditional field inverse theorem is claimed. The reference handles every input triple by its affine model, with (0,0) for infinity.
+
+### NTT scope
+
+[Five contracts](PROVED.md#forward-ntt) passed including the false variants' rejection. The butterfly proof covers arbitrary Fr inputs. The fixed forward transforms at k = 1, 2, 3 check every lane at its root power. The specification takes k as an argument. [The general transform](PROVED.md#general-radix-2-transform) subsequently passed for arbitrary k on the stated domain. It uses recursive even and odd vectors, with a paired prefix invariant for the low and high outputs. The proof checks the domain at the 16-point test call.
+
+### Scalar scope
+
+[All four contracts](PROVED.md#scalar-multiplication-and-msm) passed with rejected mutations. The binary definition counts two copies of the half multiple plus one base when odd. The theorem covers the entire decoded Fr, with no precondition on its bits. The MSM fold covers any const length. Equivalence with a left-associated unary repetition using associativity, and with windowed MSM, remain open.
+
+### Prover differential run
+
+The [Rattle driver](compare/src/main.rt) linked the five new proved libraries and the [offline Cargo test](tools/prover/src/main.rs) built the sibling as a path dependency. The [extended run](checks/prover-radix.log) printed
+
+```text
+1024 cases matched for Fq, G1, scalar_mul, two-term MSM, butterfly and FFT 2/4/8/16 (53 full field values per case)
+```
+
+Each test generated fresh synthetic field elements by rejection sampling and random multiples of (1,2). Every block of 16 also exercised left and right identity, a repeated point normalized on one side, and an inverse pair. Both scalars came from the entire canonical range. The reference cross-checked its windowed sum against independent scaling and addition. The test compares canonical bytes and checks curve membership at runtime. The comparison protocol has no functional proof.
+
+### Final prover checks
+
+The [combined build](checks/prover-build.log) succeeded. All 17 theorem files are nonempty. The five executables match their verdicts byte for byte, with no verdict axiom files and no axioms reported. Independent exit checks matched 145 for arithmetic, 151 for example and 168 for transfer. The final differential rerun matched the extended result above. The [index](PROVED.md#prover-arithmetic) links 90 distinct rejected changes covering 47 functional contracts, 42 supporting statements and the test driver's root obligation. Rejection records a failed check, with no claim of a checked counterexample.
+
+### Open goals
+
+The following original goals have remaining work.
+
+2. `g1`: points in Jacobian or projective form as the prover uses them; prove `double` and `add` (and mixed add if used) correct against an affine specification of the curve group law on y^2 = x^3 + 3, including the exceptional cases (identity, doubling inside add, inverses); prove `to_affine`.
+
+4. `scalar_mul` (double-and-add) against "n times P" in the specification, then a statement for the multi-scalar sum as a fold, proved for the simple reference algorithm; relating the windowed/Pippenger variant to it is a stretch goal.
+
+For G1 the remaining mathematical step is to discharge `times d (inv d) ≡ 1` for every 0 < d < q. There is no formal primality certificate here. The proved reference normalizes Jacobian inputs before arithmetic and uses a power for each division. No proof relates the sibling's inversion-free doubling and addition code to this reference. For scalar multiplication, the specification uses the binary definition of nP. A proof identifying this with a unary fold and proving the windowed algorithm equivalent is open. The tested Rust code remains outside the proofs.

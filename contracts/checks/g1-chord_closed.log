@@ -1,0 +1,13 @@
+sum (xy x y) (xy b c) -> sum (xy x y) (xy c b)
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+  --> g1/proofs/Curve.antt:92:5
+   |
+92 |     grind_qf (closed x y b m hx hy hb a_on bal)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `curve (sum (xy x y) (xy c b)) ≡ true`, at `curve (sum (xy x y) (xy c b))` = `false`, `x` = `10944121435919637611123202872628637544348155578648911831344518947322613104292`
+      `y` = `1`, `c` = `10944121435919637611123202872628637544348155578648911831344518947322613104293`, `eqb (xy x y).x 0` = `false`, `compare y 0` = `gt`, `eqb (xy x y).y 0` = `false`, `inf (xy x y)`
+      = `false`, `compare c 0` = `gt`, `eqb (xy c b).x 0` = `false`, `compare b 0` = `Prim.Native.Nat.eq`, `eqb (xy c b).y 0` = `true`, and 163 more terms. It knows nothing more about `x * x`, `power`, `(b + 21888242871839275222246405745257275088696311157297823662689037894645226208583 - y) % 21888242871839275222246405745257275088696311157297823662689037894645226208583 * power ((c +
+        21888242871839275222246405745257275088696311157297823662689037894645226208583 - x) % 21888242871839275222246405745257275088696311157297823662689037894645226208583) 218882428718392752222464057452572750886963111572978236…`
+      (to paste this, add: from Prim.Native.Nat use compare, gt, ◌-◌; from Rattle.g1.specs use inf, power; from native.Bool use eqb; from std.Bool use false)
+
+found 1 error

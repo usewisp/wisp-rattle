@@ -1,0 +1,11 @@
++ 1) % B ≡ 0 -> + 2) % B ≡ 0
+error: as printed, the two types differ only where one has `0` (expected), right after `(9786893198990664585 * 4332616871279656263 + 2) % B ≡`
+  --> fq/proofs/Montgomery.antt:57:22
+   |
+57 | correction_inverse = refl
+   |                      ^^^^
+      and the other has `(9786893198990664585 * 4332616871279656263 + 2) % B` (found)
+      computed as far as they go, the two types are `Path ℕ 1 0` (expected) and `Path ℕ 1 1` (found)
+      expected type `(9786893198990664585 * 4332616871279656263 + 2) % B ≡ 0`, but this has type `(9786893198990664585 * 4332616871279656263 + 2) % B ≡ (9786893198990664585 * 4332616871279656263 + 2) % B`
+
+found 1 error

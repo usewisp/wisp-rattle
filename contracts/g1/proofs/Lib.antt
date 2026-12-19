@@ -1,0 +1,48 @@
+pub mod Curve
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from std.Option use some
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+use Rattle.g1.crate.needs as needs
+from Rattle.g1.specs use power, prefix
+from Rattle.fq.specs use times, p
+from Prim.Native.Nat use ℕ, ◌<◌, suc, ◌+◌, ◌^◌, ◌%◌
+from native.Nat use pow-zero, pow-add, pow-suc, mul-mod, mod-mul-mod
+from native.List use length, get_or, get_elem?, get_elem?-eq-none, get_elem?-eq-get_or
+from std.Path use ◌≡◌, ap, ◌∙◌, sym, refl
+from std.Bool use Bool, cond, true, false
+from std.List use List
+
+base : (x : ℕ) → power x 0 ≡ 1
+unfolding power
+base x = ap (λ v. v % p) (pow-zero x)
+
+twice : (x n : ℕ) → power x (n + n) ≡ times (power x n) (power x n)
+unfolding power
+twice x n = ap (λ v. v % p) (pow-add x n n) ∙ mul-mod (x ^ n) (x ^ n) p
+
+more : (x n : ℕ) → power x (suc n) ≡ times (power x n) x
+unfolding power
+more x n = ap (λ v. v % p) (pow-suc x n) ∙ sym (mod-mul-mod (x ^ n) x p)
+
+next : (i : ℕ) (bs : List Bool) → prefix (suc i) bs ≡
+    prefix i bs + prefix i bs + cond (get_or bs i false) 1 0
+next i bs = refl
+
+pub pow_bits-loop-i-init {𝓁} : needs.pow_bits-loop-i-init-goal {𝓁}
+pow_bits-loop-i-init k = grind_qf (base k.args.x)
+
+
+advance : {bs : List Bool} {i : ℕ} {b : Bool} → get_elem? bs i ≡ some b →
+    (x : ℕ) → power x (prefix (suc i) bs) ≡
+        (let a = power x (prefix i bs) in cond b (times (times a a) x) (times a a))
+advance {bs} {i} {b} e x =
+    let h : i < length bs = grind (get_elem?-eq-none bs) in
+    let n = prefix i bs in
+    grind_qf (next i bs, twice x n, more x (n + n), get_elem?-eq-get_or bs false h)
+
+pub pow_bits-loop-i-preserved {𝓁} : needs.pow_bits-loop-i-preserved-goal {𝓁}
+pow_bits-loop-i-preserved k =
+    let step = advance {bs = k.args.bits} {i = k.loop-i.i} {b = k.element-bits.value} k.element-bits.is in
+    grind_qf (step k.args.x)

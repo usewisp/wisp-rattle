@@ -1,0 +1,9 @@
+× (2 ≤ n) -> × (3 ≤ n)
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> radix/proofs/Lib.antt:35:5
+   |
+35 |     grind_qf (two-pow-succ k)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `3 ≤ n`, at `n` = `2`, `2 ^ suc k` = `2`, `2 ^ k` = `1`, `k` = `0`
+
+found 1 error

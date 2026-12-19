@@ -1,0 +1,25 @@
++ carry as u128 -> + 0
+error: `adc` has goals that its tactic doesn't prove
+  --> fq/src/lib.rt:42:1
+   |
+42 | fn adc(x: u64, y: u64, carry: u64) -> (u64, u64)
+   | ^
+      this-call : ThisCall
+      args : { x : ℕ; y : ℕ; carry : ℕ; }
+      requires : ⟦carry ≤ 1⟧ where carry = args.carry
+      ranges : { x : args.x < (2 ^ 64); y : args.y < (2 ^ 64); carry : args.carry < (2 ^ 64); }
+      split : { result : TupleOf (cons ℕ (cons ℕ nil)); ensures : { value : ⟦result.0 + specs.B * result.1 ≡ x⟧ where x = (args.x + args.y) + 0, result = split.result; }; range-field-0 : split.result.0 < (2 ^ 64); range-field-1 : split.result.1 < (2 ^ 64); }
+    goal returns, line 46 : ⟦(result.0 + specs.B * result.1 ≡ x + y + carry) × (result.1 ≤ 1)⟧ where x = args.x, y = args.y, carry = args.carry, result = split.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Prim.Native.Nat.◌+◌ known.split.result.0 (Prim.Native.Nat.◌*◌ Rattle.fq.specs.B known.split.result.1)) (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ known.args.x known.args.y) known.args.carry)`
+      -- at `known.args.carry` = `1`, `known.split.result.0` = `0`, `known.split.result.1` = `0`, `known.args.x` = `0`, `known.args.y` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fq.crate.needs use adc-returns-goal
+      pub adc-returns {𝓁} : adc-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      adc-returns known = grind_qf
+
+found 1 error

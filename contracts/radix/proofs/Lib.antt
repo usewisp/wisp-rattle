@@ -1,0 +1,114 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+use Rattle.radix.crate.needs as needs
+from Rattle.radix.specs use Domain, Pairs, Prefix, values
+from Rattle.ntt.specs use eval
+from Prim.Native.Nat use ℕ, zero, suc, ◌^◌, ◌%◌, ◌+◌, ◌*◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.field.specs use times, p, plus, minus
+from native.Nat use eq-or-lt_of_le, eq-zero-or-pos, pow-suc, pow-zero, pow-add, two-pow-succ, one-le-pow, mul-le-mul_left, mul-mod, mul-mod-mod, mod-mul-mod
+from native.List use get_or, get_elem?-eq-get_or, set, length, length-set, get_or-set_same, get_or-set-ne
+from std.Path use ◌≡◌, refl, ap, sym, ◌∙◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr
+
+square_pow : (w j : ℕ) → times w w ^ j % p ≡ w ^ (j + j) % p
+square_pow w zero = grind_qf (pow-zero (times w w), pow-zero w)
+square_pow w (suc j) =
+    let a = times w w in
+    let e : suc j + suc j ≡ j + j + 2 = omega in
+    let b : w ^ 2 ≡ w * w = grind_qf (pow-suc w 1, pow-suc w 0, pow-zero w) in
+    ap (λ v. v % p) (pow-suc a j)
+    ∙ mul-mod (a ^ j) a p
+    ∙ ap (λ x. times x (a % p)) (square_pow w j)
+    ∙ sym (mul-mod (w ^ (j + j)) a p)
+    ∙ mul-mod-mod (w ^ (j + j)) (w * w) p
+    ∙ ap (λ x. w ^ (j + j) * x % p) (sym b)
+    ∙ ap (λ v. v % p) (sym (pow-add w (j + j) 2))
+    ∙ ap (λ v. w ^ v % p) (sym e)
+
+even : (k n : ℕ) → 0 < k → n ≡ 2 ^ k →
+    (n ≡ n / 2 + n / 2) × (n / 2 ≡ 2 ^ (k - 1)) × (2 ≤ n)
+even zero n h e = absurd omega
+even (suc k) n h e =
+    let pos = one-le-pow k 2 omega in
+    grind_qf (two-pow-succ k)
+
+pub layer-prove {𝓁} : needs.layer-prove-goal {𝓁}
+layer-prove k =
+    let a = k.args in
+    let h = k.h.result in
+    let d = even a.k a.n omega k.requires.0.0 in
+    let e = ap (λ v. a.s * v) d.0 in
+    let lo = mul-le-mul_left a.s d.2 in
+    let lower : h ≡ 2 ^ (a.k - 1) = grind_qf in
+    (grind_qf, grind_qf, grind_qf, (lower, λ pos.
+        let sub = even (a.k - 1) h pos lower in
+        let root = k.requires.0.1 omega in
+        grind_qf (square_pow a.w (h / 2))))
+
+-- Evaluations at the two exponents j and h+j share both subproblems.
+pair : (a : List ℕ) (k o s w h j : ℕ) → w ^ h % p ≡ p - 1 →
+    let u = values a k o (s + s) (times w w) j in
+    let v = values a k (o + s) (s + s) (times w w) j in
+    let t = w ^ j % p in
+    (values a (suc k) o s w j ≡ plus u (times v t)) ×
+    (values a (suc k) o s w (h + j) ≡ plus u (times v (minus 0 (t % p))))
+pair a k o s w h j root =
+    let t = w ^ j % p in
+    let r = w ^ (h + j) % p in
+    let shift = ap (λ v. v % p) (pow-add w h j) ∙ mul-mod (w ^ h) (w ^ j) p in
+    let neg : r ≡ minus 0 (t % p) = grind_qf in
+    let sq : times t t ≡ times w w ^ j % p =
+        sym (mul-mod (w ^ j) (w ^ j) p)
+        ∙ ap (λ z. z % p) (sym (pow-add w j j))
+        ∙ sym (square_pow w j) in
+    let shift2 : r ≡ times (p - 1) t = grind_qf in
+    let eq : times r r ≡ times t t =
+        let m = sym (mul-mod ((p - 1) * t) ((p - 1) * t) p) in
+        let e : (p - 1) * t * ((p - 1) * t) ≡ ((p - 1) * (p - 1)) * (t * t) = omega in
+        grind_qf (mod-mul-mod ((p - 1) * (p - 1)) (t * t) p) in
+    grind_qf
+
+write_pair : (xs : List ℕ) (f : ℕ → ℕ) (h j u v : ℕ) →
+    j < h → length xs ≡ h + h → Pairs xs f h j →
+    u ≡ f j → v ≡ f (h + j) →
+    Pairs (set (set xs j u) (h + j) v) f h (suc j)
+write_pair xs f h j u v lt len prev lo hi i bound =
+    let l = length-set xs j u in
+    elim (eq-or-lt_of_le {n = i} {m = j} omega) [
+        inl here ↦ grind (get_or-set_same, get_or-set-ne)
+      | inr earlier ↦
+            let old = prev i earlier in
+            grind (get_or-set-ne)
+    ]
+
+pub layer-returns {𝓁} : needs.layer-returns-goal {𝓁}
+layer-returns k =
+    let h = k.h.result in
+    let done = k.loop-j.invariant.2 in
+    (grind_qf, λ j bound.
+        elim (eq-zero-or-pos (h - j)) [
+            inl high ↦ grind_qf (done (j - h) omega)
+          | inr low ↦ (done j omega).0
+        ])
+
+pub layer-loop-j-preserved {𝓁} : needs.layer-loop-j-preserved-goal {𝓁}
+layer-loop-j-preserved k =
+    let a = k.args in
+    let j = k.loop-j.j in
+    let h = k.h.result in
+    let f = values a.a.now a.k a.o a.s a.w in
+    let ev = k.layer-even.ensures.value.1 j k.loop-j-test.is in
+    let od = k.layer-odd.ensures.value.1 j k.loop-j-test.is in
+    let re = get_elem?-eq-get_or k.deref.result.now 0 {n = j} grind_qf in
+    let ro = get_elem?-eq-get_or k.deref-2.result.now 0 {n = j} grind_qf in
+    let root : a.w ^ h % p ≡ p - 1 = grind_qf (k.requires.0.1 omega) in
+    let vals = pair a.a.now (a.k - 1) a.o a.s a.w h j root in
+    let u = k.butterfly-u.result.0 in
+    let v = k.butterfly-u.result.1 in
+    let xs = k.loop-j.out in
+    let step = write_pair xs f h j u v k.loop-j-test.is grind_qf
+        k.loop-j.invariant.2 grind_qf grind_qf in
+    let nxt = ap (λ z. z % p) (pow-suc a.w j) ∙ sym (mod-mul-mod (a.w ^ j) a.w p) in
+    (grind (length-set), grind_qf, λ i bound. grind_qf (step i omega))

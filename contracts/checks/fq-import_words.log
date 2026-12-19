@@ -1,0 +1,8 @@
+R * R % p * x)) ≡ x % p -> R * R % p * x)) ≡ x
+error: expected type `decode (decode (R * R % p * x)) ≡ x`, but this has type `decode (decode (R * R % p * x)) ≡ x % p` — `omega` may prove what is wanted; `omega h` also reads a term `h`
+   --> fq/proofs/Montgomery.antt:132:5
+    |
+132 |     decode_product (R * R % p) x
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+found 1 error

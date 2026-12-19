@@ -1,0 +1,67 @@
+from RattleGenerated.Prelude use ThisTarget
+mod Arithmetic ⦃this_target : ThisTarget⦄ where
+
+use Rattle.fq.crate.needs as needs
+from Rattle.fq.crate.proofs.Montgomery use
+    decode_add, decode_product, decode_sub, import_words, cancels, step_bound
+from Rattle.fq.specs use p, B, pack
+from Prim.Native.Nat use ◌+◌, ◌-◌, ◌*◌
+from std.Path use ◌≡◌, ap
+from Prim.Native.Nat use ℕ, zero, suc
+from native.List use length, get_or, get_elem?-eq-get_or
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ◌∙◌
+from Rattle.fq.specs use little, big
+
+pub add-returns {𝓁} : needs.add-returns-goal {𝓁}
+add-returns known = grind_qf (decode_add known.fields_of-a.raw known.fields_of-b.raw)
+
+pub sub-returns {𝓁} : needs.sub-returns-goal {𝓁}
+sub-returns known =
+    let x = known.fields_of-a.raw in
+    let y = known.fields_of-b.raw in
+    let e : x + p - y + y ≡ x + p = omega in
+    grind_qf (decode_sub x y (x + p - y) e)
+
+pub mul-returns {𝓁} : needs.mul-returns-goal {𝓁}
+mul-returns known = grind_qf (decode_product known.fields_of-a.raw known.fields_of-b.raw)
+
+pub from_words_mod_order-returns {𝓁} : needs.from_words_mod_order-returns-goal {𝓁}
+from_words_mod_order-returns known = grind_qf (import_words known.args.words)
+
+
+
+pub step-returns {𝓁} : needs.step-returns-goal {𝓁}
+step-returns k =
+    let m = k.wrapping_mul-m.result in
+    let digit = k.args.digit in
+    let next = pack k.mac-x.result.0 k.mac-y.result.0 k.mac-z.result.0 k.high.result in
+    let low = cancels k.mac-lo.result.0 m k.mac-d1.result.0 k.mac-d1.result.1
+                grind_qf grind_qf k.mac-d1.range-field-0 in
+    let distributed = ap (λ v. v * digit) k.fields_of-a.is in
+    let e : B * next ≡ k.args.t + k.args.a * digit + p * m = grind_qf in
+    (step_bound k.args.t k.args.a digit m next grind_qf grind_qf
+        k.ranges.digit k.wrapping_mul-m.range e, e)
+
+-- Expose all indices of a fixed-size input to the endian folds.
+abbrev collect : ℕ → (ℕ → ℕ) → List ℕ
+collect zero f = []
+collect (suc n) f = f 0 ∷ collect n (λ j. f (suc j))
+
+collect_id : (xs : List ℕ) → collect (length xs) (λ i. get_or xs i 0) ≡ xs
+collect_id [] = refl
+collect_id (x ∷ xs) = ap (λ ys. x ∷ ys) (collect_id xs)
+
+expand : (xs : List ℕ) → length xs ≡ 32 → xs ≡ collect 32 (λ i. get_or xs i 0)
+expand xs e = sym (collect_id xs) ∙ ap (λ n. collect n (λ i. get_or xs i 0)) e
+
+pub from_be_bytes_mod_order-returns {𝓁} : needs.from_be_bytes_mod_order-returns-goal {𝓁}
+from_be_bytes_mod_order-returns k =
+    let xs = k.args.bytes in
+    let e = ap big (expand xs k.ranges.bytes-length) in
+    grind (get_elem?-eq-get_or xs 0)
+pub from_le_bytes-returns {𝓁} : needs.from_le_bytes-returns-goal {𝓁}
+from_le_bytes-returns k =
+    let xs = k.args.bytes in
+    let e = ap little (expand xs k.ranges.bytes-length) in
+    grind (get_elem?-eq-get_or xs 0)

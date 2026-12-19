@@ -1,0 +1,12 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from Rattle.compare.crate.needs use main-fft-all-requires-goal
+from Prim.Native.Nat use ℕ
+from native.List use length
+from std.Path use ◌≡◌
+
+pub main-fft-all-requires {𝓁} : main-fft-all-requires-goal {𝓁}
+main-fft-all-requires k =
+    let size : length k.loop-j.v ≡ 16 = grind_qf in
+    (size, λ pos. grind_qf only (size, k.from_words_mod_order-w.ensures.value))

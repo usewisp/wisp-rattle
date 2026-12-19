@@ -1,0 +1,27 @@
+t3, a, b.3 -> t3, a, b.2
+error: `montgomery` has goals that its tactic doesn't prove
+   --> fq/src/lib.rt:163:1
+    |
+163 | fn montgomery(a: Words, b: Words) -> Words
+    | ^
+      this-call : ThisCall
+      args : { a : Words-Value; b : Words-Value; }
+      requires : ⟦a < specs.p⟧ where a = args.a
+      fields_of-b : { field-0 : ℕ; field-1 : ℕ; field-2 : ℕ; field-3 : ℕ; is : args.b ≡ Words-make-Words fields_of-b.field-0 fields_of-b.field-1 fields_of-b.field-2 fields_of-b.field-3; }
+      ranges-fields_of-b : { b-field-0 : fields_of-b.field-0 < (2 ^ 64); b-field-1 : fields_of-b.field-1 < (2 ^ 64); b-field-2 : fields_of-b.field-2 < (2 ^ 64); b-field-3 : fields_of-b.field-3 < (2 ^ 64); }
+      step-t1 : { result : TupleOf (cons Words-Value (cons ℕ nil)); ensures : { value : ⟦(result.0 < 2 * specs.p) × (specs.B * result.0 ≡ t + a * digit + specs.p * result.1)⟧ where t = Words-make-Words 0 0 0 0, a = args.a, digit = fields_of-b.field-0, result = step-t1.result; }; range-field-1 : step-t1.result.1 < (2 ^ 64); }
+      step-t2 : { result : TupleOf (cons Words-Value (cons ℕ nil)); ensures : { value : ⟦(result.0 < 2 * specs.p) × (specs.B * result.0 ≡ t + a * digit + specs.p * result.1)⟧ where t = step-t1.result.0, a = args.a, digit = fields_of-b.field-1, result = step-t2.result; }; range-field-1 : step-t2.result.1 < (2 ^ 64); }
+      step-t3 : { result : TupleOf (cons Words-Value (cons ℕ nil)); ensures : { value : ⟦(result.0 < 2 * specs.p) × (specs.B * result.0 ≡ t + a * digit + specs.p * result.1)⟧ where t = step-t2.result.0, a = args.a, digit = fields_of-b.field-2, result = step-t3.result; }; range-field-1 : step-t3.result.1 < (2 ^ 64); }
+      step-t4 : { result : TupleOf (cons Words-Value (cons ℕ nil)); ensures : { value : ⟦(result.0 < 2 * specs.p) × (specs.B * result.0 ≡ t + a * digit + specs.p * result.1)⟧ where t = step-t3.result.0, a = args.a, digit = fields_of-b.field-2, result = step-t4.result; }; range-field-1 : step-t4.result.1 < (2 ^ 64); }
+      reduce_once : { result : Words-Value; ensures : { value : ⟦(result < specs.p) × (result ≡ a % specs.p)⟧ where a = step-t4.result.0, result = reduce_once.result; }; }
+    goal returns, line 171 : ⟦(result < specs.p) × (result ≡ specs.decode (a * b))⟧ where a = args.a, b = args.b, result = reduce_once.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fq.crate.needs use montgomery-returns-goal
+      pub montgomery-returns {𝓁} : montgomery-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      montgomery-returns known = grind_qf
+
+found 1 error

@@ -1,0 +1,16 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ
+from Rattle.g1.specs use XY
+from Rattle.scalar_mul.crate.given use msm-given
+from Rattle.scalar_mul.specs use fold
+from std.Path use ◌≡◌
+
+abbrev pub scan-size : XY → ℕ → ℕ → ℕ
+scan-size _ _ depth = depth
+
+abbrev pub msm {𝓁} : (g : _) → msm-given {𝓁, _} g
+msm g = record {
+    loop-i = λ now. now.acc ≡ fold now.i now.args.bases.now now.args.scalars.now;
+}

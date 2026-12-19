@@ -1,0 +1,10 @@
+u * u * u + 3 -> u * u * u + 4
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `(u * u * u + 4) / p` = 1, `(v + y + m * u) * (v + m * x) / p` = 1, `(v + y + m * u) * (y + m * u) / p` = 1, `y * y` = 3, `y * y % p` = 3, `(x * x * x + 3) % p` = 3, and others: 74 in all, 65 of them at 0. These values may be no real counterexample: `omega` takes `v * v` for a number of its own, and may not know how it depends on `v`. It read 10 hypotheses about numbers. It passed over 3 in reach that it does not read. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> g1/proofs/Curve.antt:27:5
+   |
+27 |     omega (ry (v + m * x) vertical, ry (y + m * u) vertical,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+      (to paste this, add: from Prim.Native.Nat use ◌/◌)
+
+found 1 error

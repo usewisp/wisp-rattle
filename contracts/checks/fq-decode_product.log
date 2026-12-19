@@ -1,0 +1,12 @@
+times (decode x) (decode y) -> times (decode x) (decode x)
+error: computed as far as they go, the two types differ only where one has `x` (expected) and the other has `y` (found)
+   --> fq/proofs/Montgomery.antt:124:5
+    |
+124 |     mod-mul-mod (x * y * ri) ri p
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+      `◌%◌` (of `Prim.Native.Nat`) does not unfold here: a native operation computes only at literals. Rewrite by its laws: the modules below `Prim.Native.Nat` state the clauses of the operations (`use Prim.Native.Nat.compare`, then `compare.suc-suc`; likewise `div` and `mod`; `bit_and-bitwise`, `shift_right-div` and their kin stand in `Prim.Native.Nat` itself), and the library `native` proves
+        more (`native.Nat` and the modules beside it)
+      expected type `decode (decode (x * y)) ≡ times (decode x) (decode x)`, but this has type `x * y * ri % p * ri % p ≡ x * ri % p * (y * ri % p) % p`
+
+found 1 error

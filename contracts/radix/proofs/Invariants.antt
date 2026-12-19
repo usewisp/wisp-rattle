@@ -1,0 +1,21 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌^◌, ◌%◌
+from Rattle.field.specs use p
+from Rattle.radix.specs use values, Pairs
+from Rattle.radix.crate.given use layer-given
+from RattleOwnership.References use RefValue
+from std.Path use ◌≡◌
+from native.List use length
+from std.List use List
+
+abbrev pub layer-size : RefValue (List ℕ) → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+layer-size _ k _ _ _ _ = k
+
+abbrev pub layer {𝓁} : layer-given {𝓁, _}
+layer = record {
+    loop-j = λ now.
+        let a = now.args in
+        (length now.out ≡ a.n) × (now.t ≡ a.w ^ now.j % p) ×
+        Pairs now.out (values a.a.now a.k a.o a.s a.w) now.h now.j;
+}

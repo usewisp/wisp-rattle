@@ -1,0 +1,21 @@
+#![total]
+
+use field::from_u64;
+use g1::Affine;
+ghost { from Rattle.g1.specs use tangent, xy };
+ghost { from Rattle.ntt.specs use transform, w4 };
+ghost { from native.List use get_or };
+
+fn main() -> u8
+    ensures {
+        result ≡ ((tangent (xy 1 2)).x +
+            get_or (transform 2 w4 (3 ∷ 5 ∷ 7 ∷ 11 ∷ [])) 1 0) % 256
+    }
+{
+    let g = Affine { x: fq::one(), y: fq::from_u64(2) };
+    let d = g1::to_affine(g1::double(g1::jacobian(g)));
+    let v = ntt::fft4(from_u64(3), from_u64(5), from_u64(7), from_u64(11));
+    let x = fq::to_words(d.x).0 % 256;
+    let y = field::to_words(v[1]).0 % 256;
+    ((x + y) % 256) as u8
+}

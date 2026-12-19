@@ -1,0 +1,34 @@
+z: one() -> z: zero()
+error: `jacobian` has goals that its tactic doesn't prove
+  --> g1/src/lib.rt:58:1
+   |
+58 | pub fn jacobian(a: Affine) -> Point
+   | ^
+      this-call : ThisCall
+      args : { a : Affine-Value; }
+      is_identity : { result : Bool; ensures : { value : ⟦result ≡ specs.inf a⟧ where a = args.a, result = is_identity.result; }; }
+      if-is_identity : { value : Point-Value; branch :
+      | inl way
+        if-is_identity : { is : is_identity.result ≡ true; }
+        identity : { result : Point-Value; ensures : { value : ⟦result ≡ specs.infinity⟧ where result = identity.result; }; }
+        value-is : if-is_identity.value ≡ identity.result
+      | inr way
+        if-is_identity : { is : is_identity.result ≡ false; }
+        fields_of-a : { x : Fq-Value; y : Fq-Value; is : args.a ≡ Affine-make-Affine fields_of-a.x fields_of-a.y; }
+        zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+        value-is : if-is_identity.value ≡ Point-make-Point fields_of-a.x fields_of-a.y zero.result
+      }
+    goal returns, line 61 : ⟦result ≡ a⟧ where a = args.a, result = if-is_identity.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.g1.contracts.jacobian-ensures-as-written {𝓁} record {} known.this-call known.args.a known.if-is_identity.value`
+      -- at `known.is_identity.result` = `std.Bool.false`, `Prim.Native.Nat.compare known.args.a.x 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.a.x 0` = `std.Bool.true`, `native.Bool.eqb known.args.a.y 0` = `std.Bool.false`, `Rattle.g1.specs.inf known.args.a` = `std.Bool.false`, `known.if-is_identity.value.x` = `0`, `known.if-is_identity.value.y` = `0`, `known.args.a.x` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g1.crate.needs use jacobian-returns-goal
+      pub jacobian-returns {𝓁} : jacobian-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      jacobian-returns known = grind_qf
+
+found 1 error

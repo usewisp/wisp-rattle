@@ -1,0 +1,9 @@
+→ next < 2 * p -> → next < p
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `a` = 0, `digit` = 18446744073709551615, `m` = 0, and others: 3 in all, 0 of them at 0. These values may be no real counterexample: `omega` takes `a * digit` for a number of its own, and may not know how it depends on `a`. It read 7 hypotheses about numbers. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> fq/proofs/Montgomery.antt:97:5
+   |
+97 |     omega (mul-le-mul_right digit h)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

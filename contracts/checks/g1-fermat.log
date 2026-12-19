@@ -1,0 +1,21 @@
+pow_bits(x, -> pow_bits(one(),
+error: `fermat` has goals that its tactic doesn't prove
+  --> g1/src/lib.rt:23:1
+   |
+23 | pub fn fermat(x: Fq) -> Fq
+   | ^
+      this-call : ThisCall
+      args : { x : Fq-Value; }
+      one : { result : Fq-Value; ensures : { value : ⟦result ≡ 1⟧ where result = one.result; }; }
+      pow_bits : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.power x (specs.prefix 254 bits)⟧ where x = one.result, bits = exponent-BITS-value, result = pow_bits.result; }; }
+    goal returns, line 26 : ⟦result ≡ specs.inv x⟧ where x = args.x, result = pow_bits.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g1.crate.needs use fermat-returns-goal
+      pub fermat-returns {𝓁} : fermat-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      fermat-returns known = grind_qf
+
+found 1 error

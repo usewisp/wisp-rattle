@@ -1,0 +1,13 @@
+[package]
+name = "wisp_sync"
+version = "0.1.0"
+edition = "2024"
+
+[profile.release]
+overflow-checks = true
+
+[features]
+wide-mul = []
+
+[profile.test]
+opt-level = 2

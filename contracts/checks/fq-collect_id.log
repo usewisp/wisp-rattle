@@ -1,0 +1,10 @@
+λ i. get_or xs i 0) ≡ xs -> λ i. get_or xs 0 0) ≡ xs
+error: computed as far as they go, the two types differ only where one has `x` (expected) and the other has `get_or xs 0 0` (found)
+  --> fq/proofs/Arithmetic.antt:53:23
+   |
+53 | collect_id (x ∷ xs) = ap (λ ys. x ∷ ys) (collect_id xs)
+   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      expected type `collect (length (x ∷ xs)) (λ i. get_or (x ∷ xs) 0 0) ≡ x ∷ xs`, but this has type `x ∷ collect (length xs) (λ i. get_or xs 0 0) ≡ x ∷ xs`
+      `get_or xs 0 0` computes no further: `get_or` matches on `xs`; `length xs` is stuck on `xs`
+
+found 1 error

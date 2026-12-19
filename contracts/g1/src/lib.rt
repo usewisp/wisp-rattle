@@ -1,0 +1,108 @@
+#![total]
+mod exponent;
+
+use std::marker::Model;
+use fq::{Fq, square, mul, sub, add as plus, equal, from_u64, one, zero};
+
+#[derive(Clone, Copy)]
+pub struct Affine { pub x: Fq, pub y: Fq }
+
+impl Model for Affine {
+    ghost Value = { specs.XY };
+    ghost Affine = { λ x y. specs.xy x y };
+}
+
+#[derive(Clone, Copy)]
+pub struct Point { pub x: Fq, pub y: Fq, pub z: Fq }
+
+impl Model for Point {
+    ghost Value = { specs.XY };
+    ghost Point = { λ x y z. specs.affine x y z };
+}
+
+pub fn fermat(x: Fq) -> Fq
+    ensures { result ≡ specs.inv x }
+{
+    pow_bits(x, exponent::BITS)
+}
+
+fn pow_bits(x: Fq, bits: [bool; 254]) -> Fq
+    ensures { result ≡ specs.power x (specs.prefix 254 bits) }
+{
+    let mut acc = one();
+    for i in 0..254 {
+        acc = square(acc);
+        if bits[i] { acc = mul(acc, x); }
+    }
+    acc
+}
+
+pub fn identity() -> Point
+    ensures { result ≡ specs.infinity }
+{
+    Point { x: zero(), y: one(), z: zero() }
+}
+
+pub fn is_identity(a: Affine) -> bool
+    ensures { result ≡ specs.inf a }
+{
+    equal(a.x, zero()) && equal(a.y, zero())
+}
+
+pub fn on_curve(a: Affine) -> bool
+    ensures { result ≡ specs.curve a }
+{
+    is_identity(a) || equal(square(a.y), plus(mul(square(a.x), a.x), from_u64(3)))
+}
+
+pub fn jacobian(a: Affine) -> Point
+    ensures { result ≡ a }
+{
+    if is_identity(a) { identity() } else { Point { x: a.x, y: a.y, z: one() } }
+}
+
+pub fn to_affine(a: Point) -> Affine
+    ensures { result ≡ a }
+{
+    if equal(a.z, zero()) { return Affine { x: zero(), y: zero() }; }
+    if equal(a.z, one()) { return Affine { x: a.x, y: a.y }; }
+    let i = fermat(a.z);
+    let ii = square(i);
+    Affine { x: mul(a.x, ii), y: mul(mul(a.y, ii), i) }
+}
+
+fn line(a: Affine, bx: Fq, slope: Fq) -> Point
+    ensures { result ≡ specs.line a bx slope }
+{
+    let x = sub(sub(square(slope), a.x), bx);
+    let y = sub(mul(slope, sub(a.x, x)), a.y);
+    jacobian(Affine { x, y })
+}
+
+pub fn double(p: Point) -> Point
+    ensures { result ≡ specs.tangent p }
+{
+    let a = to_affine(p);
+    if equal(a.y, zero()) { return identity(); }
+    let slope = mul(mul(from_u64(3), square(a.x)), fermat(mul(from_u64(2), a.y)));
+    line(a, a.x, slope)
+}
+
+pub fn add_mixed(p: Point, b: Affine) -> Point
+    ensures { result ≡ specs.sum p b }
+{
+    let a = to_affine(p);
+    if is_identity(a) { return jacobian(b); }
+    if is_identity(b) { return p; }
+    if equal(a.x, b.x) {
+        return if equal(a.y, b.y) { double(p) } else { identity() };
+    }
+    let slope = mul(sub(b.y, a.y), fermat(sub(b.x, a.x)));
+    line(a, b.x, slope)
+}
+
+pub fn add(p: Point, q: Point) -> Point
+    ensures { result ≡ specs.sum p q }
+{
+    add_mixed(p, to_affine(q))
+}

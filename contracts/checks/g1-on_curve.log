@@ -1,0 +1,49 @@
+from_u64(3) -> from_u64(4)
+error: `on_curve` has goals that its tactic doesn't prove
+  --> g1/src/lib.rt:52:1
+   |
+52 | pub fn on_curve(a: Affine) -> bool
+   | ^
+      this-call : ThisCall
+      args : { a : Affine-Value; }
+      is_identity : { result : Bool; ensures : { value : ⟦result ≡ specs.inf a⟧ where a = args.a, result = is_identity.result; }; }
+      after-if-is_identity : { value : Bool; branch :
+      | inl way
+        after-if-is_identity-2 : { branch :
+        | inl way
+          if-is_identity : { is : is_identity.result ≡ true; }
+        | inr way
+          if-is_identity : { is : is_identity.result ≡ false; }
+          fields_of-a : { x : Fq-Value; y : Fq-Value; is : args.a ≡ Affine-make-Affine fields_of-a.x fields_of-a.y; }
+          square : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = fields_of-a.y, result = square.result; }; }
+          square-else-is_identity : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = fields_of-a.x, result = square-else-is_identity.result; }; }
+          mul : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = square-else-is_identity.result, b = fields_of-a.x, result = mul.result; }; }
+          from_u64 : { result : Fq-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 4, result = from_u64.result; }; }
+          add : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.plus a b⟧ where a = mul.result, b = from_u64.result, result = add.result; }; }
+          equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = square.result, b = add.result, result = equal.result; }; }
+          if-equal : { is : equal.result ≡ true; }
+        }
+        value-is : after-if-is_identity.value ≡ true
+      | inr way
+        if-is_identity : { is : is_identity.result ≡ false; }
+        fields_of-a : { x : Fq-Value; y : Fq-Value; is : args.a ≡ Affine-make-Affine fields_of-a.x fields_of-a.y; }
+        square : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = fields_of-a.y, result = square.result; }; }
+        square-else-is_identity : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = fields_of-a.x, result = square-else-is_identity.result; }; }
+        mul : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = square-else-is_identity.result, b = fields_of-a.x, result = mul.result; }; }
+        from_u64 : { result : Fq-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 4, result = from_u64.result; }; }
+        add : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.plus a b⟧ where a = mul.result, b = from_u64.result, result = add.result; }; }
+        equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = square.result, b = add.result, result = equal.result; }; }
+        if-equal : { is : equal.result ≡ false; }
+        value-is : after-if-is_identity.value ≡ false
+      }
+    goal returns, line 55 : ⟦result ≡ specs.curve a⟧ where a = args.a, result = after-if-is_identity.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g1.crate.needs use on_curve-returns-goal
+      pub on_curve-returns {𝓁} : on_curve-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      on_curve-returns known = grind_qf
+
+found 1 error

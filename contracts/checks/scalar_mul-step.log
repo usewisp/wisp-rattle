@@ -1,0 +1,12 @@
+multiple i (n / 2) -> multiple i (n / 3)
+error: as printed, the two types differ only where one has `cond (eqb (n % 2) 0) (sum (multiple i (n / 3) a) (multiple i (n / 3) a)) (sum (sum (multiple i (n / 3) a) (multiple i (n / 3) a)) a)`
+  --> scalar_mul/proofs/Lib.antt:26:14
+   |
+26 | step i n a = refl
+   |              ^^^^
+      (expected), right after `multiple (suc i) n a ≡`, and the other has `multiple (suc i) n a` (found)
+      what the two types compute to is not shown, because neither could be computed (expected: computing it took more than 200000 steps; found: computing it took more than 200000 steps)
+      expected type `multiple (suc i) n a ≡ cond (eqb (n % 2) 0) (sum (multiple i (n / 3) a) (multiple i (n / 3) a)) (sum (sum (multiple i (n / 3) a) (multiple i (n / 3) a)) a)`
+      but this has type `multiple (suc i) n a ≡ multiple (suc i) n a`
+
+found 1 error

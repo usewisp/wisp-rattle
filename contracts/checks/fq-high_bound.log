@@ -1,0 +1,9 @@
+→ c + d < B -> → c + d < 1
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `c` = 1, `d` = 0, `low` = 0. It read 1 hypothesis about numbers. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+   --> fq/proofs/Montgomery.antt:101:24
+    |
+101 | high_bound low c d h = omega
+    |                        ^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

@@ -1,0 +1,44 @@
+{ double(p) } -> { identity() }
+error: `add_mixed` has goals that its tactic doesn't prove
+  --> g1/src/lib.rt:91:1
+   |
+91 | pub fn add_mixed(p: Point, b: Affine) -> Point
+   | ^
+      this-call : ThisCall
+      args : { p : Point-Value; b : Affine-Value; }
+      to_affine-a : { result : Affine-Value; ensures : { value : ⟦result ≡ a⟧ where a = args.p, result = to_affine-a.result; }; }
+      is_identity : { result : Bool; ensures : { value : ⟦result ≡ specs.inf a⟧ where a = to_affine-a.result, result = is_identity.result; }; }
+      if-is_identity : { is : is_identity.result ≡ true; }
+      jacobian : { result : Point-Value; ensures : { value : ⟦result ≡ a⟧ where a = args.b, result = jacobian.result; }; }
+      -- no longer known: if-is_identity, jacobian
+      if-is_identity : { is : is_identity.result ≡ false; }
+      is_identity-2 : { result : Bool; ensures : { value : ⟦result ≡ specs.inf a⟧ where a = args.b, result = is_identity-2.result; }; }
+      if-is_identity-2 : { is : is_identity-2.result ≡ true; }
+      -- no longer known: if-is_identity-2
+      if-is_identity-2 : { is : is_identity-2.result ≡ false; }
+      fields_of-a : { x : Fq-Value; y : Fq-Value; is : to_affine-a.result ≡ Affine-make-Affine fields_of-a.x fields_of-a.y; }
+      fields_of-b : { x : Fq-Value; y : Fq-Value; is : args.b ≡ Affine-make-Affine fields_of-b.x fields_of-b.y; }
+      equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.x, b = fields_of-b.x, result = equal.result; }; }
+      if-equal : { is : equal.result ≡ true; }
+      equal-then-equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.y, b = fields_of-b.y, result = equal-then-equal.result; }; }
+      if-equal-then-equal : { value : Point-Value; branch :
+      | inl way
+        if-equal-then-equal : { is : equal-then-equal.result ≡ true; }
+        identity : { result : Point-Value; ensures : { value : ⟦result ≡ specs.infinity⟧ where result = identity.result; }; }
+        value-is : if-equal-then-equal.value ≡ identity.result
+      | inr way
+        if-equal-then-equal : { is : equal-then-equal.result ≡ false; }
+        identity-else-equal : { result : Point-Value; ensures : { value : ⟦result ≡ specs.infinity⟧ where result = identity-else-equal.result; }; }
+        value-is : if-equal-then-equal.value ≡ identity-else-equal.result
+      }
+    goal returns-then-equal, line 98 : ⟦result ≡ specs.sum p b⟧ where p = args.p, b = args.b, result = if-equal-then-equal.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g1.crate.needs use add_mixed-returns-then-equal-goal
+      pub add_mixed-returns-then-equal {𝓁} : add_mixed-returns-then-equal-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      add_mixed-returns-then-equal known = grind_qf
+
+found 1 error
