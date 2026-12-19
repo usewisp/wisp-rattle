@@ -1,0 +1,34 @@
+zero(), a -> a, zero()
+error: `neg` has goals that its tactic doesn't prove
+   --> field/src/lib.rt:128:1
+    |
+128 | pub fn neg(a: Fr) -> Fr
+    | ^
+      this-call : ThisCall
+      args : { a : Fr-Value; }
+      zero : { result : Fr-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      sub : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.minus a b⟧ where a = args.a, b = zero.result, result = sub.result; }; }
+    goal returns, line 131 : ⟦result ≡ specs.minus 0 a⟧ where a = args.a, result = sub.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.field.contracts.neg-ensures-as-written {𝓁} record {} known.this-call known.args.a known.sub.result`
+      -- at `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌-◌ 21888242871839275222246405745257275088548364400416034343698204186575808495617 known.args.a) 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      -- = `10944121435919637611123202872628637544274182200208017171849102093287904247808`
+      -- `Prim.Native.Nat.◌-◌ 21888242871839275222246405745257275088548364400416034343698204186575808495617 known.args.a` = `10944121435919637611123202872628637544274182200208017171849102093287904247808`
+      -- `known.sub.result` = `10944121435919637611123202872628637544274182200208017171849102093287904247809`, `known.args.a` = `10944121435919637611123202872628637544274182200208017171849102093287904247809`
+      -- `Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.a 21888242871839275222246405745257275088548364400416034343698204186575808495617) known.zero.result`
+      -- = `32832364307758912833369608617885912632822546600624051515547306279863712743426`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.a 21888242871839275222246405745257275088548364400416034343698204186575808495617) known.zero.result) 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      -- = `10944121435919637611123202872628637544274182200208017171849102093287904247809`
+      -- `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.a 21888242871839275222246405745257275088548364400416034343698204186575808495617) known.zero.result) 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      -- = `1`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ 21888242871839275222246405745257275088548364400416034343698204186575808495617 known.args.a) 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      -- = `0`, `known.zero.result` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.field.crate.needs use neg-returns-goal
+      pub neg-returns {𝓁} : neg-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      neg-returns known = grind_qf
+
+found 1 error

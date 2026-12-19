@@ -1,0 +1,59 @@
+padded, b.raw -> b.raw, padded
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> field/proofs/Arithmetic.antt:19:5
+   |
+19 |     grind_qf (decode_sub x y (x + p - y) e)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `sub-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b (Fr-make-Fr {𝓁} known.reduce_once.result)`
+      at `(known.args.a + 21888242871839275222246405745257275088548364400416034343698204186575808495617 - known.args.b) % 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      = `2057243646160632922971362189277070785847015384534602244521279410174129196389`, `known.args.a + 21888242871839275222246405745257275088548364400416034343698204186575808495617 - known.args.b`
+      = `23945486517999908145217767934534345874395379784950636588219483596749937692006`
+      `known.reduce_once.result * 9915499612839321149637521777990102151350674507940716049588462388200839649614 % 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      = `19830999225678642299275043555980204302701349015881432099176924776401679299229`, `known.args.a` = `2057243646160632922971362189277070785847015384534602244521279410174129196389`, `known.args.b`
+      = `0`, `known.reduce_once.result` = `6350874878119819312338956282401532410528162663560392320966563075034087161853`, `known.fields_of-a.raw`
+      = `21888242871839275222246405745257275088548364400416034343698204186575808495615`
+      `known.fields_of-a.raw + 21888242871839275222246405745257275088548364400416034343698204186575808495617 - known.fields_of-b.raw`
+      = `43776485743678550444492811490514550177096728800832068687396408373151616991232`
+      `(known.fields_of-a.raw + 21888242871839275222246405745257275088548364400416034343698204186575808495617 - known.fields_of-b.raw) % 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      = `21888242871839275222246405745257275088548364400416034343698204186575808495615`
+      `(known.fields_of-a.raw + 21888242871839275222246405745257275088548364400416034343698204186575808495617 - known.fields_of-b.raw) % 21888242871839275222246405745257275088548364400416034343698204186575808495617 * 9915499612839321149637521777990102151350674507940716049588462388200839649614 % 21888242871…`
+      = `2057243646160632922971362189277070785847015384534602244521279410174129196389`
+      `known.fields_of-a.raw * 9915499612839321149637521777990102151350674507940716049588462388200839649614 % 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      = `2057243646160632922971362189277070785847015384534602244521279410174129196389`
+      `known.fields_of-a.raw * 9915499612839321149637521777990102151350674507940716049588462388200839649614 % 21888242871839275222246405745257275088548364400416034343698204186575808495617 + 21888242871839275222246405745257275088548364400416034343698204186575808495617 - known.fields_of-b.raw * 9915499612839…`
+      = `23945486517999908145217767934534345874395379784950636588219483596749937692006`, and 15 more terms
+      (to paste this, add: from Prim.Native.Nat use ◌%◌, ◌*◌; from Rattle.field.contracts use Fr-make-Fr, sub-ensures-as-written)
+
+error: `sub` has goals that its tactic doesn't prove
+   --> field/src/lib.rt:119:1
+    |
+119 | pub fn sub(a: Fr, b: Fr) -> Fr
+    | ^
+      this-call : ThisCall
+      args : { a : Fr-Value; b : Fr-Value; }
+      fields_of-a : { raw : Words-Value; is : args.a ≡ Fr-make-Fr fields_of-a.raw; }
+      invariant_of-a : Fr-invariant-Fr-as-written fields_of-a.raw
+      sum-padded : { result : Words-Value; ensures : { value : ⟦result ≡ a + b⟧ where a = fields_of-a.raw, b = P-value, result = sum-padded.result; }; }
+      fields_of-b : { raw : Words-Value; is : args.b ≡ Fr-make-Fr fields_of-b.raw; }
+      invariant_of-b : Fr-invariant-Fr-as-written fields_of-b.raw
+      difference-d : { result : TupleOf (cons Words-Value (cons ℕ nil)); ensures : { value : ⟦(result.0 + b ≡ a + specs.R * result.1) × (result.0 < specs.R) × (result.1 ≤ 1)⟧ where a = fields_of-b.raw, b = sum-padded.result, result = difference-d.result; }; range-field-1 : difference-d.result.1 < (2 ^ 64); }
+    goal reduce_once-requires, line 125 : ⟦a < 2 * specs.p⟧ where a = difference-d.result.0
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.field.crate.contracts.reduce_once-requires-as-written {𝓁} record {} known.this-call known.difference-d.result.0`
+      -- at `known.difference-d.result.0` = `93903846365476920201324579263430632764721620265224529695759379821337321144319`, `known.difference-d.result.1` = `1`, `known.sum-padded.result`
+      -- = `21888242871839275222246405745257275088548364400416034343698204186575808495617`, `known.args.b` = `0`, `known.fields_of-b.raw` = `0`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.fields_of-b.raw 9915499612839321149637521777990102151350674507940716049588462388200839649614) 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      -- = `0`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.fields_of-b.raw 9915499612839321149637521777990102151350674507940716049588462388200839649614) 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      -- = `0`, `known.args.a` = `0`, `known.fields_of-a.raw` = `0`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.fields_of-a.raw 9915499612839321149637521777990102151350674507940716049588462388200839649614) 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      -- = `0`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.fields_of-a.raw 9915499612839321149637521777990102151350674507940716049588462388200839649614) 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      -- = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.field.crate.needs use sub-reduce_once-requires-goal
+      pub sub-reduce_once-requires {𝓁} : sub-reduce_once-requires-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      sub-reduce_once-requires known = grind_qf
+
+found 2 errors

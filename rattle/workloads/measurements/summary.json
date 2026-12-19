@@ -1,0 +1,236 @@
+[
+  {
+    "program": "poseidon decimal chain",
+    "compiler": "rustc release",
+    "check": "digest equal",
+    "ms": 2138.8
+  },
+  {
+    "program": "poseidon raw chain",
+    "compiler": "rustc release",
+    "check": "digest equal",
+    "ms": 2074.4
+  },
+  {
+    "program": "poseidon 4096 leaves",
+    "compiler": "rustc release",
+    "check": "root equal, path verified",
+    "ms": 42.689131
+  },
+  {
+    "program": "poseidon decimal chain",
+    "compiler": "rattle stage2 dev",
+    "check": "digest equal",
+    "ms": 5153.0
+  },
+  {
+    "program": "poseidon raw chain",
+    "compiler": "rattle stage2 dev",
+    "check": "digest equal",
+    "ms": 4977.4
+  },
+  {
+    "program": "poseidon 4096 leaves",
+    "compiler": "rattle stage2 dev",
+    "check": "root equal, path verified",
+    "ms": 102.08521
+  },
+  {
+    "program": "poseidon decimal chain",
+    "compiler": "rattle stage2 O3",
+    "check": "digest equal",
+    "ms": 2916.4
+  },
+  {
+    "program": "poseidon raw chain",
+    "compiler": "rattle stage2 O3",
+    "check": "digest equal",
+    "ms": 2791.2
+  },
+  {
+    "program": "poseidon 4096 leaves",
+    "compiler": "rattle stage2 O3",
+    "check": "root equal, path verified",
+    "ms": 58.057234
+  },
+  {
+    "program": "encode 24 hits",
+    "compiler": "rattle stage2 O3",
+    "check": "all encoded bytes equal",
+    "ms": 1.285153
+  },
+  {
+    "program": "encode 24 hits",
+    "compiler": "rattle stage2 dev",
+    "check": "all encoded bytes equal",
+    "ms": 2.487429
+  },
+  {
+    "program": "encode 24 hits",
+    "compiler": "rustc release",
+    "check": "all encoded bytes equal",
+    "ms": 0.956326
+  },
+  {
+    "program": "scan 37 records",
+    "compiler": "rattle stage2 O3",
+    "check": "all encoded bytes equal",
+    "ms": 0.086912
+  },
+  {
+    "program": "scan 37 records",
+    "compiler": "rattle stage2 dev",
+    "check": "all encoded bytes equal",
+    "ms": 0.140018
+  },
+  {
+    "program": "scan 37 records",
+    "compiler": "rustc release",
+    "check": "all encoded bytes equal",
+    "ms": 0.063909
+  },
+  {
+    "program": "faster 1000 squares 1T",
+    "compiler": "rattle stage2 O3",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 77.991282
+  },
+  {
+    "program": "faster 1000 squares 1T",
+    "compiler": "rattle stage2 dev",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 156.415226
+  },
+  {
+    "program": "faster 1000 squares 1T",
+    "compiler": "rustc release",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 67.945697
+  },
+  {
+    "program": "faster 1000 squares 4T",
+    "compiler": "rattle stage2 O3",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 21.743778
+  },
+  {
+    "program": "faster 1000 squares 4T",
+    "compiler": "rattle stage2 dev",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 42.972969
+  },
+  {
+    "program": "faster 1000 squares 4T",
+    "compiler": "rustc release",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 18.816518
+  },
+  {
+    "program": "groth16 1000 squares 1T",
+    "compiler": "rattle stage2 O3",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 78.789026
+  },
+  {
+    "program": "groth16 1000 squares 1T",
+    "compiler": "rattle stage2 dev",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 157.55598
+  },
+  {
+    "program": "groth16 1000 squares 1T",
+    "compiler": "rustc release",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 67.130684
+  },
+  {
+    "program": "groth16 1000 squares 4T",
+    "compiler": "rattle stage2 O3",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 21.368037
+  },
+  {
+    "program": "groth16 1000 squares 4T",
+    "compiler": "rattle stage2 dev",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 43.0565
+  },
+  {
+    "program": "groth16 1000 squares 4T",
+    "compiler": "rustc release",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 18.460529
+  },
+  {
+    "program": "radix29 1000 squares 1T",
+    "compiler": "rattle stage2 O3",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 210.078864
+  },
+  {
+    "program": "radix29 1000 squares 1T",
+    "compiler": "rattle stage2 dev",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 436.315234
+  },
+  {
+    "program": "radix29 1000 squares 1T",
+    "compiler": "rustc release",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 171.153176
+  },
+  {
+    "program": "radix29 1000 squares 4T",
+    "compiler": "rattle stage2 O3",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 60.207854
+  },
+  {
+    "program": "radix29 1000 squares 4T",
+    "compiler": "rattle stage2 dev",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 139.800843
+  },
+  {
+    "program": "radix29 1000 squares 4T",
+    "compiler": "rustc release",
+    "check": "proof and public JSON byte-identical, second proof verified",
+    "ms": 55.243354
+  },
+  {
+    "program": "tree compact 100000",
+    "compiler": "rattle stage2 O3",
+    "check": "12 roots equal, all fixture paths verified",
+    "ms": 1170.063836
+  },
+  {
+    "program": "tree compact 100000",
+    "compiler": "rattle stage2 dev",
+    "check": "12 roots equal, all fixture paths verified",
+    "ms": 2777.686252
+  },
+  {
+    "program": "tree compact 100000",
+    "compiler": "rustc release",
+    "check": "12 roots equal, all fixture paths verified",
+    "ms": 1197.137148
+  },
+  {
+    "program": "tree full 100000",
+    "compiler": "rattle stage2 O3",
+    "check": "12 roots equal, all fixture paths verified",
+    "ms": 1171.443715
+  },
+  {
+    "program": "tree full 100000",
+    "compiler": "rattle stage2 dev",
+    "check": "12 roots equal, all fixture paths verified",
+    "ms": 2627.879252
+  },
+  {
+    "program": "tree full 100000",
+    "compiler": "rustc release",
+    "check": "12 roots equal, all fixture paths verified",
+    "ms": 1109.161034
+  }
+]

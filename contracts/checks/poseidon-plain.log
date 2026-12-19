@@ -1,0 +1,16 @@
+r < 4 -> r < 3
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> poseidon/proofs/Lib.antt:122:51
+    |
+122 |     let value : v ≡ get_or (layer r before) j 0 = grind_qf in
+    |                                                   ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `record {after-if-j-eq0-2 : record {branch : Either {𝓁, 0, 0} record {after-if-j-eq0-3 : record {branch : Either {𝓁, 0, 0} record {if-j-eq0 : record {is : Equal {𝓁} (Natural {𝓁}) k.loop-j.j 0}} record {if-j-eq0 : record {is : Unequal {𝓁} (Natural
+        {𝓁}) k.loop-j.j 0}; if-r-lt3 : record {is : k.loop-r.r < 3}}}} record {if-j-eq0 : record {is : Unequal {𝓁} (Natural {𝓁}) k.loop-j.…`
+      `Valid k.table-ws.result.now`, and more: 22. By the other facts alone, the goal fails, where it asks for `v ≡ get_or (layer k.loop-r.r before) k.loop-j.j 0`, at `get_or (tabulate t 0 (λ i. nonlinear t r i (get_or before i 0))) k.loop-j.j 0`
+      = `0`, `k.after-if-j-eq0.value` = `535160875740282236955320458485730000677124519901643397458212725410971557409`, `k.loop-j.j` = `1`, `k.loop-r.r` = `3`, `k.loop-j.state` = `x11 ∷ x12`
+      `get_elem? xs j` = `some (get_or xs j 0)`, `compare (0 + k.loop-j.j) 0` = `gt`, `eqb (0 + j) 0` = `false`, `compare (suc k.loop-r.r) 4` = `Prim.Native.Nat.eq`, `ltb r 4` = `true`, `k.coefficient.result` = `535160875740282236955320458485730000677124519901643397458212725410971557409`
+      `g.T` = `2`, and 97 more terms
+      these don't unfold here, and an `unfolding` line may name them: `rounds`, `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Prim.Native.Nat use compare, gt; from RattleLanguage.Target use Target; from RattleTyping.Proofs.Citations use Either, Equal, Natural; from RattleTyping.Scalars use Unequal; from native.Bool use eqb; from native.List use get_elem?; from std.Bool use false; from std.Option use some)
+
+found 1 error

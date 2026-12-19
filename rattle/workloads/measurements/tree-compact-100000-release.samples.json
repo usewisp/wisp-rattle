@@ -1,0 +1,13 @@
+{
+  "program": "tree compact 100000",
+  "compiler": "rustc release",
+  "check": "12 roots equal, all fixture paths verified",
+  "samples_ms": [
+    1230.079524,
+    1269.532298,
+    1197.137148,
+    1032.335279,
+    1062.956249
+  ],
+  "output_sha256": "80716e175e1426a57239a2b064c65558c9ecd07c175877114e781666ee1367a7"
+}

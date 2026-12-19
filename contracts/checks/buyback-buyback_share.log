@@ -1,0 +1,29 @@
+fee * 30 / 100 -> fee * 31 / 100
+error: `buyback_share` has goals that its tactic doesn't prove
+ --> buyback/src/lib.rt:3:1
+  |
+3 | pub fn buyback_share(fee: u64) -> u64
+  | ^
+      this-call : ThisCall
+      args : { fee : ℕ; }
+      requires : ⟦fee * 30 < 2 ^ 64⟧ where fee = args.fee
+      ranges : { fee : args.fee < (2 ^ 64); }
+    goal overflow_mul-result, line 7 : (args.fee * 31) < (2 ^ 64)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌*◌ known.args.fee 31) (Prim.Native.Nat.◌^◌ 2 64)`, at `known.args.fee`
+      -- = `595056260442243601`
+    goal returns, line 7 : ⟦(result ≡ specs.share fee) × (result ≤ fee)⟧ where fee = args.fee, result = (args.fee * 31) / 100
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.fee 31) 100) (Rattle.buyback.specs.share known.args.fee)`
+      -- at `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.fee 31) 100` = `4`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.fee 30) 100` = `3`, `known.args.fee` = `13`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.fee 31) 100` = `3`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.fee 30) 100` = `90`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.buyback.crate.needs use buyback_share-overflow_mul-result-goal
+      pub buyback_share-overflow_mul-result {𝓁} : buyback_share-overflow_mul-result-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      buyback_share-overflow_mul-result known = grind_qf
+
+found 1 error

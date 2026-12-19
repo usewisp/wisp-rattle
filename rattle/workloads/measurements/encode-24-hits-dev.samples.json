@@ -1,0 +1,13 @@
+{
+  "program": "encode 24 hits",
+  "compiler": "rattle stage2 dev",
+  "check": "all encoded bytes equal",
+  "samples_ms": [
+    2.445923,
+    2.464926,
+    2.487429,
+    2.5513369999999997,
+    2.493229
+  ],
+  "output_sha256": "d24c9c1c5fe1fc3de08c8eebfc0b4824fa6af85abf074270241105bb74d9f076"
+}

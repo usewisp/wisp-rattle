@@ -1,0 +1,13 @@
+{
+  "program": "tree full 100000",
+  "compiler": "rattle stage2 O3",
+  "check": "12 roots equal, all fixture paths verified",
+  "samples_ms": [
+    1171.443715,
+    1244.681134,
+    1178.81626,
+    1161.873076,
+    1155.176941
+  ],
+  "output_sha256": "80716e175e1426a57239a2b064c65558c9ecd07c175877114e781666ee1367a7"
+}

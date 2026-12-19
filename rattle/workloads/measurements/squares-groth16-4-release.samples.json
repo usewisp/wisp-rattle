@@ -1,0 +1,12 @@
+{
+  "program": "groth16 1000 squares 4T",
+  "compiler": "rustc release",
+  "check": "proof and public JSON byte-identical, second proof verified",
+  "samples_ms": [
+    18.408224,
+    18.58184,
+    18.419326,
+    18.486331,
+    18.460529
+  ]
+}

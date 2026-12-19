@@ -1,0 +1,14 @@
+base + row * T -> base
+error: list a hypothesis at its arguments, write the step by hand, or call `grind`; to give `grind_qf` a list here, put the call in parentheses, `(grind_qf …)`
+  --> poseidon/proofs/Lib.antt:87:44
+   |
+87 |         omega omega k.loop-row.invariant.1 grind_qf in
+   |                                            ^^^^^^^^
+      `grind_qf` finds no proof, but the goal may hold: it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `Valid k.args.ws.now`, `EachItem {𝓁, 0} ℕ (λ item. item < 2 ^ 64) k.args.ws.now`
+      and more: 1. By the other facts alone, the goal fails, where it asks for `k.dot-out.result ≡ get_or (tabulate (length k.args.xs) 0 (λ i. dot k.args.xs k.args.ws.now (k.args.base + i * t) t)) k.loop-row.row 0`
+      at `get_or (tabulate (length k.args.xs) 0 (λ i. dot k.args.xs k.args.ws.now (k.args.base + i * t) t)) k.loop-row.row 0` = `0`, `k.dot-out.result` = `1`, `t` = `1`, `k.args.base` = `15135`
+      `k.loop-row.row` = `0`, `(0 + k.loop-row.row) * t` = `1`, `t * k.loop-row.row` = `1`, `get_elem? k.loop-row.out k.loop-row.row` = `some k.element-out.value`, `g.T` = `1`, `length k.loop-row.out` = `1`, `k.target.pointer_size` = `bits32`, `word_bytes k.target` = `4`, and 8 more terms
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Prim.Native.Nat use ◌^◌; from RattleChecker.Goals.EachItem use EachItem; from RattleLanguage.Target use Target, bits32, word_bytes; from native.List use get_elem?; from std.Option use some)
+
+found 1 error

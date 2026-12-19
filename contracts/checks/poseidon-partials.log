@@ -1,0 +1,40 @@
+{ 57 } -> { 56 }
+error: `partials` has goals that its tactic doesn't prove
+  --> poseidon/src/lib.rt:23:1
+   |
+23 | fn partials(t: usize) -> usize
+   | ^
+      this-call : ThisCall
+      args : { t : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { t : args.t < (address_space target); }
+      if-t-eq3 : { value : ℕ; branch :
+      | inl way
+        if-t-eq3 : { is : args.t ≡ 3; }
+        value-is : if-t-eq3.value ≡ 56
+      | inr way
+        if-t-eq3 : { is : ¬ (args.t ≡ 3); }
+        if-t-eq5 : { value : ℕ; branch :
+        | inl way
+          if-t-eq5 : { is : args.t ≡ 5; }
+          value-is : if-t-eq5.value ≡ 60
+        | inr way
+          if-t-eq5 : { is : ¬ (args.t ≡ 5); }
+          value-is : if-t-eq5.value ≡ 56
+        }
+        ranges-if-t-eq5 : { value : if-t-eq5.value < (address_space target); }
+        value-is : if-t-eq3.value ≡ if-t-eq5.value
+      }
+      ranges-if-t-eq3 : { value : if-t-eq3.value < (address_space target); }
+    goal returns, line 26 : ⟦result ≡ specs.partials t⟧ where t = args.t, result = if-t-eq3.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.poseidon.crate.needs use partials-returns-goal
+      pub partials-returns {𝓁} : partials-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      partials-returns known = grind_qf
+
+found 1 error

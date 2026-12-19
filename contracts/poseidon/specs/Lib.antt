@@ -23,7 +23,7 @@ abbrev pub fifth : ℕ → ℕ
 fifth x = let sq = times x x in times (times sq sq) x
 
 -- Build a row or column in increasing index order.
-abbrev tabulate : ℕ → ℕ → (ℕ → ℕ) → List ℕ
+abbrev pub tabulate : ℕ → ℕ → (ℕ → ℕ) → List ℕ
 tabulate zero i f = []
 tabulate (suc n) i f = f i ∷ tabulate n (suc i) f
 
@@ -39,7 +39,7 @@ mix xs ws base =
 
 -- Only the first (8 + partials t)*t coefficients and the following
 -- t*t matrix are visible to the dense permutation.
-abbrev nonlinear : ℕ → ℕ → ℕ → ℕ → ℕ
+abbrev pub nonlinear : ℕ → ℕ → ℕ → ℕ → ℕ
 nonlinear t r j x =
     let shifted = plus x (coefficient (table t) (r * t + j)) in
     cond (eqb j 0 || ltb r 4 || leb (4 + partials t) r) (fifth shifted) shifted
@@ -69,3 +69,7 @@ abbrev pub entries : ℕ → ℕ
 entries t =
     let n = partials t in
     (8 + n) * t + t * t + (t + n) + t * t + n * (2 * t - 1)
+
+-- Capacity lane zero, then the inputs in order. Return lane zero.
+abbrev pub hash : List ℕ → ℕ
+hash inputs = get_or (plain (0 ∷ inputs)) 0 0

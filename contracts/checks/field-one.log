@@ -1,0 +1,21 @@
+4ffffffb -> 4ffffffc
+error: `one` has goals that its tactic doesn't prove
+  --> field/src/lib.rt:96:1
+   |
+96 | pub fn one() -> Fr
+   | ^
+      this-call : ThisCall
+    goal returns, line 103 : ⟦result ≡ 1⟧ where result = Fr-make-Fr (Words-make-Words 12436184717236109308 3962172157175319849 7381016538464732718 1011752739694698287)
+      -- change the statement, or bring in a hypothesis that makes it hold — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.field.contracts.one-ensures-as-written {𝓁} record {} known.this-call 9915499612839321149637521777990102151350674507940716049588462388200839649615`
+      -- long terms are shown computed here, as a hole's goal is
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.field.crate.needs use one-returns-goal
+      pub one-returns {𝓁} : one-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      one-returns known = grind_qf
+
+found 1 error

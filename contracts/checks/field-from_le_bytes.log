@@ -1,0 +1,12 @@
+Some(from_words_mod_order(words)) -> Some(zero())
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> field/proofs/Arithmetic.antt:67:5
+   |
+67 |     grind (get_elem?-eq-get_or xs 0)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `little k.args.bytes`, `2 ^ this_target.target.are_powers.0`, `2 ^ this_target.target.are_powers.1`, nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `x.zero.result ≡ little xs`, at `little xs` = `1`, `get_or k.args.bytes 0 0` = `1`, `get_or k.args.bytes 1 0` = `0`,
+        `get_or k.args.bytes 2 0` = `0`, `get_or k.args.bytes 3 0` = `0`, `get_or k.args.bytes 4 0` = `0`, `get_or k.args.bytes 5 0` = `0`, `get_or k.args.bytes 6 0` = `0`, `get_or k.args.bytes 7 0` = `0`, `get_or k.args.bytes 8 0` = `0`, `get_or k.args.bytes 9 0` = `0`, `get_or k.args.bytes 10 0` = `0`, and 163 more terms
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Prim.Native.Nat use ◌^◌)
+
+found 1 error

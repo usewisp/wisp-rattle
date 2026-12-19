@@ -1,0 +1,24 @@
+a, b] -> b, a]
+error: `hash2` has goals that its tactic doesn't prove
+  --> poseidon/src/lib.rt:89:1
+   |
+89 | pub fn hash2(a: Fr, b: Fr) -> Fr
+   | ^
+      this-call : ThisCall
+      args : { a : Fr-Value; b : Fr-Value; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      zero : { result : Fr-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      plain : { result : List Fr-Value; ensures : { value : ⟦result ≡ specs.plain state⟧ where state = zero.result ∷ (args.b ∷ (args.a ∷ [])), result = plain.result; }; range-length : length plain.result ≡ 3; }
+      element-value : { value : Fr-Value; is : get_elem? plain.result 0 ≡ Some element-value.value; }
+    goal returns, line 92 : ⟦result ≡ specs.hash (a ∷ b ∷ [])⟧ where a = args.a, b = args.b, result = element-value.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.poseidon.crate.needs use hash2-returns-goal
+      pub hash2-returns {𝓁} : hash2-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      hash2-returns known = grind_qf
+
+found 1 error

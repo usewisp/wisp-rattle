@@ -1,0 +1,25 @@
+9_900 -> 9_901
+error: `minimum_out` has goals that its tactic doesn't prove
+  --> buyback/src/lib.rt:20:1
+   |
+20 | pub fn minimum_out(quoted: u64) -> u64
+   | ^
+      this-call : ThisCall
+      args : { quoted : ℕ; }
+      ranges : { quoted : args.quoted < (2 ^ 64); }
+    goal returns, line 23 : ⟦result ≡ specs.floor_out quoted⟧ where quoted = args.quoted, result = (args.quoted * 9901) / 10000
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.buyback.contracts.minimum_out-ensures-as-written {𝓁} record {} known.this-call known.args.quoted (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.quoted 9901) 10000)`
+      -- at `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.quoted 9901) 10000` = `100`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.quoted 9900) 10000` = `99`
+      -- `known.args.quoted` = `101`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.quoted 9901) 10000` = `1`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.quoted 9900) 10000`
+      -- = `9900`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.buyback.crate.needs use minimum_out-returns-goal
+      pub minimum_out-returns {𝓁} : minimum_out-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      minimum_out-returns known = grind_qf
+
+found 1 error

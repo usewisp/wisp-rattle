@@ -93,6 +93,23 @@ pub fn zero() -> Fr
     Fr { raw: Words(0, 0, 0, 0) }
 }
 
+pub fn one() -> Fr
+    ensures { result ≡ 1 }
+{
+    // 2^256 mod p
+    Fr { raw: Words(
+        0xac96341c4ffffffb, 0x36fc76959f60cd29,
+        0x666ea36f7879462e, 0x0e0a77c19a07df2f,
+    ) }
+}
+
+pub fn equal(a: Fr, b: Fr) -> bool
+    ensures { result ≡ eqb a b }
+{
+    a.raw.0 == b.raw.0 && a.raw.1 == b.raw.1 &&
+    a.raw.2 == b.raw.2 && a.raw.3 == b.raw.3
+}
+
 pub fn add(a: Fr, b: Fr) -> Fr
     ensures { result ≡ specs.plus a b }
 {

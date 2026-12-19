@@ -1,0 +1,28 @@
+share(200) -> share(100)
+error: `main` has goals that its tactic doesn't prove
+ --> example/src/main.rt:6:1
+  |
+6 | fn main() -> u8
+  | ^
+      this-call : ThisCall
+      lock_limit : main-lock_limit ≤ this-call.lock_limit
+      buyback_share-share : { result : ℕ; ensures : { value : ⟦(result ≡ specs.share fee) × (result ≤ fee)⟧ where fee = 100, result = buyback_share-share.result; }; range : buyback_share-share.result < (2 ^ 64); }
+      minimum_out-minimum : { result : ℕ; ensures : { value : ⟦result ≡ specs.floor_out quoted⟧ where quoted = buyback_share-share.result, result = minimum_out-minimum.result; }; range : minimum_out-minimum.result < (2 ^ 64); }
+      buy_size-size : { result : ℕ; ensures : ⟦value : (result ≤ spendable) × (result ≤ 1000000000) × (result * 10000 ≤ pool_sol * 100); threshold : (result ≡ 0) ⊎ (20000000 ≤ result)⟧ where spendable = buyback_share-share.result, pool_sol = 100000000, result = buy_size-size.result; range : buy_size-size.result < (2 ^ 64); }
+      from_u64 : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = minimum_out-minimum.result, result = from_u64.result; }; }
+      from_u64-2 : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = buy_size-size.result, result = from_u64-2.result; }; }
+      hash2-digest : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.hash (a ∷ b ∷ [])⟧ where a = from_u64.result, b = from_u64-2.result, result = hash2-digest.result; }; }
+      to_words : { result : Words-Value; ensures : { value : ⟦(result ≡ a) × (result < specs.p)⟧ where a = hash2-digest.result, result = to_words.result; }; }
+      fields_of-value : { field-0 : ℕ; field-1 : ℕ; field-2 : ℕ; field-3 : ℕ; is : to_words.result ≡ Words-make-Words fields_of-value.field-0 fields_of-value.field-1 fields_of-value.field-2 fields_of-value.field-3; }
+      ranges-fields_of-value : { value-field-0 : fields_of-value.field-0 < (2 ^ 64); value-field-1 : fields_of-value.field-1 < (2 ^ 64); value-field-2 : fields_of-value.field-2 < (2 ^ 64); value-field-3 : fields_of-value.field-3 < (2 ^ 64); }
+    goal returns, line 13 : ⟦result ≡ hash (59 ∷ 0 ∷ []) % 256⟧ where result = fields_of-value.field-0 % 256
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.example.crate.needs use main-returns-goal
+      pub main-returns {𝓁} : main-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      main-returns known = grind_qf
+
+found 1 error

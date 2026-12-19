@@ -1,0 +1,8 @@
+#!/bin/bash
+# Run the dev script Bazel prepared. Rebuild the target after adding files.
+set -eu
+name=${CRATE:-field}
+target="$PWD/bazel-bin/$name/$name.dev"
+cd "$target.runfiles/_main"
+if [ "$#" -eq 0 ]; then exec "$target"; fi
+exec "$target" --only "$1"

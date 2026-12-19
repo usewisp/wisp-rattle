@@ -1,0 +1,12 @@
+{
+  "program": "faster 1000 squares 4T",
+  "compiler": "rustc release",
+  "check": "proof and public JSON byte-identical, second proof verified",
+  "samples_ms": [
+    18.733118,
+    20.160326,
+    20.344127,
+    18.671217,
+    18.816518
+  ]
+}

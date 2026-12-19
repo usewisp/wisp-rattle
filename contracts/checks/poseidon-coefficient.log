@@ -1,0 +1,43 @@
+ws[k + 3] -> ws[k + 2]
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> poseidon/proofs/Lib.antt:12:5
+   |
+12 |     grind (get_elem?-eq-get_or k.args.ws.now 0)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `2 ^ this_target.target.are_powers.0`, `2 ^ this_target.target.are_powers.1`, `2 ^ usize_bits`, nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for
+        `from_montgomery-requires-as-written {𝓁} record {} k.this-call (Words-make-Words {𝓁} k.element-ws.value k.element-ws-2.value k.element-ws-3.value k.element-ws-3.value)`
+      at `k.element-ws.value` = `0`, `k.element-ws-2.value` = `0`, `k.element-ws-3.value` = `3486998266802970666`, `get_or k.args.ws.now (4 * k.args.i + 2) 0` = `3486998266802970666`, `get_elem? k.args.ws.now (k.k.result + 2)` = `some k.element-ws-3.value`, `get_elem? k.args.ws.now (k.k.result + 1)` = `some k.element-ws-2.value`, `get_elem? k.args.ws.now k.k.result` = `some k.element-ws.value`,
+        `k.target.pointer_size` = `bits32`, `word_bytes k.target` = `4`, `256 ^ word_bytes k.target` = `4294967296`, `2 ^ usize_bits` = `4294967296`, `length k.args.ws.now` = `4`, and 9 more terms
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Rattle.field.contracts use Words-make-Words, from_montgomery-requires-as-written; from RattleGenerated.Prelude use usize_bits, ◌*◌, ◌+◌, ◌^◌; from RattleLanguage.Target use bits32, word_bytes; from native.List use get_elem?, get_or, length; from std.Option use some)
+
+error: `coefficient` has goals that its tactic doesn't prove
+  --> poseidon/src/lib.rt:29:1
+   |
+29 | fn coefficient(ws: &[u64], i: usize) -> Fr
+   | ^
+      this-call : ThisCall
+      args : { ws : slice-RefSlice-Value ℕ; i : ℕ; }
+      requires : ⟦(4 * (i + 1) ≤ length ws.now) × specs.Valid ws.now⟧ where ws = args.ws, i = args.i
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { ws-length : (2 * (length args.ws.now)) < (address_space target); ws-items : EachItem ℕ (λ item. item < (2 ^ 64)) args.ws.now; i : args.i < (address_space target); }
+      k : { result : ℕ; is : k.result ≡ 4 * args.i; range : k.result < (address_space target); }
+      element-ws : { value : ℕ; is : get_elem? args.ws.now k.result ≡ Some element-ws.value; }
+      ranges-ws : { value : element-ws.value < (2 ^ 64); }
+      element-ws-2 : { value : ℕ; is : get_elem? args.ws.now (k.result + 1) ≡ Some element-ws-2.value; }
+      ranges-ws-2 : { value : element-ws-2.value < (2 ^ 64); }
+      element-ws-3 : { value : ℕ; is : get_elem? args.ws.now (k.result + 2) ≡ Some element-ws-3.value; }
+      ranges-ws-3 : { value : element-ws-3.value < (2 ^ 64); }
+      from_montgomery : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.decode raw⟧ where raw = Words-make-Words element-ws.value element-ws-2.value element-ws-3.value element-ws-3.value, result = from_montgomery.result; }; }
+    goal returns, line 34 : ⟦result ≡ specs.coefficient ws.now i⟧ where ws = args.ws, i = args.i, result = from_montgomery.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.poseidon.crate.needs use coefficient-returns-goal
+      pub coefficient-returns {𝓁} : coefficient-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      coefficient-returns known = grind_qf
+
+found 2 errors

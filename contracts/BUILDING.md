@@ -7,47 +7,47 @@ checkout=$(awk -F'"' '/# RATTLE_CHECKOUT/ {print $2}' MODULE.bazel)
 test -x "$checkout/build/rattle"
 ```
 
-Wait for the bootstrap if this exits nonzero. For an offline build, Bazel and its dependencies must already be cached. It checks the logic and standard library in this module. Run the builds one at a time.
+## Verification
 
-## 1. Buyback
-
-```bash
-bazel build //buyback:buyback
-bazel run //buyback:buyback.dev -- --only buy_size
-bazel run //buyback:buyback.dev
-```
-
-A successful proved build should return zero, usually with no proof messages. The target is a library. An open goal prints the required proposition with the facts in scope. Check the generated name of the threshold branch and its two cases first if the explicit answer fails. Each incremental command runs once and reuses its previous cache. On success expect `buyback passes its trial` with a reminder that only a build gives a verdict. After editing, rerun the full `bazel build` command.
-
-## 2. Field
+Run from this folder. The offline wrapper uses Bazelisk 9.3.1, the populated local repository cache and a private output root in .build/. A normal writable setup can use `~/.local/bin/bazel` directly instead of `tools/check-bazel`. Use one command at a time.
 
 ```bash
-bazel run //field:field.dev -- --only add
-bazel run //field:field.dev -- --only sub
-bazel run //field:field.dev -- --only neg
-bazel run //field:field.dev -- --only step
-bazel run //field:field.dev -- --only montgomery
-bazel run //field:field.dev
-bazel build //field:field
+tools/check-bazel build //buyback:buyback
+tools/check-bazel build //field:field
+tools/check-bazel build //poseidon:poseidon
+tools/check-bazel build //example:example
+python3 -B tools/check-example.py
 ```
 
-Expect open goals, at least for the three explicit holes. A prefix narrows the functions being checked. Shared AnTT declarations can still prevent a focused check. Compare emitted goals with `field/proofs/Arithmetic.antt` and use the lemmas in `Montgomery.antt`. Finish with a successful whole-library build before attempting a proved dependent.
+The example's exit status carries a byte of the hash. The test computes the byte separately from the static constants and compares it with the process status. The direct executable returns 151 on success for this input.
 
-## 3. Poseidon
+## Focused checks
+
+Prepare each development target once before using the corresponding shortcuts in [PROVED.md](PROVED.md). Rebuild it when adding files or changing dependencies.
 
 ```bash
-bazel run //poseidon:poseidon.dev -- --only dot
-bazel run //poseidon:poseidon.dev -- --only plain
-bazel run //poseidon:poseidon.dev -- --only sparse
-bazel run //poseidon:poseidon.dev
-bazel build //poseidon:poseidon
+tools/check-bazel run //field:field.dev -- --only add
+tools/check-bazel run //poseidon:poseidon.dev -- --only plain
+tools/check-bazel run //buyback:buyback.dev -- --only buy_size
+tools/check-bazel run //example:example.dev -- --only main
+tools/trial mul
+CRATE=poseidon tools/trial hash4
 ```
 
-Expect a dependency failure while field proofs remain open. Then expect table, loop and permutation goals. No target admits a hole or adds an axiom. Use exit status to judge each full build. Old outputs can survive failures.
+The shortcut runs Bazel's own development script in its runfiles. A trial can also check callees. Always use a build for the final verdict.
+
+To replay a mutation, use the two strings on the first line of its log. The script changes the first occurrence in the specified function, runs a focused trial and restores the source. Run it alone and inspect the log to confirm a proof failure.
+
+```bash
+python3 tools/mutate.py step 'v3, d3' 'v3, d2'
+CRATE=poseidon python3 tools/mutate.py plain 'r < 4' 'r < 3'
+```
+
+The independent optimized implementation moved to `sparse::sparse`. Its contract remains open. Reproduce that failure with `tools/check-bazel run //sparse:sparse.dev -- --only sparse`. A wildcard build includes this open target.
 
 ## Unproved O3 binaries
 
-These targets are independent of proof progress. Each binary sets `proved = False` and `o3 = True`. Rattle's Bazel rule invokes `build --unproved -O3` for that combination. These builds provide no safety or correctness guarantee.
+The following are historical benchmark notes. Only buyback_bench is present as a benchmark target in this folder. Each binary sets `proved = False` and `o3 = True`. Rattle's Bazel rule invokes `build --unproved -O3` for that combination. These builds provide no safety or correctness guarantee.
 
 ```bash
 bazel build //buyback:buyback_bench && bazel-bin/buyback/buyback_bench 1000

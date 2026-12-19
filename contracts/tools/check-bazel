@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eu
+action=$1
+shift
+exec ~/.local/bin/bazel --output_user_root="$PWD/.build" "$action" --repo_contents_cache= --repository_cache="$HOME/.cache/bazel/_bazel_$USER/cache/repos/v1" --repository_disable_download --noshow_progress "$@"

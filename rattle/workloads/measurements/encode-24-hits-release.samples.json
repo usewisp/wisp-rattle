@@ -1,0 +1,13 @@
+{
+  "program": "encode 24 hits",
+  "compiler": "rustc release",
+  "check": "all encoded bytes equal",
+  "samples_ms": [
+    0.963428,
+    0.956326,
+    0.993431,
+    0.9477249999999999,
+    0.928123
+  ],
+  "output_sha256": "d24c9c1c5fe1fc3de08c8eebfc0b4824fa6af85abf074270241105bb74d9f076"
+}

@@ -1,0 +1,13 @@
+{
+  "program": "scan 37 records",
+  "compiler": "rustc release",
+  "check": "all encoded bytes equal",
+  "samples_ms": [
+    0.065508,
+    0.063709,
+    0.064208,
+    0.06390900000000001,
+    0.062308
+  ],
+  "output_sha256": "d24c9c1c5fe1fc3de08c8eebfc0b4824fa6af85abf074270241105bb74d9f076"
+}

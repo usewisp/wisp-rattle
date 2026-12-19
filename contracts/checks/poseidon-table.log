@@ -1,0 +1,16 @@
+2 => &params::T2 -> 2 => &params::T3
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> poseidon/proofs/Lib.antt:57:28
+   |
+57 |     let e : ws ≡ table t = grind_qf in
+   |                            ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `EachItem {𝓁, 0} ℕ (λ item. item < 2 ^ 64) k.match-t.value.now`
+      `record {in_default : record {is : IsNoneOf (sort_of {𝓁} k.target usize) (cons {𝓁, 0} 2 (cons {𝓁, 0} 3 (cons {𝓁, 0} 4 (empty_list {𝓁, 0} {A = ℕ})))) k.args.t}; index-in_default : record {result : slice-RefSlice-Value ℕ; ensures : record {value : slice-index-impl-SliceIndex-a-T-for-RangeFull-index-ensures-as-written {𝓁} ℕ record {} k.this-call record {} record {now =
+        params-T…`
+      and more: 16. By the other facts alone, the goal fails, where it asks for `Path ℕ 9492385987992791128 12208208821504100967`, at `k.args.t` = `2`, `compare k.args.t 2` = `Prim.Native.Nat.eq`, `eqb t 2` = `true`, `compare k.args.t 3` = `lt`, `eqb t 3` = `false`, `compare k.args.t 4` = `lt`, `eqb t 4` = `false`, `length_in {𝓁} ℕ k.match-t.value.now` = `2232`, `k.target.pointer_size` =
+        `bits32`, `word_bytes k.target` = `4`, `256 ^ word_bytes k.target` = `4294967296`, `2 ^ usize_bits` = `4294967296`, and 6 more terms
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Prim.Native.Nat use compare, lt, ◌^◌; from Rattle.core.contracts use slice-index-impl-SliceIndex-a-T-for-RangeFull-index-ensures-as-written; from Rattle.core.crate.declarations use slice-RefSlice-Value; from RattleChecker.Goals.EachItem use EachItem; from RattleGenerated.Prelude use usize_bits; from RattleLanguage.Syntax use usize; from RattleLanguage.Target use
+        Target, bits32, word_bytes; from RattleTyping.Proofs.Citations use cons, empty_list; from RattleTyping.Ranges use length_in; from RattleTyping.Scalars use IsNoneOf, sort_of; from native.Bool use eqb; from std.Bool use false)
+
+found 1 error

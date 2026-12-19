@@ -1,0 +1,12 @@
+{
+  "program": "faster 1000 squares 4T",
+  "compiler": "rattle stage2 dev",
+  "check": "proof and public JSON byte-identical, second proof verified",
+  "samples_ms": [
+    42.548666,
+    42.551366,
+    52.314827,
+    52.84093,
+    42.972969
+  ]
+}

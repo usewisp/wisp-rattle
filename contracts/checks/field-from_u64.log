@@ -1,0 +1,28 @@
+Words(x, 0 -> Words(0, x
+error: `from_u64` has goals that its tactic doesn't prove
+   --> field/src/lib.rt:192:1
+    |
+192 | pub fn from_u64(x: u64) -> Fr
+    | ^
+      this-call : ThisCall
+      args : { x : ℕ; }
+      ranges : { x : args.x < (2 ^ 64); }
+      from_words_mod_order : { result : Fr-Value; ensures : { value : ⟦result ≡ words % specs.p⟧ where words = Words-make-Words 0 args.x 0 0, result = from_words_mod_order.result; }; }
+    goal returns, line 195 : ⟦result ≡ x % specs.p⟧ where x = args.x, result = from_words_mod_order.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.field.contracts.from_u64-ensures-as-written {𝓁} record {} known.this-call known.args.x known.from_words_mod_order.result`
+      -- at `Prim.Native.Nat.◌%◌ known.args.x 21888242871839275222246405745257275088548364400416034343698204186575808495617` = `1`, `known.from_words_mod_order.result` = `18446744073709551616`
+      -- `known.args.x` = `1`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ 0 (Prim.Native.Nat.◌*◌ 18446744073709551616 (Prim.Native.Nat.◌+◌ known.args.x 0))) 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      -- = `18446744073709551616`, `Prim.Native.Nat.◌/◌ known.args.x 21888242871839275222246405745257275088548364400416034343698204186575808495617` = `0`
+      -- `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ 0 (Prim.Native.Nat.◌*◌ 18446744073709551616 (Prim.Native.Nat.◌+◌ known.args.x 0))) 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      -- = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.field.crate.needs use from_u64-returns-goal
+      pub from_u64-returns {𝓁} : from_u64-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      from_u64-returns known = grind_qf
+
+found 1 error

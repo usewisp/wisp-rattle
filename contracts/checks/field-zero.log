@@ -1,0 +1,20 @@
+Words(0 -> Words(1
+error: `zero` has goals that its tactic doesn't prove
+  --> field/src/lib.rt:90:1
+   |
+90 | pub fn zero() -> Fr
+   | ^
+      this-call : ThisCall
+    goal returns, line 93 : ⟦result ≡ 0⟧ where result = Fr-make-Fr (Words-make-Words 1 0 0 0)
+      -- change the statement, or bring in a hypothesis that makes it hold — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.field.contracts.zero-ensures-as-written {𝓁} record {} known.this-call (Rattle.field.contracts.Fr-make-Fr {𝓁} (Rattle.field.contracts.Words-make-Words {𝓁} 1 0 0 0))`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.field.crate.needs use zero-returns-goal
+      pub zero-returns {𝓁} : zero-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      zero-returns known = grind_qf
+
+found 1 error

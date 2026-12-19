@@ -1,0 +1,12 @@
+{
+  "program": "radix29 1000 squares 4T",
+  "compiler": "rattle stage2 O3",
+  "check": "proof and public JSON byte-identical, second proof verified",
+  "samples_ms": [
+    61.169267,
+    60.207854,
+    55.085495,
+    58.064741,
+    60.22261
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "program": "groth16 1000 squares 1T",
+  "compiler": "rattle stage2 O3",
+  "check": "proof and public JSON byte-identical, second proof verified",
+  "samples_ms": [
+    80.967783,
+    77.964508,
+    77.49038,
+    78.789026,
+    79.251996
+  ]
+}

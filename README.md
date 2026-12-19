@@ -21,9 +21,9 @@ first to make it faster and lighter, then to prove it correct with Rattle's cont
 |---|---|---|
 | [`groth16/`](groth16) | A Groth16 prover over BN254 that reads snarkjs proving keys and witnesses. Multi-threaded, with a WebAssembly build. No dependencies, no `unsafe`. | Proofs for WiSP's live circuit verify with snarkjs and match it byte for byte when the randomness is fixed. |
 | [`race/`](race) and [`page/`](page) | The prover race: today's prover against the new one, in your browser, on WiSP's live circuit. | Live at [usewisp.trade/rattle](https://usewisp.trade/rattle/); every proof on both sides is checked by snarkjs. In real Chromium the new prover is 2.1x faster at 2, 4 and default worker counts. |
-| [`contracts/`](contracts) | The Rattle side: `.rt` sources with `requires`/`ensures` contracts and AnTT specifications for the buyback rules, the BN254 field and Poseidon. | Buyback: **proved** (see the row above). Field and Poseidon: written, not yet checked; 7 proofs have open holes, listed in the folder. |
+| [`contracts/`](contracts) | The Rattle side: `.rt` sources with `requires`/`ensures` contracts and AnTT specifications for the buyback rules, the BN254 field and Poseidon. | **39 functions proved** by Rattle's checker, no axioms: BN254 field arithmetic including Montgomery multiplication (24), the Poseidon note hash for 1 to 4 inputs (11), the buyback rules (3) and a linked program whose `main` is proved (1). Every one has a wrong version on record that the checker rejects. Open: the optimised (sparse) Poseidon. [What is proved](contracts/PROVED.md). |
 | [`contracts/buyback`](contracts/buyback/PROVED.md) | **Proved by Rattle.** The three rules behind the $WiSP buyback, with contracts, checked by Rattle's proof checker. | Accepted: for every possible input the buy never exceeds the balance, 1 SOL or 1% of the pool, the share is exactly 30% rounded down, and nothing overflows or panics. Two deliberately wrong versions are rejected with counterexamples. |
-| [`rattle/`](rattle) | **Compiled by Rattle.** The first WiSP code built by Rattle's own compiler: the buyback rules, with the exact command. | Same checksum as today's code over 100,000,000 inputs; 12.5x faster than today's JavaScript, level with rustc. Unproved build; the contracts are next. |
+| [`rattle/`](rattle) | **Compiled by Rattle.** The first WiSP code built by Rattle's own compiler: the buyback rules, with the exact command. | The prover, note hashing, scanner and tree all compile with Rattle unchanged and match the rustc builds on every output. **The prover compiled by Rattle proves WiSP's live circuit in 891 ms on one thread against 4,154 ms today, 155 ms against 902 ms on eight**, and snarkjs accepts the proof. |
 | [`tree/`](tree) | A Merkle tree the wallet keeps itself: the pool's depth-26 tree in a compact form, with a lookup from commitment to position, incremental appends, snapshots. | Matches the reference tree on every size tested. One million leaves in Chromium: built in 7.8 s against 249 s, held in 36 MB against 195 MB. |
 | [`faster/`](faster) | The next round on the browser prover: 29-bit Montgomery arithmetic, optional precomputed tables, GLV. | 866 ms against 1,018 ms before (4 workers, Chromium), with less memory. We aimed for 2x and got 15%; the write-up says what did not work. |
 | [`hardened/`](hardened) | Copies of the prover, hashing and scanner rewritten so that work does not depend on secret values, with fuzzing, a panic inventory and a security note. | All tests pass, 10 minutes of fuzzing per suite with no mismatch or panic. Costs 3x on a proof. Not audited, and constant-time behaviour of the compiled code is not yet measured. |
@@ -109,14 +109,15 @@ folder's README has the exact commands and the raw samples.
 - **19 Dec, 16:27 UTC.** The race is live at usewisp.trade/rattle.
 - **19 Dec, 17:10 UTC.** First code compiled by Rattle itself: same answers, 12.5x faster than today's. A Merkle tree the wallet keeps itself (a million leaves in 7.8 s, 36 MB). A hardened variant of everything, with fuzzing. Prover arithmetic +15%.
 - **19 Dec, 17:19 UTC.** Our Rattle toolchain finished building, and the first WiSP code is **proved**: the buyback rules, checked by Rattle's proof checker.
-- **In progress.** Compiling the prover, hashing, scanner and tree with Rattle, and checking the first contracts.
+- **19 Dec, 20:50 UTC.** **The note hash and its field arithmetic are proved**: 39 functions accepted by Rattle's checker with no axioms, each with a rejected wrong version on record. **The prover compiled by Rattle** proves WiSP's live circuit 4.7x to 5.8x faster than today's, same proof bytes as the rustc build.
+- **In progress.** The optimised Poseidon proof, the prover's own contracts, and wiring the prover into WiSP behind a switch.
 
 ## What we are working on now
 
 1. **The prover inside WiSP's browser and phone builds**, measured on real laptops and phones.
-2. **Compiling everything with Rattle's own compiler** and publishing those numbers.
-3. **Contracts and proofs.** Rattle lets a function state what it guarantees and has the compiler check it. First targets:
-   the field arithmetic and the note hash, proved equal to their specifications.
+2. **Contracts and proofs, outward from the note hash.** The field arithmetic and the note hash are proved equal to their
+   specifications. Next: the optimised Poseidon, Merkle paths, then the prover's arithmetic.
+3. **A Rattle build that runs in the browser.** Rattle targets x86-64 Linux today; the browser builds here still go through rustc.
 4. **Shipping it in WiSP**, on the website, the extension and the phone apps, after review.
 
 ## Where this is going

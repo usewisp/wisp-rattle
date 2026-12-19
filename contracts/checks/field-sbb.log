@@ -1,0 +1,26 @@
+1 - high -> high
+error: `sbb` has goals that its tactic doesn't prove
+  --> field/src/lib.rt:50:1
+   |
+50 | fn sbb(x: u64, y: u64, borrow: u64) -> (u64, u64)
+   | ^
+      this-call : ThisCall
+      args : { x : ℕ; y : ℕ; borrow : ℕ; }
+      requires : ⟦borrow ≤ 1⟧ where borrow = args.borrow
+      ranges : { x : args.x < (2 ^ 64); y : args.y < (2 ^ 64); borrow : args.borrow < (2 ^ 64); }
+      split-lo : { result : TupleOf (cons ℕ (cons ℕ nil)); ensures : { value : ⟦result.0 + specs.B * result.1 ≡ x⟧ where x = ((18446744073709551616 + args.x) - args.y) - args.borrow, result = split-lo.result; }; range-field-0 : split-lo.result.0 < (2 ^ 64); range-field-1 : split-lo.result.1 < (2 ^ 64); }
+    goal returns, line 55 : ⟦(result.0 + y + borrow ≡ x + specs.B * result.1) × (result.1 ≤ 1)⟧ where x = args.x, y = args.y, borrow = args.borrow, result = (split-lo.result.0, split-lo.result.1)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ known.split-lo.result.0 known.args.y) known.args.borrow) (Prim.Native.Nat.◌+◌ known.args.x (Prim.Native.Nat.◌*◌ Rattle.field.specs.B known.split-lo.result.1))`
+      -- at `known.args.y` = `18446744073709551615`, `known.args.borrow` = `1`, `known.split-lo.result.0` = `0`, `known.args.x` = `0`, `known.split-lo.result.1` = `0`, `Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ 18446744073709551616 known.args.x) known.args.y`
+      -- = `1`, `Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ 18446744073709551616 known.args.x) known.args.y) known.args.borrow` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.field.crate.needs use sbb-returns-goal
+      pub sbb-returns {𝓁} : sbb-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      sbb-returns known = grind_qf
+
+found 1 error

@@ -1,0 +1,12 @@
+{
+  "program": "radix29 1000 squares 4T",
+  "compiler": "rustc release",
+  "check": "proof and public JSON byte-identical, second proof verified",
+  "samples_ms": [
+    54.211482,
+    55.704134,
+    56.188331,
+    52.466119,
+    55.243354
+  ]
+}

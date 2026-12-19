@@ -130,7 +130,7 @@ pub import_words : (x : ℕ) → decode (decode (R * R % p * x)) ≡ x % p
 import_words x =
     let e : decode (R * R % p) * (x * ri) ≡ x * (R % p * ri) = omega in
     decode_product (R * R % p) x
-    ∙ sym (mul-mod-mod (decode (R * R % p)) (x * ri) p)
+    ∙ mul-mod-mod (decode (R * R % p)) (x * ri) p
     ∙ ap (λ v. v % p) e
     ∙ sym (mul-mod-mod x (R % p * ri) p)
     ∙ ap (λ v. x * v % p) (mod-mul-mod R ri p ∙ inverse)

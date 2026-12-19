@@ -4,18 +4,140 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
 use Rattle.poseidon.crate.needs as needs
 
--- Prove Valid for each static list of four-limb entries.
+from native.List use get_elem?-eq-get_or
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌*◌, ◌≤◌, ◌<◌
+from native.Bool use ltb
+from native.List use length, get_or, take, drop, set, take_of_length-le, get_or-drop, drop-drop
+from std.Bool use Bool, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌, ap, refl, sym, ◌∙◌
+from std.Logic use inl, inr
+from Rattle.field.specs use pack, p
+from Rattle.poseidon.specs use table, raw, entries, Valid, tabulate, mix, dot, layer, rounds, nonlinear, dense_round
+
+pub coefficient-from_montgomery-requires {𝓁} : needs.coefficient-from_montgomery-requires-goal {𝓁}
+coefficient-from_montgomery-requires k =
+    let bound = k.requires.1 k.args.i k.requires.0 in
+    grind (get_elem?-eq-get_or k.args.ws.now 0)
+
+-- Check each four-word coefficient once, by computation.
+abbrev checked : List ℕ → Bool
+checked (a ∷ b ∷ c ∷ d ∷ rest) = ltb (pack a b c d) p && checked rest
+checked _ = true
+
+valid : (ws : List ℕ) → checked ws ≡ true → Valid ws
+valid [] h i bound = absurd omega
+valid (a ∷ []) h i bound = absurd omega
+valid (a ∷ b ∷ []) h i bound = absurd omega
+valid (a ∷ b ∷ c ∷ []) h i bound = absurd omega
+valid (a ∷ b ∷ c ∷ d ∷ rest) h zero bound = grind_qf
+valid (a ∷ b ∷ c ∷ d ∷ rest) h (suc i) bound =
+    let ih = valid rest grind_qf i omega in
+    grind_qf
+
+certificate : (t : ℕ) (ws : List ℕ) → ws ≡ table t →
+    length (table t) ≡ 4 * entries t → checked (table t) ≡ true →
+    (ws ≡ table t) × (length ws ≡ 4 * entries t) × Valid ws
+certificate t ws eq len ok =
+    (eq, grind_qf, valid ws grind_qf)
+
+all_checked : (t : ℕ) → 2 ≤ t → t ≤ 5 → checked (table t) ≡ true
+all_checked zero lo hi = absurd omega
+all_checked (suc zero) lo hi = absurd omega
+all_checked (suc (suc zero)) lo hi = refl
+all_checked (suc (suc (suc zero))) lo hi = refl
+all_checked (suc (suc (suc (suc zero)))) lo hi = refl
+all_checked (suc (suc (suc (suc (suc zero))))) lo hi = refl
+all_checked (suc (suc (suc (suc (suc (suc n)))))) lo hi = absurd omega
+
 pub table-returns {𝓁} : needs.table-returns-goal {𝓁}
-table-returns known = ?
+table-returns k =
+    let t = k.args.t in
+    let ws = k.match-t.value.now in
+    let e : ws ≡ table t = grind_qf in
+    certificate t ws e grind_qf (all_checked t k.requires.0 k.requires.1)
 
--- Extensionality on the rows produced so far.
+size : (n i : ℕ) (f : ℕ → ℕ) → length (tabulate n i f) ≡ n
+size zero i f = refl
+size (suc n) i f = ap suc (size n (suc i) f)
+
+at : (n i : ℕ) (f : ℕ → ℕ) (j : ℕ) → j < n →
+    get_or (tabulate n i f) j 0 ≡ f (i + j)
+at zero i f j h = absurd omega
+at (suc n) i f zero h = grind_qf
+at (suc n) i f (suc j) h = grind_qf (at n (suc i) f j omega)
+
+extend : (xs ys : List ℕ) (j v : ℕ) → j < length xs → j < length ys →
+    take j xs ≡ take j ys → v ≡ get_or ys j 0 →
+    take (suc j) (set xs j v) ≡ take (suc j) ys
+extend [] ys j v hx hy e ev = absurd omega
+extend (x ∷ xs) [] j v hx hy e ev = absurd omega
+extend (x ∷ xs) (y ∷ ys) zero v hx hy e ev = grind_qf
+extend (x ∷ xs) (y ∷ ys) (suc j) v hx hy e ev =
+    grind_qf (extend xs ys j v omega omega grind_qf ev)
+
+pub mix-loop-row-preserved {𝓁} : needs.mix-loop-row-preserved-goal {𝓁}
+mix-loop-row-preserved g k =
+    let t = length k.args.xs in
+    let row = k.loop-row.row in
+    let f : ℕ → ℕ = λ i. dot k.args.xs k.args.ws.now (k.args.base + i * t) t in
+    let len = size t 0 f in
+    let here = at t 0 f row omega in
+    let e = extend k.loop-row.out (tabulate t 0 f) row k.dot-out.result
+        omega omega k.loop-row.invariant.1 grind_qf in
+    grind_qf
+
 pub mix-returns {𝓁} : needs.mix-returns-goal {𝓁}
-mix-returns g known = ?
+mix-returns g k =
+    let t = length k.args.xs in
+    let f : ℕ → ℕ = λ i. dot k.args.xs k.args.ws.now (k.args.base + i * t) t in
+    let len = size t 0 f in
+    sym (take_of_length-le k.loop-row.out {i = k.loop-row.row} omega)
+    ∙ k.loop-row.invariant.1
+    ∙ take_of_length-le (tabulate t 0 f) omega
 
--- Relate the prefix of completed rounds to the recursive specification.
-pub plain-returns {𝓁} : needs.plain-returns-goal {𝓁}
-plain-returns g known = ?
+suffix : (xs : List ℕ) (j v : ℕ) → drop (suc j) (set xs j v) ≡ drop (suc j) xs
+suffix [] j v = refl
+suffix (x ∷ xs) zero v = refl
+suffix (x ∷ xs) (suc j) v = suffix xs j v
 
--- Needs the change of basis and constant folding identities for K, P, S.
-pub sparse-returns {𝓁} : needs.sparse-returns-goal {𝓁}
-sparse-returns g known = ?
+pub plain-loop-r-init {𝓁} : needs.plain-loop-r-init-goal {𝓁}
+unfolding rounds
+plain-loop-r-init g k = (omega, refl)
+
+pub plain-loop-j-preserved {𝓁} : needs.plain-loop-j-preserved-goal {𝓁}
+plain-loop-j-preserved g k =
+    let r = k.loop-r.r in
+    let j = k.loop-j.j in
+    let before = rounds r k.args.state in
+    let xs = k.loop-j.state in
+    let v = k.after-if-j-eq0.value in
+    let t = length before in
+    let f : ℕ → ℕ = λ i. nonlinear t r i (get_or before i 0) in
+    let len = size t 0 f in
+    let here = at t 0 f j grind_qf in
+    let same : get_or xs j 0 ≡ get_or before j 0 =
+        grind_qf (get_or-drop j xs 0 0, get_or-drop j before 0 0) in
+    let read = get_elem?-eq-get_or xs 0 {n = j} omega in
+    let value : v ≡ get_or (layer r before) j 0 = grind_qf in
+    let prefix = extend xs (layer r before) j v omega grind_qf k.loop-j.invariant.1 value in
+    let tail : drop (suc j) (set xs j v) ≡ drop (suc j) before =
+        grind_qf (suffix xs j v, drop-drop 1 j xs, drop-drop 1 j before) in
+    grind_qf
+
+round_step : (r : ℕ) (xs : List ℕ) → rounds (suc r) xs ≡ dense_round r (rounds r xs)
+unfolding rounds
+round_step r xs = refl
+
+pub plain-loop-r-preserved {𝓁} : needs.plain-loop-r-preserved-goal {𝓁}
+plain-loop-r-preserved g k =
+    let r = k.loop-r.r in
+    let j = k.loop-j.j in
+    let before = rounds r k.args.state in
+    let t = length before in
+    let len = size t 0 (λ i. nonlinear t r i (get_or before i 0)) in
+    let done : k.loop-j.state ≡ layer r before =
+        sym (take_of_length-le k.loop-j.state {i = j} omega)
+        ∙ k.loop-j.invariant.1
+        ∙ take_of_length-le (layer r before) grind_qf in
+    grind_qf (round_step r k.args.state)

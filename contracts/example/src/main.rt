@@ -1,0 +1,14 @@
+#![total]
+
+ghost { from Rattle.poseidon.specs use hash };
+
+// The process status is the low byte of a two-input note hash.
+fn main() -> u8
+    ensures { result ≡ hash (59 ∷ 0 ∷ []) % 256 }
+{
+    let share = buyback::buyback_share(200);
+    let minimum = buyback::minimum_out(share);
+    let size = buyback::buy_size(share, 100_000_000);
+    let digest = poseidon::hash2(field::from_u64(minimum), field::from_u64(size));
+    (field::to_words(digest).0 % 256) as u8
+}

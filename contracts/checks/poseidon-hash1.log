@@ -1,0 +1,24 @@
+)[0] -> )[1]
+error: `hash1` has goals that its tactic doesn't prove
+  --> poseidon/src/lib.rt:83:1
+   |
+83 | pub fn hash1(a: Fr) -> Fr
+   | ^
+      this-call : ThisCall
+      args : { a : Fr-Value; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      zero : { result : Fr-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      plain : { result : List Fr-Value; ensures : { value : ⟦result ≡ specs.plain state⟧ where state = zero.result ∷ (args.a ∷ []), result = plain.result; }; range-length : length plain.result ≡ 2; }
+      element-value : { value : Fr-Value; is : get_elem? plain.result 1 ≡ Some element-value.value; }
+    goal returns, line 86 : ⟦result ≡ specs.hash (a ∷ [])⟧ where a = args.a, result = element-value.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.poseidon.crate.needs use hash1-returns-goal
+      pub hash1-returns {𝓁} : hash1-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      hash1-returns known = grind_qf
+
+found 1 error

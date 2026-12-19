@@ -1,0 +1,10 @@
+borrow == 1 -> borrow == 0
+error: prove a part of the goal as a lemma of its own, with fewer hypotheses in reach; name the hypotheses that the call needs after `only`, `grind only (…)`: it then reads no others
+  --> field/proofs/Arithmetic.antt:67:5
+   |
+67 |     grind (get_elem?-eq-get_or xs 0)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` stopped at its own limit of work on numbers, so the goal may hold
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+
+found 1 error

@@ -1,0 +1,13 @@
+{
+  "program": "scan 37 records",
+  "compiler": "rattle stage2 dev",
+  "check": "all encoded bytes equal",
+  "samples_ms": [
+    0.13951799999999998,
+    0.140018,
+    0.140218,
+    0.138518,
+    0.15511999999999998
+  ],
+  "output_sha256": "d24c9c1c5fe1fc3de08c8eebfc0b4824fa6af85abf074270241105bb74d9f076"
+}

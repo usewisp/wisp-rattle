@@ -1,0 +1,130 @@
+error: `sparse` has goals that its tactic doesn't prove
+ --> sparse/src/lib.rt:8:1
+  |
+8 | pub fn sparse<const T: usize>(mut state: [Fr; T]) -> [Fr; T]
+  | ^
+    given loop-r : (sparse-loop-r generics) → Type κ
+    given loop-j : (sparse-loop-j generics) → Type κ
+    given loop-r-2 : (sparse-loop-r-2 generics) → Type κ
+    given loop-j-2 : (sparse-loop-j-2 generics) → Type κ
+    given loop-r-3 : (sparse-loop-r-3 generics) → Type κ
+    given loop-j-3 : (sparse-loop-j-3 generics) → Type κ
+      -- sparse-loop-r generics is { this-call : ThisCall; args : { state : List Fr-Value; }; state : List Fr-Value; state-initial : List Fr-Value; ws : slice-RefSlice-Value ℕ; n : ℕ; matrix : ℕ; k : ℕ; pre : ℕ; rows : ℕ; r : ℕ; r-initial : ℕ; r-end : ℕ; target : Target; }
+      -- sparse-loop-j generics is { this-call : ThisCall; args : { state : List Fr-Value; }; state : List Fr-Value; state-initial : List Fr-Value; ws : slice-RefSlice-Value ℕ; n : ℕ; matrix : ℕ; k : ℕ; pre : ℕ; rows : ℕ; r-2 : ℕ; r-end : ℕ; r : ℕ; j : ℕ; j-initial : ℕ; j-end : ℕ; target : Target; }
+      -- sparse-loop-r-2 generics is { this-call : ThisCall; args : { state : List Fr-Value; }; state : List Fr-Value; state-initial : List Fr-Value; ws : slice-RefSlice-Value ℕ; n : ℕ; matrix : ℕ; k : ℕ; rows : ℕ; r : ℕ; r-initial : ℕ; r-end : ℕ; target : Target; }
+      -- sparse-loop-j-2 generics is { this-call : ThisCall; args : { state : List Fr-Value; }; state : List Fr-Value; state-initial : List Fr-Value; ws : slice-RefSlice-Value ℕ; n : ℕ; matrix : ℕ; k : ℕ; rows : ℕ; r : ℕ; r-end : ℕ; s : ℕ; first : Fr-Value; j : ℕ; j-initial : ℕ; j-end : ℕ; target : Target; }
+      -- sparse-loop-r-3 generics is { this-call : ThisCall; args : { state : List Fr-Value; }; state : List Fr-Value; state-initial : List Fr-Value; ws : slice-RefSlice-Value ℕ; n : ℕ; matrix : ℕ; r : ℕ; r-initial : ℕ; r-end : ℕ; target : Target; }
+      -- sparse-loop-j-3 generics is { this-call : ThisCall; args : { state : List Fr-Value; }; state : List Fr-Value; state-initial : List Fr-Value; ws : slice-RefSlice-Value ℕ; n : ℕ; matrix : ℕ; r-2 : ℕ; r-end : ℕ; r : ℕ; j : ℕ; j-initial : ℕ; j-end : ℕ; target : Target; }
+      -- each loop's invariant is ⊤ until Invariants.antt gives these
+      this-call : ThisCall
+      args : { state : List Fr-Value; }
+      requires : ⟦(2 ≤ T) × (T ≤ 5)⟧
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { generics-T : generics.T < (address_space target); state-length : length args.state ≡ generics.T; }
+      table-ws : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦(result.now ≡ specs.table t) × (length result.now ≡ 4 * specs.entries t) × specs.Valid result.now⟧ where t = generics.T, result = table-ws.result; }; range-length : (2 * (length table-ws.result.now)) < (address_space target); range-items : EachItem ℕ (λ item. item < (2 ^ 64)) table-ws.result.now; }
+      partials-n : { result : ℕ; ensures : { value : ⟦result ≡ specs.partials t⟧ where t = generics.T, result = partials-n.result; }; range : partials-n.result < (address_space target); }
+      matrix : { result : ℕ; is : matrix.result ≡ (8 + partials-n.result) * generics.T; range : matrix.result < (address_space target); }
+      k : { result : ℕ; is : k.result ≡ matrix.result + (generics.T * generics.T); range : k.result < (address_space target); }
+      pre : { result : ℕ; is : pre.result ≡ (k.result + generics.T) + partials-n.result; range : pre.result < (address_space target); }
+      rows : { result : ℕ; is : rows.result ≡ pre.result + (generics.T * generics.T); range : rows.result < (address_space target); }
+      loop-r : { state : List Fr-Value; r : ℕ; is-between : loop-r.r ≤ 4; invariant : ⊤; }
+      ranges-loop-r : { state-length; r : loop-r.r < (address_space target); }
+      loop-r-test : { is : loop-r.r < 4; }
+      loop-j : { state : List Fr-Value; j : ℕ; is-between : loop-j.j ≤ generics.T; invariant : ⊤; }
+      ranges-loop-j : { state-length; j : loop-j.j < (address_space target); }
+      loop-j-test : { is : loop-j.j < generics.T; }
+      element-state : { value : Fr-Value; is : get_elem? loop-j.state loop-j.j ≡ Some element-state.value; }
+      coefficient : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.coefficient ws.now i⟧ where ws = table-ws.result, i = (loop-r.r * generics.T) + loop-j.j, result = coefficient.result; }; }
+      add : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.plus a b⟧ where a = element-state.value, b = coefficient.result, result = add.result; }; }
+      fifth-x : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.fifth x⟧ where x = add.result, result = fifth-x.result; }; }
+      if-r-eq3 : { is : loop-r.r ≡ 3; }
+      -- no longer known: if-r-eq3
+      if-r-eq3 : { value : Fr-Value; branch :
+      | inl way
+        if-r-eq3 : { is : loop-r.r ≡ 3; }
+        coefficient-then-r-eq3 : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.coefficient ws.now i⟧ where ws = table-ws.result, i = k.result + loop-j.j, result = coefficient-then-r-eq3.result; }; }
+        add-state : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.plus a b⟧ where a = fifth-x.result, b = coefficient-then-r-eq3.result, result = add-state.result; }; }
+        value-is : if-r-eq3.value ≡ add-state.result
+      | inr way
+        if-r-eq3 : { is : ¬ (loop-r.r ≡ 3); }
+        value-is : if-r-eq3.value ≡ fifth-x.result
+      }
+      -- no longer known: loop-j-test, element-state, coefficient, add, fifth-x, if-r-eq3
+      loop-j-test : { is : generics.T ≤ loop-j.j; }
+      if-r-eq3-2 : { value : ℕ; branch :
+      | inl way
+        if-r-eq3-2 : { is : loop-r.r ≡ 3; }
+        value-is : if-r-eq3-2.value ≡ pre.result
+      | inr way
+        if-r-eq3-2 : { is : ¬ (loop-r.r ≡ 3); }
+        value-is : if-r-eq3-2.value ≡ matrix.result
+      }
+      ranges-if-r-eq3-2 : { value : if-r-eq3-2.value < (address_space target); }
+      mix-state : { result : List Fr-Value; ensures : { value : ⟦result ≡ specs.mix xs ws.now base⟧ where xs = loop-j.state, ws = table-ws.result, base = if-r-eq3-2.value, result = mix-state.result; }; range-length; }
+      -- no longer known: loop-r-test, loop-j, ranges-loop-j, loop-j-test, if-r-eq3-2, ranges-if-r-eq3-2, mix-state
+      loop-r-test : { is : 4 ≤ loop-r.r; }
+      loop-r-2 : { state : List Fr-Value; r : ℕ; is-between : loop-r-2.r ≤ partials-n.result; invariant : ⊤; }
+      ranges-loop-r-2 : { state-length; r; }
+      loop-r-2-test : { is : loop-r-2.r < partials-n.result; }
+      s : { result : ℕ; is : s.result ≡ rows.result + (loop-r-2.r * ((2 * generics.T) - 1)); range : s.result < (address_space target); }
+      element-state : { value : Fr-Value; is : get_elem? loop-r-2.state 0 ≡ Some element-state.value; }
+      fifth : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.fifth x⟧ where x = element-state.value, result = fifth.result; }; }
+      coefficient-2 : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.coefficient ws.now i⟧ where ws = table-ws.result, i = (k.result + generics.T) + loop-r-2.r, result = coefficient-2.result; }; }
+      add-state-2 : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.plus a b⟧ where a = fifth.result, b = coefficient-2.result, result = add-state-2.result; }; }
+      dot-first : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.dot xs.now ws.now base (length xs.now)⟧ where xs = { now = set loop-r-2.state 0 add-state-2.result; }, ws = table-ws.result, base = s.result, result = dot-first.result; }; }
+      loop-j-2 : { state : List Fr-Value; j : ℕ; is-between : (1 ≤ loop-j-2.j) × ((1 < loop-j-2.j) → (loop-j-2.j ≤ generics.T)); invariant : ⊤; }
+      ranges-loop-j-2 : { state-length; j; }
+      loop-j-2-test : { is : loop-j-2.j < generics.T; }
+      element-state-2 : { value : Fr-Value; is : get_elem? loop-j-2.state loop-j-2.j ≡ Some element-state-2.value; }
+      element-state-3 : { value : Fr-Value; is : get_elem? loop-j-2.state 0 ≡ Some element-state-3.value; }
+      coefficient-3 : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.coefficient ws.now i⟧ where ws = table-ws.result, i = ((s.result + generics.T) + loop-j-2.j) - 1, result = coefficient-3.result; }; }
+      mul : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = element-state-3.value, b = coefficient-3.result, result = mul.result; }; }
+      add-state-3 : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.plus a b⟧ where a = element-state-2.value, b = mul.result, result = add-state-3.result; }; }
+      -- no longer known: loop-j-2-test, element-state-2, element-state-3, coefficient-3, mul, add-state-3
+      loop-j-2-test : { is : generics.T ≤ loop-j-2.j; }
+      element-state-2 : { value : Fr-Value; is : get_elem? loop-j-2.state 0 ≡ Some element-state-2.value; }
+      -- no longer known: loop-r-2-test, s, element-state, fifth, coefficient-2, add-state-2, dot-first, loop-j-2, ranges-loop-j-2, loop-j-2-test, element-state-2
+      loop-r-2-test : { is : partials-n.result ≤ loop-r-2.r; }
+      loop-r-3 : { state : List Fr-Value; r : ℕ; is-between : loop-r-3.r ≤ 4; invariant : ⊤; }
+      ranges-loop-r-3 : { state-length; r; }
+      loop-r-3-test : { is : loop-r-3.r < 4; }
+      loop-j-3 : { state : List Fr-Value; j : ℕ; is-between : loop-j-3.j ≤ generics.T; invariant : ⊤; }
+      ranges-loop-j-3 : { state-length; j; }
+      loop-j-3-test : { is : loop-j-3.j < generics.T; }
+      element-state : { value : Fr-Value; is : get_elem? loop-j-3.state loop-j-3.j ≡ Some element-state.value; }
+      if-r-ne0 : { is : ¬ (loop-r-3.r ≡ 0); }
+      -- no longer known: if-r-ne0
+      if-r-ne0 : { x : Fr-Value; branch :
+      | inl way
+        if-r-ne0 : { is : ¬ (loop-r-3.r ≡ 0); }
+        coefficient-then-r-ne0 : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.coefficient ws.now i⟧ where ws = table-ws.result, i = (((4 + partials-n.result) + loop-r-3.r) * generics.T) + loop-j-3.j, result = coefficient-then-r-ne0.result; }; }
+        add-x : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.plus a b⟧ where a = element-state.value, b = coefficient-then-r-ne0.result, result = add-x.result; }; }
+        x-is : if-r-ne0.x ≡ add-x.result
+      | inr way
+        if-r-ne0 : { is : loop-r-3.r ≡ 0; }
+        x-is : if-r-ne0.x ≡ element-state.value
+      }
+      fifth-state : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.fifth x⟧ where x = if-r-ne0.x, result = fifth-state.result; }; }
+      -- no longer known: loop-j-3-test, element-state, if-r-ne0, fifth-state
+      loop-j-3-test : { is : generics.T ≤ loop-j-3.j; }
+      mix-state-2 : { result : List Fr-Value; ensures : { value : ⟦result ≡ specs.mix xs ws.now base⟧ where xs = loop-j-3.state, ws = table-ws.result, base = matrix.result, result = mix-state-2.result; }; range-length; }
+      -- no longer known: loop-r-3-test, loop-j-3, ranges-loop-j-3, loop-j-3-test, mix-state-2
+      loop-r-3-test : { is : 4 ≤ loop-r-3.r; }
+    goal returns, line 44 : ⟦result ≡ specs.plain state⟧ where state = args.state, result = loop-r-3.state
+    give those in proofs/Invariants.antt, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod invariants ⦃this_target : ThisTarget⦄ where
+      from Rattle.sparse.crate.given use sparse-given
+      abbrev pub sparse {𝓁} : (generics : _) → sparse-given {𝓁, _} generics
+      sparse generics = record { loop-r = ..; loop-j = ..; loop-r-2 = ..; loop-j-2 = ..; loop-r-3 = ..; loop-j-3 = ..; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.sparse.crate.needs use sparse-returns-goal
+      pub sparse-returns {𝓁} : sparse-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      sparse-returns generics known = grind_qf
+
+found 1 error

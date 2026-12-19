@@ -1,0 +1,35 @@
+base + j -> base
+error: `dot` has goals that its tactic doesn't prove
+  --> poseidon/src/lib.rt:43:1
+   |
+43 | fn dot(xs: &[Fr], ws: &[u64], base: usize) -> Fr
+   | ^
+    given loop-j : dot-loop-j → Type κ
+      -- dot-loop-j is { this-call : ThisCall; args : { xs : slice-RefSlice-Value Fr-Value; ws : slice-RefSlice-Value ℕ; base : ℕ; }; xs : slice-RefSlice-Value Fr-Value; ws : slice-RefSlice-Value ℕ; base : ℕ; acc : Fr-Value; acc-initial : Fr-Value; j : ℕ; j-initial : ℕ; j-end : ℕ; target : Target; }
+      this-call : ThisCall
+      args : { xs : slice-RefSlice-Value Fr-Value; ws : slice-RefSlice-Value ℕ; base : ℕ; }
+      requires : ⟦(4 * (base + length xs.now) ≤ length ws.now) × specs.Valid ws.now⟧ where xs = args.xs, ws = args.ws, base = args.base
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { xs-length : (length args.xs.now) < (address_space target); ws-length : (2 * (length args.ws.now)) < (address_space target); ws-items : EachItem ℕ (λ item. item < (2 ^ 64)) args.ws.now; base : args.base < (address_space target); }
+      zero-acc : { result : Fr-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-acc.result; }; }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.xs, result = len.result; }; range : len.result < (address_space target); }
+      loop-j : { acc : Fr-Value; j : ℕ; is-between : loop-j.j ≤ len.result; invariant : dot.loop-j { this-call = this-call; args = args; xs = args.xs; ws = args.ws; base = args.base; acc = loop-j.acc; j = loop-j.j; j-end = len.result; acc-initial = zero-acc.result; j-initial = 0; target = target; }; }
+      ranges-loop-j : { j : loop-j.j < (address_space target); }
+      loop-j-test : { is : loop-j.j < len.result; }
+      element-xs : { value : Fr-Value; is : get_elem? args.xs.now loop-j.j ≡ Some element-xs.value; }
+      coefficient : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.coefficient ws.now i⟧ where ws = args.ws, i = args.base, result = coefficient.result; }; }
+      mul : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = element-xs.value, b = coefficient.result, result = mul.result; }; }
+      add-acc : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.plus a b⟧ where a = loop-j.acc, b = mul.result, result = add-acc.result; }; }
+    goal loop-j-preserved, line 48 : dot.loop-j { this-call = this-call; args = args; xs = args.xs; ws = args.ws; base = args.base; acc = add-acc.result; j = (loop-j.j + 1) % (address_space target); j-end = len.result; acc-initial = zero-acc.result; j-initial = 0; target = target; }
+      -- a `usize` may have 32 bits here, unless the crate has #![targets("x86_64-linux")]
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.poseidon.crate.needs use dot-loop-j-preserved-goal
+      pub dot-loop-j-preserved {𝓁} : dot-loop-j-preserved-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      dot-loop-j-preserved known = grind_qf
+
+found 1 error
