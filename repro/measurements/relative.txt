@@ -1,0 +1,38 @@
+bytes 141679 sha256 4eb4fc242496e14603b25b9c6f8d03c0081de4c50ffab38334f3344044fbd7fa
+imports []
+exports [{"name":"memory","kind":"memory"},{"name":"compute","kind":"function"},{"name":"coset","kind":"function"},{"name":"finish","kind":"function"},{"name":"make_h","kind":"function"},{"name":"output_len","kind":"function"},{"name":"prepare","kind":"function"},{"name":"prove","kind":"function"},{"name":"public_len","kind":"function"},{"name":"public_ptr","kind":"function"},{"name":"reserve","kind":"function"},{"name":"windows","kind":"function"}]
+payload_offset length section sha256
+10 123 type a7b690a895680e83983e8cfd18fb1d5c643b56bc5cd31deddbc5f4dedf41f6f7
+136 150 function bb3ba31fadadaa524b12980c7342a4773814c8bc64190fbed0a568898af630ca
+288 5 table 6cd6d4c2b5665040f62f896c46f572eef35eae2ee4659881619cc54d0093d9bd
+295 3 memory f0b84402ff5181a6f998d07e5832d16de5bd3ea4e32e542da814690a734e0950
+  pages initial 17 maximum unspecified
+300 9 global da3c74f89a28b8e9a570d349d0f0a216ef8e69818c7226007164845feaceaf63
+311 123 export ceb119436a0c953727bdfd37a6beb25f91d3a5283582f20280ae754ce598ecce
+436 33 element 937b5bb4c26e5245e23aa4a965141b8ed719edd1d9c15f35e96e1c0f9f4ea0f5
+473 126376 code 4689eb2795b6e644c815dd5732f4108ce04eb9ff5e6ad73db23435e711a848eb
+126852 3314 data 248398b3972db62bf1cece807b1defed47b7a8915e46808fbc26e1c18669750f
+  source 127216 "                                       ./groth16/src/binary.rs"
+  source 127279 "                                       ./groth16/src/ntt.rs"
+  source 127339 " rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/alloc/src/fmt.rs"
+  source 127412 " rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/sys/thread_local/no_threads.rs"
+  source 127507 " rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/sys/sync/rwlock/no_threads.rs"
+  source 127601 "                                       ./groth16/src/msm.rs"
+  source 127661 " rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/local.rs"
+  source 127741 "                                       ./groth16/src/prove.rs"
+  source 127803 " rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/alloc/src/raw_vec/mod.rs"
+  source 127884 " rust/deps/dlmalloc-0.2.13/src/dlmalloc.rs"
+  source 127927 "src/lib.rs"
+130169 11280 custom/name 06b6d3207e90798a0bf152d136968784f30384285715e96b6247a71956d5ab82
+141451 77 custom/producers 5d67a49632a1c5b6a451f6db7067a5e4bd58780d933cf33c3e503dca590b5642
+  language Rust 
+  processed-by rustc 1.98.1 (48a229cea 2026-09-01)
+141531 148 custom/target_features 97ceea95e0687b14437e21c205ebb40eea27aa5ecaa971f7d87601e3aa213bfd
+  +bulk-memory
+  +bulk-memory-opt
+  +call-indirect-overlong
+  +multivalue
+  +mutable-globals
+  +nontrapping-fptoint
+  +reference-types
+  +sign-ext

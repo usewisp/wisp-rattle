@@ -1,0 +1,4 @@
+{"mode":"direct","pages":{"initial":17,"slot0":269,"slot1":286,"parsed":561,"compute":710,"reprove1":710,"reprove2":710,"reprove3":710}}
+{"mode":"two instances","run":1,"records":108,"pages":{"parsed":[561,561],"cosets":[743,710],"make_h":[875,710],"windows":[875,710],"finish":[875,710]}}
+{"mode":"two instances","run":2,"records":108,"pages":{"parsed":[875,710],"cosets":[875,776],"make_h":[875,776],"windows":[875,776],"finish":[875,776]}}
+{"mode":"two instances","run":3,"records":108,"pages":{"parsed":[875,776],"cosets":[875,776],"make_h":[875,776],"windows":[875,776],"finish":[875,776]}}
