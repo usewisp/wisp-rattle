@@ -1,0 +1,10 @@
+Order.last: s 1 -> s 2
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `pow m a (s * k)` = 1. These values may be no real counterexample: `omega` takes `pow m a (s * k)` for a number of its own, and may not know how it depends on `k`. It read 3 hypotheses about numbers. 2 of them have no atom in common with the goal, directly or through others, and are not absurd by themselves. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> g1/proofs/Order.antt:39:32
+   |
+39 | last m a s k pos lt e = absurd omega
+   |                                ^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors; to give `omega` a list here, put the call in parentheses, `(omega …)`
+      these don't unfold here, and an `unfolding` line may name them: `pow`
+
+found 1 error

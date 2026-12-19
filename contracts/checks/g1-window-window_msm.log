@@ -1,0 +1,12 @@
+Window.window_msm: ≡ fold n ps ns -> ≡ fold (suc n) ps ns
+error: computed as far as they go, the two types differ only where one has `(suc n)` (expected) and the other has `n` (found)
+   --> g1/proofs/Window.antt:467:5
+    |
+467 |     ap (λ a. op a (ones n ps ns)) (combine_eq k w h n (base ps) (active ns) init width valid).0
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      as printed, the two types first differ where one has `evaluate k w h n ps ns` (expected), at the start, and the other has `op (combine_windows k w h n (base ps) (active ns) init) (ones n ps ns)`
+      (found)
+      `fold`, `ones`, `op` do not unfold here: if the body needs them, name them on an `unfolding` line under this declaration's signature (in a `mutual` block: first inside the block; a definition unfolds by itself only if it is marked `abbrev` and unfolds nothing itself; a line can name it in its own module and those below it, and everywhere if it is marked `unfoldable`)
+      expected type `evaluate k w h n ps ns ≡ fold (suc n) ps ns`, but this has type `op (combine_windows k w h n (base ps) (active ns) init) (ones n ps ns) ≡ fold n ps ns`
+
+found 1 error

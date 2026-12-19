@@ -1,0 +1,13 @@
+Law.fast_closed: Valid (norm (dbl a)) -> Valid (xy 1 1)
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+   --> g1/proofs/Law.antt:127:6
+    |
+127 |     (grind_qf (doubling a h.0 h.1 h.2),
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `false ≡ true`, at `compare a.z 0` = `Prim.Native.Nat.eq`, `eqb a.z 0` = `true`, `compare a.y 0` = `Prim.Native.Nat.eq`, `eqb a.y 0` = `true`, `a.x` = `27`, `a.x * a.x` = `729`, `a.x * a.x % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `729`, `(a.x * a.x % 21888242871839275222246405745257275088696311157297823662689037894645226208583 + a.x * a.x % 21888242871839275222246405745257275088696311157297823662689037894645226208583) % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `1458`, `compare (dbl a).z 0` = `Prim.Native.Nat.eq`, `eqb (dbl a).z 0` = `true`, `compare (dbl a).z 1` = `lt`, `eqb (dbl a).z 1` = `false`, and 239 more terms
+      long terms are shown computed here, as a hole's goal is
+      (to paste this, add: from Prim.Native.Nat use compare, lt; from native.Bool use eqb; from std.Bool use true)
+
+found 1 error

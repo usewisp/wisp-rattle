@@ -1,0 +1,9 @@
+Group.horizontal: d * d + b.x -> d * d + b.y
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `d * l` = 1, `d * m` = 1, `(r.x + d * l + d * m) % p` = 2, `d * d` = 1, `(d * d + b.y) % p` = 1, `(n + l) * d` = 1, `(n + l) * d % p` = 1, `d * d % p` = 1, and others: 70 in all, 55 of them at 0. These values may be no real counterexample: `omega` takes `d * l` for a number of its own, and may not know how it depends on `d`. It read 15 hypotheses about numbers, 10 of them from the fields of hypotheses that are records. It passed over 8 in reach that it does not read. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+   --> g1/proofs/Group.antt:237:5
+    |
+237 |     omega (u d omega, u n omega, u l omega)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

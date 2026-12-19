@@ -1,0 +1,9 @@
+Window.drain_eq: walk i xs x y -> walk i xs y x
+error: computed as far as they go, the two types differ only where one has `x` (expected) and the other has `y` (found), in 2 places
+   --> g1/proofs/Window.antt:539:37
+    |
+539 | drain_eq zero bs xs s a x y h u v = v
+    |                                     ^
+      expected type `Rel (drain 0 bs s a) (walk 0 xs y x)`, but this has type `Rel a y`
+
+found 1 error

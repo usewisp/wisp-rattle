@@ -1,0 +1,12 @@
+Window.group: ≡ op a (op b c) -> ≡ op a (op a c)
+error: as printed, the two types differ only where one has `Good a → Good b → Good c → op (op a b) c ≡ op a (op a c)` (expected), right after `(a : XY) → (b : XY) → (c : XY) →`
+  --> g1/proofs/Window.antt:42:9
+   |
+42 | group = assoc
+   |         ^^^^^
+      and the other has `Valid a → Valid b → Valid c → sum (sum a b) c ≡ sum a (sum b c)` (found), both beneath the binders `a b c`
+      computed as far as they go, the first 4096 bytes of the two types are identical
+      expected type `(a : XY) → (b : XY) → (c : XY) → Good a → Good b → Good c → op (op a b) c ≡ op a (op a c)`
+      but this has type `(a : XY) → (b : XY) → (c : XY) → Valid a → Valid b → Valid c → sum (sum a b) c ≡ sum a (sum b c)`
+
+found 1 error

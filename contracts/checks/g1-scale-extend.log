@@ -1,0 +1,9 @@
+Scale.extend: ≡ B a -> ≡ B b
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `B a z * h * h` = 1, `B (B a z) h` = 1, `a * z * z % p * (h * h)` = 1, `a * z * z % p * (h * h) % p` = 1, `a * z * z * (h * h)` = 1, `a * z * z * (h * h) % p` = 1, `times z h * (a * times z h + a * z * h)` = 1, `times z h * (a * times z h + a * z * h) % p` = 1, and others: 40 in all, 38 of them at 0. These values may be no real counterexample: `omega` takes `a * z` for a number of its own, and may not know how it depends on `a`. It read 4 hypotheses about numbers. It passed over 1 in reach that it does not read. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> g1/proofs/Scale.antt:51:6
+   |
+51 |     (omega (mod-mul-mod (a * z * z) (h * h) p),
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

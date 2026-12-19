@@ -1,0 +1,14 @@
+Law.add_ready: Ready (both a b) -> Ready (triple 0 0 1)
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+   --> g1/proofs/Law.antt:186:43
+    |
+186 |     (grind_qf, grind_qf, grind_qf, λ pos. grind_qf)
+    |                                           ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `inf (norm (triple 0 0 1)) ≡ false`, at `compare a.z 0` = `Prim.Native.Nat.eq`, `eqb a.z 0` = `true`, `compare b.z 0` = `Prim.Native.Nat.eq`, `eqb b.z 0` = `true`, `eqb (minus (times b.x (sq a.z)) (times a.x (sq b.z))) 0` = `true`, `a.z` = `0`, `b.z` = `0`, `b.x` = `0`, `a.z * a.z` = `0`,
+        `a.z * a.z % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `0`, `b.x * (a.z * a.z % 21888242871839275222246405745257275088696311157297823662689037894645226208583)` = `0`
+      `b.x * (a.z * a.z % 21888242871839275222246405745257275088696311157297823662689037894645226208583) % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+      and 261 more terms
+      (to paste this, add: from Prim.Native.Nat use compare; from native.Bool use eqb)
+
+found 1 error

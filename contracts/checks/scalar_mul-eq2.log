@@ -1,0 +1,44 @@
+&& -> ||
+error: `eq2` has goals that its tactic doesn't prove
+  --> scalar_mul/src/lib.rt:61:1
+   |
+61 | fn eq2(a: Ext, b: Ext) -> bool
+   | ^
+      this-call : ThisCall
+      args : { a : Ext-Value; b : Ext-Value; }
+      fields_of-a : { field-0 : Fq-Value; field-1 : Fq-Value; is : args.a ≡ Ext-make-Ext fields_of-a.field-0 fields_of-a.field-1; }
+      fields_of-b : { field-0 : Fq-Value; field-1 : Fq-Value; is : args.b ≡ Ext-make-Ext fields_of-b.field-0 fields_of-b.field-1; }
+      equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.field-0, b = fields_of-b.field-0, result = equal.result; }; }
+      after-if-equal : { value : Bool; branch :
+      | inl way
+        after-if-equal-2 : { branch :
+        | inl way
+          if-equal : { is : equal.result ≡ true; }
+        | inr way
+          if-equal : { is : equal.result ≡ false; }
+          equal-else-equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.field-1, b = fields_of-b.field-1, result = equal-else-equal.result; }; }
+          if-equal-else-equal : { is : equal-else-equal.result ≡ true; }
+        }
+        value-is : after-if-equal.value ≡ true
+      | inr way
+        if-equal : { is : equal.result ≡ false; }
+        equal-else-equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.field-1, b = fields_of-b.field-1, result = equal-else-equal.result; }; }
+        if-equal-else-equal : { is : equal-else-equal.result ≡ false; }
+        value-is : after-if-equal.value ≡ false
+      }
+    goal returns, line 64 : ⟦result ≡ specs.eq a b⟧ where a = args.a, b = args.b, result = after-if-equal.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.scalar_mul.crate.contracts.eq2-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.after-if-equal.value`
+      -- at `Rattle.scalar_mul.specs.eq known.args.a known.args.b` = `std.Bool.false`, `known.after-if-equal.value` = `std.Bool.true`, `known.args.a.r` = `5`, `known.args.b.r` = `5`, `known.args.a.i` = `6`, `known.args.b.i` = `7`, `Prim.Native.Nat.compare known.args.a.r known.args.b.r` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.a.r known.args.b.r` = `std.Bool.true`,
+      -- `native.Bool.eqb known.args.a.i known.args.b.i` = `std.Bool.false`, `known.equal.result` = `std.Bool.true`, `Prim.Native.Nat.compare known.fields_of-a.field-0 known.fields_of-b.field-0`
+      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb known.fields_of-a.field-0 known.fields_of-b.field-0` = `std.Bool.true`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.scalar_mul.crate.needs use eq2-returns-goal
+      pub eq2-returns {𝓁} : eq2-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      eq2-returns known = grind_qf
+
+found 1 error

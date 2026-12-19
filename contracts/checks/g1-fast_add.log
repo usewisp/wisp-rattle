@@ -1,0 +1,25 @@
+mul(a.z, b.z) -> mul(a.z, a.z)
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> g1/proofs/Lib.antt:64:23
+   |
+64 | fast_add-returns k = (grind_qf, λ h j. grind_qf (Law.add_law k.args.a k.args.b h j))
+   |                       ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `k.combine.result ≡ both k.args.a k.args.b`, at `k.args.a.z` = `4`, `k.args.b.z` = `7`, `k.args.b.x` = `5`, `k.args.a.x` = `2`, `k.args.b.y` = `6`, `k.args.a.y` = `3`, `eqb k.args.a.z 0` = `false`, `eqb k.args.b.z 0` = `false`, `k.args.a.z * k.args.a.z` = `16`,
+        `k.args.a.z * k.args.a.z % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `16`, `k.args.b.z * k.args.b.z` = `49`, `k.args.b.z * k.args.b.z % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `49`, and 184 more terms
+      (to paste this, add: from Prim.Native.Nat use ◌*◌; from Rattle.g1.specs use both; from RattleGenerated.Prelude use eqb)
+
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> g1/proofs/Lib.antt:64:40
+   |
+64 | fast_add-returns k = (grind_qf, λ h j. grind_qf (Law.add_law k.args.a k.args.b h j))
+   |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `(norm k.combine.result).x ≡ (sum (norm k.args.a) (norm k.args.b)).x`
+      at `(sum (norm k.args.a) (norm k.args.b)).x` = `0`, `(norm k.combine.result).x` = `18468204923114388468770404847560825856087512538970038715393875723606909613494`, `k.args.a.z` = `2`
+      `compare k.args.a.z 0` = `gt`, `eqb k.args.a.z 0` = `false`, `k.args.b.z` = `1`, `compare k.args.b.z 0` = `gt`, `eqb k.args.b.z 0` = `false`, `k.args.b.x` = `14022155589772035689251603680555441853696074335143918283910164901257098039877`
+      `k.args.a.x` = `21888242871839275222246405745257275088696311157297823662689037894645226201520`, `k.args.b.y` = `21888242871839275222246405745257275088696311157297823662689037894645226208582`
+      `k.args.a.y` = `8072`, and 342 more terms
+      these don't unfold here, and an `unfolding` line may name them: `power`
+      (to paste this, add: from Prim.Native.Nat use compare, gt; from Rattle.g1.specs use norm, sum; from RattleGenerated.Prelude use eqb; from RattleLanguage.Target use Target)
+
+found 2 errors

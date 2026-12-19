@@ -3,7 +3,7 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 use Rattle.scalar_mul.crate.needs as needs
-from Rattle.scalar_mul.specs use multiple, fold
+from Rattle.scalar_mul.specs use multiple, fold, G2, fold2, scale2, add2, origin, line, twice as tangent2
 from Rattle.g1.specs use infinity, XY, tangent, sum
 from Prim.Native.Nat use ℕ, suc, ◌-◌, ◌/◌, ◌%◌
 from native.List use get_or, get_elem?-eq-get_or
@@ -49,3 +49,62 @@ msm-loop-i-preserved g k =
     let a = get_elem?-eq-get_or ps infinity {n = i} omega in
     let b = get_elem?-eq-get_or ns 0 {n = i} omega in
     grind_qf (next i ps ns)
+
+pub line2-returns {𝓁} : needs.line2-returns-goal {𝓁}
+unfolding line
+line2-returns k = grind_qf
+
+pub double2-returns {𝓁} : needs.double2-returns-goal {𝓁}
+unfolding tangent2
+double2-returns k = grind_qf
+
+pub add2-returns {𝓁} : needs.add2-returns-goal {𝓁}
+unfolding add2
+add2-returns k = grind_qf
+
+pub scan2-returns-then-depth-eq0 {𝓁} : needs.scan2-returns-then-depth-eq0-goal {𝓁}
+unfolding scale2
+scan2-returns-then-depth-eq0 k = grind_qf
+
+step2 : (i n : ℕ) (a : G2) → scale2 (suc i) n a ≡
+    (let h = tangent2 (scale2 i (n / 2) a) in
+     cond (eqb (n % 2) 0) h (add2 h a))
+unfolding scale2
+step2 i n a = refl
+
+pub scan2-returns {𝓁} : needs.scan2-returns-goal {𝓁}
+scan2-returns k = grind_qf (step2 (k.args.depth - 1) k.args.n k.args.a)
+
+next2 : (i : ℕ) (ps : List G2) (ns : List ℕ) → fold2 (suc i) ps ns ≡
+    add2 (fold2 i ps ns) (scale2 256 (get_or ns i 0) (get_or ps i origin))
+unfolding fold2
+next2 i ps ns = refl
+
+pub msm2-loop-i-init {𝓁} : needs.msm2-loop-i-init-goal {𝓁}
+unfolding fold2
+msm2-loop-i-init g k = grind_qf
+
+pub msm2-loop-i-preserved {𝓁} : needs.msm2-loop-i-preserved-goal {𝓁}
+msm2-loop-i-preserved g k =
+    let i = k.loop-i.i in
+    let ps = k.args.bases.now in
+    let ns = k.args.scalars.now in
+    let a = get_elem?-eq-get_or ps origin {n = i} omega in
+    let b = get_elem?-eq-get_or ns 0 {n = i} omega in
+    grind_qf (next2 i ps ns)
+
+pub double2-returns-then-eq2 {𝓁} : needs.double2-returns-then-eq2-goal {𝓁}
+unfolding tangent2
+double2-returns-then-eq2 k = grind_qf
+
+pub add2-returns-then-eq2 {𝓁} : needs.add2-returns-then-eq2-goal {𝓁}
+unfolding add2
+add2-returns-then-eq2 k = grind_qf
+
+pub add2-returns-then-eq2-2 {𝓁} : needs.add2-returns-then-eq2-2-goal {𝓁}
+unfolding add2
+add2-returns-then-eq2-2 k = grind_qf
+
+pub add2-returns-then-eq2-3 {𝓁} : needs.add2-returns-then-eq2-3-goal {𝓁}
+unfolding add2
+add2-returns-then-eq2-3 k = grind_qf

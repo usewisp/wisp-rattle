@@ -1,0 +1,17 @@
+Window.insert: (op x y) -> (op x x)
+error: computed as far as they go, the two types first differ where one has `x` (expected) and the other has `y` (found): expected type `Good (op x x)`, but this has type `Valid (sum x y)`
+   --> g1/proofs/Window.antt:498:31
+    |
+498 |     (mixed_ready a y u.0 e v, sum_valid x y u.1 v, grind_qf (mixed_law a y u.0 v.0 v.1))
+    |                               ^^^^^^^^^^^^^^^^^^^
+
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+   --> g1/proofs/Window.antt:498:52
+    |
+498 |     (mixed_ready a y u.0 e v, sum_valid x y u.1 v, grind_qf (mixed_law a y u.0 v.0 v.1))
+    |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `(norm (mixed a y)).y ≡ (op x x).y`, at `(norm (mixed a y)).y` = `4`, `(op x x).y` = `0`, `compare y.x 0` = `Prim.Native.Nat.eq`, `eqb y.x 0` = `true`, `y.y` = `4`, `compare y.y 0` = `gt`, `eqb y.y 0` = `false`, `inf y` = `false`, `compare a.z 0` = `Prim.Native.Nat.eq`, `eqb a.z 0` = `true`,
+        `eqb (minus (Rattle.fq.specs.times y.x (sq a.z)) a.x) 0` = `true`, `y.x` = `0`, and 322 more terms. It knows nothing more about `power`, `y.y * y.y`
+      (to paste this, add: from Prim.Native.Nat use compare, gt; from Rattle.g1.specs use inf, power, sq; from std.Bool use false, true)
+
+found 2 errors

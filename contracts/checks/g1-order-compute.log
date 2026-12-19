@@ -1,0 +1,10 @@
+Order.compute: ≡ calc l m a n -> ≡ calc l m a 0
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+   --> g1/proofs/Order.antt:151:5
+    |
+151 |     grind_qf (mul-mod-mod (a ^ (2 * k) % m) (a ^ r) m)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `pow m a n ≡ calc (suc l) m a 0`, at `calc l m (a * a % m) 0 * 1 % m` = `0`, `calc l m (a * a % m) 0` = `0`, `a ^ n % m` = `1`, `a ^ n` = `1`, `n` = `5`, `m` = `2`, `a * a` = `1`, `a * a % m` = `1`, `a` = `0`, `k` = `2`, `r` = `1`, `a ^ (2 * k) % m * (a ^ r % m)` = `1`, and 31 more terms. It knows nothing more about
+        `calc l m (a * a % m) 0`, `a * a`, `a ^ n`
+
+found 1 error

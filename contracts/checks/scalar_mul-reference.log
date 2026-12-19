@@ -1,0 +1,48 @@
+field::neg(field::mul(r,s)) -> field::mul(r,s)
+error: `reference` has goals that its tactic doesn't prove
+   --> scalar_mul/src/lib.rt:143:1
+    |
+143 | pub fn reference<const N: usize, const M: usize, const H: usize>(
+    | ^
+      this-call : ThisCall
+      args : { qa : RefValue (List Affine-Value); qb : RefValue (List Affine-Value); qt : RefValue (List G2-Value); witness : RefValue (List Fr-Value); qc : RefValue (List Affine-Value); private : RefValue (List Fr-Value); qh : RefValue (List Affine-Value); coeff : RefValue (List Fr-Value); alpha : Affine-Value; beta1 : Affine-Value; beta2 : G2-Value; delta1 : Affine-Value; delta2 : G2-Value; r : Fr-Value; s : Fr-Value; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { generics-N : generics.N < (address_space target); generics-M : generics.M < (address_space target); generics-H : generics.H < (address_space target); qa-length : length args.qa.now ≡ generics.N; qb-length : length args.qb.now ≡ generics.N; qt-length : length args.qt.now ≡ generics.N; witness-length : length args.witness.now ≡ generics.N; qc-length : length args.qc.now ≡ generics.M; private-length : length args.private.now ≡ generics.M; qh-length : length args.qh.now ≡ generics.H; coeff-length : length args.coeff.now ≡ generics.H; }
+      msm : { result : Point-Value; ensures : { value : ⟦result ≡ specs.fold N bases.now scalars.now⟧ where bases = args.qa, scalars = args.witness, result = msm.result; }; }
+      add_mixed : { result : Point-Value; ensures : { value : ⟦result ≡ specs.sum p b⟧ where p = msm.result, b = args.alpha, result = add_mixed.result; }; }
+      scalar_mul : { result : Point-Value; ensures : { value : ⟦result ≡ specs.multiple 256 n a⟧ where a = args.delta1, n = args.r, result = scalar_mul.result; }; }
+      add-a : { result : Point-Value; ensures : { value : ⟦result ≡ specs.sum p q⟧ where p = add_mixed.result, q = scalar_mul.result, result = add-a.result; }; }
+      msm-2 : { result : Point-Value; ensures : { value : ⟦result ≡ specs.fold N bases.now scalars.now⟧ where bases = args.qb, scalars = args.witness, result = msm-2.result; }; }
+      add_mixed-2 : { result : Point-Value; ensures : { value : ⟦result ≡ specs.sum p b⟧ where p = msm-2.result, b = args.beta1, result = add_mixed-2.result; }; }
+      scalar_mul-2 : { result : Point-Value; ensures : { value : ⟦result ≡ specs.multiple 256 n a⟧ where a = args.delta1, n = args.s, result = scalar_mul-2.result; }; }
+      add-b1 : { result : Point-Value; ensures : { value : ⟦result ≡ specs.sum p q⟧ where p = add_mixed-2.result, q = scalar_mul-2.result, result = add-b1.result; }; }
+      msm2 : { result : G2-Value; ensures : { value : ⟦result ≡ specs.fold2 N bases.now scalars.now⟧ where bases = args.qt, scalars = args.witness, result = msm2.result; }; }
+      add2 : { result : G2-Value; ensures : { value : ⟦result ≡ specs.add2 a b⟧ where a = msm2.result, b = args.beta2, result = add2.result; }; }
+      to_words : { result : Words-Value; ensures : { value : ⟦(result ≡ a) × (result < specs.p)⟧ where a = args.s, result = to_words.result; }; }
+      scan2 : { result : G2-Value; ensures : { value : ⟦result ≡ specs.scale2 depth n a⟧ where a = args.delta2, n = to_words.result, depth = 256, result = scan2.result; }; }
+      add2-b : { result : G2-Value; ensures : { value : ⟦result ≡ specs.add2 a b⟧ where a = add2.result, b = scan2.result, result = add2-b.result; }; }
+      to_affine-x : { result : Affine-Value; ensures : { value : ⟦result ≡ a⟧ where a = add-a.result, result = to_affine-x.result; }; }
+      to_affine-y : { result : Affine-Value; ensures : { value : ⟦result ≡ a⟧ where a = add-b1.result, result = to_affine-y.result; }; }
+      msm-3 : { result : Point-Value; ensures : { value : ⟦result ≡ specs.fold N bases.now scalars.now⟧ where bases = args.qc, scalars = args.private, result = msm-3.result; }; }
+      msm-4 : { result : Point-Value; ensures : { value : ⟦result ≡ specs.fold N bases.now scalars.now⟧ where bases = args.qh, scalars = args.coeff, result = msm-4.result; }; }
+      add-c : { result : Point-Value; ensures : { value : ⟦result ≡ specs.sum p q⟧ where p = msm-3.result, q = msm-4.result, result = add-c.result; }; }
+      scalar_mul-3 : { result : Point-Value; ensures : { value : ⟦result ≡ specs.multiple 256 n a⟧ where a = to_affine-x.result, n = args.s, result = scalar_mul-3.result; }; }
+      add : { result : Point-Value; ensures : { value : ⟦result ≡ specs.sum p q⟧ where p = add-c.result, q = scalar_mul-3.result, result = add.result; }; }
+      scalar_mul-4 : { result : Point-Value; ensures : { value : ⟦result ≡ specs.multiple 256 n a⟧ where a = to_affine-y.result, n = args.r, result = scalar_mul-4.result; }; }
+      add-c-2 : { result : Point-Value; ensures : { value : ⟦result ≡ specs.sum p q⟧ where p = add.result, q = scalar_mul-4.result, result = add-c-2.result; }; }
+      mul : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = args.r, b = args.s, result = mul.result; }; }
+      scalar_mul-5 : { result : Point-Value; ensures : { value : ⟦result ≡ specs.multiple 256 n a⟧ where a = args.delta1, n = mul.result, result = scalar_mul-5.result; }; }
+      add-c-3 : { result : Point-Value; ensures : { value : ⟦result ≡ specs.sum p q⟧ where p = add-c-2.result, q = scalar_mul-5.result, result = add-c-3.result; }; }
+      to_affine : { result : Affine-Value; ensures : { value : ⟦result ≡ a⟧ where a = add-c-3.result, result = to_affine.result; }; }
+    goal returns, line 162 : ⟦specs.Equation (specs.fold N qa.now witness.now) (specs.fold N qb.now witness.now) (specs.fold2 N qt.now witness.now) (specs.fold M qc.now private.now) (specs.fold H qh.now coeff.now) alpha beta1 beta2 delta1 delta2 r s result.0 result.1 result.2⟧ where qa = args.qa, qb = args.qb, qt = args.qt, witness = args.witness, qc = args.qc, private = args.private, qh = args.qh, coeff = args.coeff, alpha = args.alpha, beta1 = args.beta1, beta2 = args.beta2, delta1 = args.delta1, delta2 = args.delta2, r = args.r, s = args.s, result = { 0 = to_affine-x.result; 1 = add2-b.result; 2 = to_affine.result; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.scalar_mul.crate.needs use reference-returns-goal
+      pub reference-returns {𝓁} : reference-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      reference-returns generics known = grind_qf
+
+found 1 error

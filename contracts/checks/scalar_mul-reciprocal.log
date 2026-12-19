@@ -1,0 +1,26 @@
+fq::neg(a.1) -> a.1
+error: `reciprocal` has goals that its tactic doesn't prove
+  --> scalar_mul/src/lib.rt:80:1
+   |
+80 | fn reciprocal(a: Ext) -> Ext
+   | ^
+      this-call : ThisCall
+      args : { a : Ext-Value; }
+      fields_of-a : { field-0 : Fq-Value; field-1 : Fq-Value; is : args.a ≡ Ext-make-Ext fields_of-a.field-0 fields_of-a.field-1; }
+      square : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = fields_of-a.field-0, result = square.result; }; }
+      square-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = fields_of-a.field-1, result = square-2.result; }; }
+      add : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.plus a b⟧ where a = square.result, b = square-2.result, result = add.result; }; }
+      fermat-d : { result : Fq-Value; ensures : { value : ⟦(result ≡ specs.inv x) × (0 < x → x < specs.p → specs.times x result ≡ 1)⟧ where x = add.result, result = fermat-d.result; }; }
+      mul : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = fields_of-a.field-0, b = fermat-d.result, result = mul.result; }; }
+      mul-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = fields_of-a.field-1, b = fermat-d.result, result = mul-2.result; }; }
+    goal returns, line 84 : ⟦result ≡ specs.reciprocal a⟧ where a = args.a, result = Ext-make-Ext mul.result mul-2.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.scalar_mul.crate.needs use reciprocal-returns-goal
+      pub reciprocal-returns {𝓁} : reciprocal-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      reciprocal-returns known = grind_qf
+
+found 1 error

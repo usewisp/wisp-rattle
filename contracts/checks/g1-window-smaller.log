@@ -1,0 +1,10 @@
+Window.smaller: + carry h n -> + 1
+error: change the statement, or bring in a hypothesis that rules out the values shown; to give `grind_qf` a list here, put the call in parentheses, `(grind_qf …)` — `grind_qf`: the goal does not follow.
+   --> g1/proofs/Window.antt:233:36
+    |
+233 |     lt_of_mul-lt-mul_right (2 * h) grind_qf
+    |                                    ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `(2 * (n / (2 * h)) + 1) * (2 * h) < (2 * h) ^ k * (2 * h)`, at `(2 * (n / (2 * h)) + 1) * (2 * h)` = `2`, `(2 * h) ^ k * (2 * h)` = `2`, `h` = `1`, `n` = `0`, `k` = `0`, `(2 * h) ^ suc k` = `2`, `h * (2 * h) ^ k` = `1`, `c` = `0`, `n % (2 * h)` = `0`, `n / (2 * h) * (2 * h)` = `0`, `2 * h * (n / (2 * h))` = `0`, `h * (n / (2 * h))` =
+        `0`
+
+found 1 error

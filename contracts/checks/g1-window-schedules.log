@@ -1,0 +1,8 @@
+Window.schedules: Schedule 13 -> Schedule 0
+error: `grind_qf`: the goal does not follow. The hypotheses hold, and the goal fails, where it asks for `2 ^ 0 ≡ 2 * 2 ^ (0 - 1)`; change the statement, or bring in a hypothesis that makes it hold
+   --> g1/proofs/Window.antt:482:13
+    |
+482 | schedules = grind_qf
+    |             ^^^^^^^^
+
+found 1 error

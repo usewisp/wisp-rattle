@@ -134,7 +134,7 @@ H denotes the dense hash with a zero capacity lane. `tools/check-bazel build //n
 
 ## Prover arithmetic
 
-See [open goals](RESULT.md#prover-arithmetic).
+See [open goals](RESULT.md#open-goals).
 
 ### Fq
 
@@ -169,7 +169,7 @@ See [open goals](RESULT.md#prover-arithmetic).
 
 ### G1 reference
 
-[Build passed](checks/g1-build.log). The model for a Jacobian triple is its [affine interpretation](g1/specs/Lib.antt) using the specified power for reciprocals. The code normalizes before arithmetic. These results cover the formulas. Primality, the general inverse law, unconditional closure and a refinement proof for the sibling's fast Jacobian formulas are open.
+[Build passed](checks/g1-build.log). The model for a Jacobian triple is its [affine interpretation](g1/specs/Lib.antt) using the specified power for reciprocals. The code normalizes before arithmetic. These results cover the formulas. The [Jacobian pass](#jacobian-pass) discharges the inverse premise, proves closure and relates the inversion-free formulas to this model.
 
 | Function | Proved contract | Rejected mutation |
 |---|---|---|
@@ -214,7 +214,7 @@ The [curve proofs](g1/proofs/Curve.antt) check the following statements in the [
 
 ### Scalar multiplication and MSM
 
-[Build passed](checks/scalar_mul-build.log). The [binary definition](scalar_mul/specs/Lib.antt) uses the affine sum for both copies of the half multiple and one extra summand on odd inputs. The implementation calls double instead of adding the two copies, justified by the checked equality in [Lib.antt](scalar_mul/proofs/Lib.antt).
+[Build passed](checks/scalar_mul-build.log). The [binary definition](g1/specs/Lib.antt) uses the affine sum for both copies of the half multiple and one extra summand on odd inputs. The implementation calls double instead of adding the two copies, justified by the checked equality in [Lib.antt](scalar_mul/proofs/Lib.antt).
 
 | Function | Proved contract | Rejected mutation |
 |---|---|---|
@@ -246,3 +246,249 @@ These links record additional rejected changes to individual lemma statements. T
 * **Binary multiples and fold**  [twice](checks/scalar_mul-twice.log), [base](checks/scalar_mul-base.log), [step](checks/scalar_mul-step.log), [next](checks/scalar_mul-next.log)
 
 The test driver's [16-point precondition](compare/proofs/Lib.antt) rejected a [changed root](checks/compare-main.log). The driver makes no functional claim about the IO protocol.
+
+## Jacobian pass
+
+The [combined build](checks/all-jacobian.log) passed for all 17 targets. This section records 187 distinct rejected mutations. See [scope and remaining work](RESULT.md#jacobian-pass).
+
+[First integrated G1 build](checks/jacobian-first.log) passed. The [raw formulas](g1/src/lib.rt) have exact triple contracts and normalized equality clauses. [Law](g1/proofs/Law.antt) uses [Scale](g1/proofs/Scale.antt) and the [inverse law](g1/proofs/Curve.antt).
+
+[Integrated build](checks/jacobian-radix.log) including the closure corollary passed. Each link below records a rejected change. The functions have exact raw contracts for all triples. The normalized clauses use Ready for Jacobian inputs and canonical coordinates for affine inputs.
+
+| Function | Checked result | Rejected change |
+|---|---|---|
+| fast_identity | (0,1,0) | [zero Y](checks/g1-fast_identity.log) |
+| fast_double | normalized tangent, including Z=0 and Y=0 | [change Z](checks/g1-fast_double.log) |
+| combine | common denominator formula, H=0 double or infinity according to R | [reverse R](checks/g1-combine.log) |
+| fast_mixed | normalized affine sum | [use second y for x](checks/g1-fast_mixed.log) |
+| fast_add | normalized affine sum with two Jacobian inputs | [square Z instead of multiplying](checks/g1-fast_add.log) |
+| fermat | retains the power postcondition and proves the inverse equation for every nonzero canonical input | [inverse equation](checks/g1-fermat-inverse.log) |
+
+**Normalized group law**
+
+* [add_law](checks/g1-law-add_law.log)
+* [chord](checks/g1-law-chord.log)
+* [doubling](checks/g1-law-doubling.log)
+* [fast_closed](checks/g1-law-fast_closed.log)
+* [join](checks/g1-law-join.log)
+* [mixed_law](checks/g1-law-mixed_law.log)
+
+**Coordinate scaling**
+
+* [chord_slope](checks/g1-scale-chord_slope.log)
+* [dbl_values](checks/g1-scale-dbl_values.log)
+* [extend](checks/g1-scale-extend.log)
+* [project](checks/g1-scale-project.log)
+* [recover](checks/g1-scale-recover.log)
+* [scaled](checks/g1-scale-scaled.log)
+* [tangent_slope](checks/g1-scale-tangent_slope.log)
+* [unique](checks/g1-scale-unique.log)
+* [unpack](checks/g1-scale-unpack.log)
+
+**Unconditional inversion and closure**
+
+* [addition_curve](checks/g1-curve-addition_curve.log)
+* [double_curve](checks/g1-curve-double_curve.log)
+* [inverse](checks/g1-curve-inverse.log)
+* [product](checks/g1-curve-product.log)
+* [sum_valid](checks/g1-curve-sum_valid.log)
+* [tangent_valid](checks/g1-curve-tangent_valid.log)
+
+**Order and coverage**
+
+* [add](checks/g1-order-add.log)
+* [base](checks/g1-order-base.log)
+* [bound](checks/g1-order-bound.log)
+* [certify](checks/g1-order-certify.log)
+* [check](checks/g1-order-check.log)
+* [compute](checks/g1-order-compute.log)
+* [cover](checks/g1-order-cover.log)
+* [go](checks/g1-order-go.log)
+* [iter](checks/g1-order-iter.log)
+* [last](checks/g1-order-last.log)
+* [peel](checks/g1-order-peel.log)
+* [period](checks/g1-order-period.log)
+* [unit](checks/g1-order-unit.log)
+
+**Checked certificate nodes**
+
+* [field109](checks/g1-certificate-field109.log)
+* [field11](checks/g1-certificate-field11.log)
+* [field11003](checks/g1-certificate-field11003.log)
+* [field11465965001](checks/g1-certificate-field11465965001.log)
+* [field1231](checks/g1-certificate-field1231.log)
+* [field1263766531](checks/g1-certificate-field1263766531.log)
+* [field127](checks/g1-certificate-field127.log)
+* [field13](checks/g1-certificate-field13.log)
+* [field13327](checks/g1-certificate-field13327.log)
+* [field13427688667394608761327070753331941386769](checks/g1-certificate-field13427688667394608761327070753331941386769.log)
+* [field17](checks/g1-certificate-field17.log)
+* [field173171039](checks/g1-certificate-field173171039.log)
+* [field1853641](checks/g1-certificate-field1853641.log)
+* [field19](checks/g1-certificate-field19.log)
+* [field21888242871839275222246405745257275088696311157297823662689037894645226208583](checks/g1-certificate-field21888242871839275222246405745257275088696311157297823662689037894645226208583.log)
+* [field2221](checks/g1-certificate-field2221.log)
+* [field229](checks/g1-certificate-field229.log)
+* [field233](checks/g1-certificate-field233.log)
+* [field2480874801745591](checks/g1-certificate-field2480874801745591.log)
+* [field271](checks/g1-certificate-field271.log)
+* [field29](checks/g1-certificate-field29.log)
+* [field3](checks/g1-certificate-field3.log)
+* [field31](checks/g1-certificate-field31.log)
+* [field311](checks/g1-certificate-field311.log)
+* [field327599](checks/g1-certificate-field327599.log)
+* [field35385462869](checks/g1-certificate-field35385462869.log)
+* [field3557](checks/g1-certificate-field3557.log)
+* [field3691](checks/g1-certificate-field3691.log)
+* [field37](checks/g1-certificate-field37.log)
+* [field405928799](checks/g1-certificate-field405928799.log)
+* [field41](checks/g1-certificate-field41.log)
+* [field4562087](checks/g1-certificate-field4562087.log)
+* [field491](checks/g1-certificate-field491.log)
+* [field4999](checks/g1-certificate-field4999.log)
+* [field5](checks/g1-certificate-field5.log)
+* [field5501](checks/g1-certificate-field5501.log)
+* [field67](checks/g1-certificate-field67.log)
+* [field7](checks/g1-certificate-field7.log)
+* [field73](checks/g1-certificate-field73.log)
+* [field89](checks/g1-certificate-field89.log)
+* [field911](checks/g1-certificate-field911.log)
+* [field983](checks/g1-certificate-field983.log)
+* [fq](checks/g1-certificate-fq.log)
+* [two](checks/g1-certificate-two.log)
+
+### Inverse and coset
+
+[Integrated build](checks/jacobian-radix.log) passed. See [specifications](radix/specs/Lib.antt).
+
+| Function | Contract | Rejected change |
+|---|---|---|
+| inverse | Every inverse-root evaluation scaled by the reciprocal length | [scale by inverse root](checks/radix-inverse.log) |
+| twist | Multiply coefficient j by inc^j | [square factor](checks/radix-twist.log) |
+| odd_coset | Evaluate the specified inverse coefficients at inc times each forward root power | [wrong shift](checks/radix-odd_coset.log) |
+
+Supporting rejections cover [prefix extension](checks/radix-write_one.log), [distribution](checks/radix-shift_step.log), [strided substitution](checks/radix-shift_eval.log) and [evaluation bound](checks/radix-reduced_eval.log).
+The 16-point call rejected changed values for the [reciprocal root](checks/compare-reciprocal.log), [reciprocal length](checks/compare-scale.log) and [coset offset](checks/compare-offset.log).
+
+### Signed windows
+
+[First integrated build](checks/windows-first.log) and [combined build](checks/all-jacobian.log) passed. [Group](g1/proofs/Group.antt) proves associativity, commutativity and cancellation for valid affine inputs. [Window](g1/proofs/Window.antt) proves the following statements. All use the original affine sum and binary fold, now [defined in G1](g1/specs/Lib.antt) and [re-exported by scalar_mul](scalar_mul/specs/Lib.antt).
+
+| Statement | Scope |
+|---|---|
+| binary | Binary nP agrees with a unary fold when n fits the depth |
+| buckets | Descending suffix sums give the digit-weighted sum of signed bases for magnitudes at most h |
+| recode | Radix times the carried high part plus the signed digit gives the full multiple, including incoming carry |
+| width_three, small | The signed algorithm with 4 positive buckets, 3 doublings per window and 86 windows agrees with fold |
+| general, window_msm | Any positive half radix h and count k with (2h)^k ≥ 2^257, with 2^w = 2h for the repeated doublings |
+| schedules | The prover's formula k = 256 / w + 1 satisfies the bounds at widths 3, 5, 7, 9, 10, 11, 12 and 13 |
+| refinement | Normalizing the Jacobian algorithm msm_xyz gives fold for valid G1 bases and arbitrary unsigned 256-bit scalars, on every certified schedule |
+
+The last theorem uses the exact fast formulas from the Rattle contracts, including the Z=1 mixed suffix optimization. For any prefix of length n it reads bases and scalars by index with infinity and zero defaults, as fold does. See [scope](RESULT.md#jacobian-pass) for the difference between the verified algorithm and Cargo.
+
+**Preservation of the Jacobian representation**
+
+* [double_ready](checks/g1-law-double_ready.log)
+* [mixed_ready](checks/g1-law-mixed_ready.log)
+* [common_ready](checks/g1-law-common_ready.log)
+* [add_ready](checks/g1-law-add_ready.log)
+
+**Group laws**
+
+* [assoc](checks/g1-group-assoc.log)
+* [cancel_pair](checks/g1-group-cancel_pair.log)
+* [choose](checks/g1-group-choose.log)
+* [commute](checks/g1-group-commute.log)
+* [crossing](checks/g1-group-crossing.log)
+* [draw](checks/g1-group-draw.log)
+* [evaluate](checks/g1-group-evaluate.log)
+* [finite](checks/g1-group-finite.log)
+* [flip](checks/g1-group-flip.log)
+* [horizontal](checks/g1-group-horizontal.log)
+* [meet](checks/g1-group-meet.log)
+* [next_edge](checks/g1-group-next_edge.log)
+* [not_inf](checks/g1-group-not_inf.log)
+* [oblique](checks/g1-group-oblique.log)
+* [resolve](checks/g1-group-resolve.log)
+* [rotate](checks/g1-group-rotate.log)
+* [secant](checks/g1-group-secant.log)
+* [straight](checks/g1-group-straight.log)
+* [triangle](checks/g1-group-triangle.log)
+* [undo](checks/g1-group-undo.log)
+* [vertical](checks/g1-group-vertical.log)
+* [vertical_sum](checks/g1-group-vertical_sum.log)
+* [zero_sum](checks/g1-group-zero_sum.log)
+* [local valid](checks/g1-group-valid.log)
+* [local elim_right](checks/g1-group-elim_right.log)
+
+**Window algorithm**
+
+* [all_windows](checks/g1-window-all_windows.log)
+* [append](checks/g1-window-append.log)
+* [bin_step](checks/g1-window-bin_step.log)
+* [binary](checks/g1-window-binary.log)
+* [buckets](checks/g1-window-buckets.log)
+* [closed](checks/g1-window-closed.log)
+* [column](checks/g1-window-column.log)
+* [combine_eq](checks/g1-window-combine_eq.log)
+* [distribute](checks/g1-window-distribute.log)
+* [double_eq](checks/g1-window-double_eq.log)
+* [drain_eq](checks/g1-window-drain_eq.log)
+* [empty](checks/g1-window-empty.log)
+* [entries](checks/g1-window-entries.log)
+* [fold_step](checks/g1-window-fold_step.log)
+* [general](checks/g1-window-general.log)
+* [good](checks/g1-window-good.log)
+* [group](checks/g1-window-group.log)
+* [initial](checks/g1-window-initial.log)
+* [insert](checks/g1-window-insert.log)
+* [left](checks/g1-window-left.log)
+* [limits](checks/g1-window-limits.log)
+* [linear](checks/g1-window-linear.log)
+* [negative](checks/g1-window-negative.log)
+* [ones_eq](checks/g1-window-ones_eq.log)
+* [ones_good](checks/g1-window-ones_good.log)
+* [plus](checks/g1-window-plus.log)
+* [recode](checks/g1-window-recode.log)
+* [refinement](checks/g1-window-refinement.log)
+* [repeat_eq](checks/g1-window-repeat_eq.log)
+* [restore](checks/g1-window-restore.log)
+* [right](checks/g1-window-right.log)
+* [scatter_eq](checks/g1-window-scatter_eq.log)
+* [schedules](checks/g1-window-schedules.log)
+* [shuffle](checks/g1-window-shuffle.log)
+* [small](checks/g1-window-small.log)
+* [smaller](checks/g1-window-smaller.log)
+* [suffix_step](checks/g1-window-suffix_step.log)
+* [swap](checks/g1-window-swap.log)
+* [swept](checks/g1-window-swept.log)
+* [times](checks/g1-window-times.log)
+* [vacant](checks/g1-window-vacant.log)
+* [valid_total](checks/g1-window-valid_total.log)
+* [walk_eq](checks/g1-window-walk_eq.log)
+* [weight](checks/g1-window-weight.log)
+* [width_three](checks/g1-window-width_three.log)
+* [window_msm](checks/g1-window-window_msm.log)
+* [windows_eq](checks/g1-window-windows_eq.log)
+* [zero_copies](checks/g1-window-zero_copies.log)
+* [zeros](checks/g1-window-zeros.log)
+
+### Reference proof elements
+
+The [reference function](scalar_mul/src/lib.rt) proves [Equation](scalar_mul/specs/Lib.antt) using five specified folds. The [combined build](checks/all-jacobian.log) passed. The G2 contracts use affine arithmetic over ordered pairs of Fq values, with i² = −1 and conjugation divided by the norm using the specified power. These are formula contracts.
+
+| Function | Contract | Rejected change |
+|---|---|---|
+| eq2 | Compare both components | [either component](checks/scalar_mul-eq2.log) |
+| sub2 | Component differences | [reverse imaginary difference](checks/scalar_mul-sub2.log) |
+| mul2 | Complex product modulo q | [wrong factor](checks/scalar_mul-mul2.log) |
+| reciprocal | Conjugate scaled by the reciprocal norm power | [omit conjugation](checks/scalar_mul-reciprocal.log) |
+| origin | Affine infinity | [nonzero y](checks/scalar_mul-origin.log) |
+| line2 | Affine line result | [reverse difference](checks/scalar_mul-line2.log) |
+| double2 | Tangent or infinity | [wrong numerator](checks/scalar_mul-double2.log) |
+| add2 | Affine sum including exceptional cases | [reverse slope numerator](checks/scalar_mul-add2.log) |
+| scan2 | Binary scalar multiple | [wrong parity](checks/scalar_mul-scan2.log) |
+| msm2 | Ordered G2 fold | [repeat scalar zero](checks/scalar_mul-msm2.log) |
+| reference | The A, B and C equations in terms of the specified query folds and Fr randomizers | [A](checks/scalar_mul-reference-a.log), [B](checks/scalar_mul-reference-b.log), [C](checks/scalar_mul-reference.log) |
+
+The G2 [binary step](checks/scalar_mul-step2.log) and [fold step](checks/scalar_mul-next2.log) also rejected changed statements.

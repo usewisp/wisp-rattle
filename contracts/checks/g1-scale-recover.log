@@ -1,0 +1,13 @@
+Scale.recover: z ≡ x -> z ≡ y
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+  --> g1/proofs/Scale.antt:26:5
+   |
+26 |     grind_qf (mod-mul-mod (a.y * z * z) z p)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `B (affine x y z).x z ≡ y`, at `a.x * z * z % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `1`
+      `a.x * z * z` = `1`, `a.x * z` = `1`, `a.x` = `1`, `x` = `1`, `z` = `1`, `compare z 0` = `gt`, `eqb z 0` = `false`, `compare z 1` = `Prim.Native.Nat.eq`, `eqb z 1` = `true`, `y` = `0`, `power z 21888242871839275222246405745257275088696311157297823662689037894645226208581 * power z 21888242871839275222246405745257275088696311157297823662689037894645226208581`
+      = `0`, and 48 more terms. It knows nothing more about `power z 21888242871839275222246405745257275088696311157297823662689037894645226208581 * power z 21888242871839275222246405745257275088696311157297823662689037894645226208581`
+      `power`
+      (to paste this, add: from Prim.Native.Nat use compare, gt; from Rattle.g1.specs use power; from native.Bool use eqb; from std.Bool use false, true)
+
+found 1 error

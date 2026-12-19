@@ -1,0 +1,10 @@
+Window.buckets: ≡ total n xs ds -> ≡ total (suc n) xs ds
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> g1/proofs/Window.antt:196:5
+    |
+196 |     grind_qf (times h 0 infinity empty)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `(i : ℕ) → i < 0 → ds i ≤ h`, `All 0 xs`, `sweep h (bins 0 xs ds) infinity`. By the other facts alone, the goal fails, where it asks for `(sweep h (bins 0 xs ds) infinity).x ≡ (total 1 xs ds).x`, at `(op record {x = 0; y = 0} (copies (ds 0) (xs 0))).x` = `1`,
+        `(sweep h (λ j. infinity) record {x = 0; y = 0}).x` = `0`
+
+found 1 error

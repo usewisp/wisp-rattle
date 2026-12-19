@@ -1,0 +1,11 @@
+Order.iter: k) n ≡ 1 -> k) n ≡ 0
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> g1/proofs/Order.antt:116:5
+    |
+116 |     grind_qf (step n, period m a n k 0 h e, base m a h)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `(i : ℕ) → pow m (pow m a k) i ≡ pow m a (k * i)`. By the other facts alone, the goal fails, where it asks for `pow m (pow m a k) n ≡ 0`, at `pow m (pow m a k) n` = `1`, `m` = `2`, `pow m a (k * n)` = `1`, `pow m a (0 + n * k)` = `1`, `pow m a 0` = `1`, `pow m a n`
+        = `1`
+      these don't unfold here, and an `unfolding` line may name them: `pow`
+
+found 1 error

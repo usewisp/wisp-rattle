@@ -1,0 +1,13 @@
+scalars[i] -> scalars[0]
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> scalar_mul/proofs/Lib.antt:94:5
+   |
+94 |     grind_qf (next2 i ps ns)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `k.add2-acc.result.x.r ≡ (fold2 ((i + 1) % address_space k.target) k.args.bases.now k.args.scalars.now).x.r`
+      at `(fold2 ((k.loop-i.i + 1) % 256 ^ word_bytes k.target) k.args.bases.now k.args.scalars.now).x.r` = `0`, `k.add2-acc.result.x.r` = `1`, `k.loop-i.i` = `1`, `k.target.pointer_size` = `bits32`
+      `word_bytes k.target` = `4`, `256 ^ word_bytes k.target` = `4294967296`, `(k.loop-i.i + 1) % 256 ^ word_bytes k.target` = `2`, `get_elem? ns i` = `some (get_or ns i 0)`, `get_elem? ps i` = `some (get_or ps i origin)`, `get_elem? k.args.scalars.now 0` = `some k.element-scalars.value`, `g.N` = `2`, `2 ^ usize_bits` = `4294967296`, and 8 more terms
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Prim.Native.Nat use ◌+◌, ◌^◌; from RattleGenerated.Prelude use usize_bits; from RattleLanguage.Target use Target, address_space, bits32, word_bytes; from native.List use get_elem?; from std.Option use some)
+
+found 1 error

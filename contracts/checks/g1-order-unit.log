@@ -1,0 +1,10 @@
+Order.unit: % m ≡ 1 -> % m ≡ 0
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+  --> g1/proofs/Order.antt:98:5
+   |
+98 |     grind_qf (pow-suc a (m - 2), mul-mod-mod a (a ^ (m - 2)) m)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `a * pow m a (m - 2) % m ≡ 0`, at `a * (a ^ (m - 2) % m) % m` = `1`, `a * (a ^ (m - 2) % m)` = `1`, `a ^ (m - 2) % m` = `0`, `a ^ (m - 2)` = `0`, `m - 2` = `0`, `m` = `2`, `a ^ suc (m - 2)` = `1`, `a ^ (m - 2) * a` = `1`, `a * a ^ (m - 2)` = `1`, `a * a ^ (m - 2) % m` = `1`, `m - 1` = `1`, `a ^ (m - 1)` = `1`, and 5 more terms. It knows
+        nothing more about `a * (a ^ (m - 2) % m)`, `a ^ (m - 2)`, `a ^ suc (m - 2)`
+
+found 1 error

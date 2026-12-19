@@ -1,0 +1,14 @@
+#!/bin/bash
+set -eu
+export CRATE=compare
+# Keep the earlier forward-root mutation intact.
+saved=$(mktemp .build/forward.XXXXXX)
+cp -p checks/compare-main.log "$saved"
+trap 'mv "$saved" checks/compare-main.log' EXIT
+function reject_parameter {
+    python3 -B tools/mutate.py main "$2" "$3"
+    cp checks/compare-main.log "checks/compare-$1.log"
+}
+reject_parameter reciprocal b85a71e6373428de b85a71e6373428df
+reject_parameter scale 2fa3d63ab1000001 2fa3d63ab1000000
+reject_parameter offset 3eed4c533bb512d0 3eed4c533bb512d1

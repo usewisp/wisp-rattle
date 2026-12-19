@@ -1,0 +1,15 @@
+sub2(b.y,a.y) -> sub2(a.y,b.y)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> scalar_mul/proofs/Lib.antt:63:18
+   |
+63 | add2-returns k = grind_qf
+   |                  ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`,
+        `record {if-eq2-2 : record {is : Equal {𝓁} Bool k.eq2-2.result true}; eq2-then-eq2-2 : record {result : Bool; ensures : record {value : eq2-ensures-as-written {𝓁} record {} k.this-call k.fields_of-b.y (Ext-make-Ext {𝓁} k.zero.result k.zero-2.result) result}}; if-eq2-then-eq2-2 : record {is : Equal {𝓁} Bool eq2-then-eq2-2.result false}}`
+      `record {if-eq2 : record {is : Equal {𝓁} Bool k.eq2.result true}; eq2-then-eq2 : record {result : Bool; ensures : record {value : eq2-ensures-as-written {𝓁} record {} k.this-call k.fields_of-a.y (Ext-make-Ext {𝓁} k.zero.result k.zero-2.result) result}}; if-eq2-then-eq2 : record {is : Equal {𝓁} Bool eq2-then-eq2.result false}}`.
+      By the other facts alone, the goal fails, where it asks for `k.line2.result.x.r ≡ (add2 k.args.a k.args.b).x.r`, at `(add2 k.args.a k.args.b).x.r` = `0`, `k.line2.result.x.r` = `1`, `compare k.args.a.x.r 0` = `eq`, `eqb k.args.a.x.r z.r` = `true`, `k.args.a.x.i` = `21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      `compare k.args.a.x.i 0` = `gt`, `eqb k.args.a.x.i z.i` = `false`, `Rattle.scalar_mul.specs.eq k.args.a.x z` = `false`, `compare k.args.a.y.r 0` = `eq`, `eqb k.args.a.y.r z.r` = `true`, `k.args.a.y.i` = `1`, `compare k.args.a.y.i 0` = `gt`, and 151 more terms
+      these don't unfold here, and an `unfolding` line may name them: `Rattle.g1.specs.power`
+      (to paste this, add: from Prim.Native.Nat use compare, eq, gt; from Rattle.scalar_mul.contracts use Ext-make-Ext; from Rattle.scalar_mul.crate.contracts use eq2-ensures-as-written; from Rattle.scalar_mul.specs use z; from RattleLanguage.Target use Target; from RattleTyping.Proofs.Citations use Equal; from std.Bool use Bool, false, true)
+
+found 1 error

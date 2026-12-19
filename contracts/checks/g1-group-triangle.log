@@ -1,0 +1,8 @@
+Group.triangle: sum a b ≡ s -> sum a a ≡ s
+error: expected type `sum a a ≡ s`, but this has type `sum a b ≡ ?1 a b s m h k e o` — here `?1` is the implicit argument {c} of `◌∙◌` (introduced at 122:5)
+   --> g1/proofs/Group.antt:122:5
+    |
+122 |     evaluate a b m h k e ∙ grind_qf
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+found 1 error

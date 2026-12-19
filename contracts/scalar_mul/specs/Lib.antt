@@ -1,21 +1,84 @@
-from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌/◌
-from Rattle.g1.specs use XY, infinity, sum
+unfoldable pub from Rattle.g1.specs use multiple, fold
+from Rattle.g1.specs use XY, sum, inv
+from Rattle.fq.specs use times, plus, minus
+from Rattle.field.specs use times as mul_fr, minus as sub_fr
+from Prim.Native.Nat use ℕ, zero, suc, ◌/◌, ◌%◌
 from native.List use get_or
 from native.Bool use eqb
+from std.Bool use Bool, cond, ◌&&◌
 from std.List use List
-from std.Bool use cond
+from std.Path use ◌≡◌
 
--- Binary definition of nP, using only the affine sum.
--- At depth k only the low k bits contribute.
-unfoldable pub multiple : ℕ → ℕ → XY → XY
-multiple zero n a = infinity
-multiple (suc k) n a =
-    let h = multiple k (n / 2) a in
-    let d = sum h h in
-    cond (eqb (n % 2) 0) d (sum d a)
+-- Coordinates in Fq[i] with i² = -1, real component first.
+pub record Ext : Type 0 where
+    pub r : ℕ
+    pub i : ℕ
 
-unfoldable pub fold : ℕ → List XY → List ℕ → XY
-fold zero bases scalars = infinity
-fold (suc i) bases scalars =
-    sum (fold i bases scalars)
-        (multiple 256 (get_or scalars i 0) (get_or bases i infinity))
+abbrev pub pair : ℕ → ℕ → Ext
+pair r i = record { r = r; i = i }
+
+abbrev pub eq : Ext → Ext → Bool
+eq a b = eqb a.r b.r && eqb a.i b.i
+
+abbrev pub sub : Ext → Ext → Ext
+sub a b = pair (minus a.r b.r) (minus a.i b.i)
+
+abbrev pub mul : Ext → Ext → Ext
+mul a b = pair (minus (times a.r b.r) (times a.i b.i)) (plus (times a.r b.i) (times a.i b.r))
+
+abbrev pub reciprocal : Ext → Ext
+reciprocal a =
+    let d = inv (plus (times a.r a.r) (times a.i a.i)) in
+    pair (times a.r d) (times (minus 0 a.i) d)
+
+pub record G2 : Type 0 where
+    pub x : Ext
+    pub y : Ext
+
+abbrev pub pt : Ext → Ext → G2
+pt x y = record { x = x; y = y }
+
+abbrev pub z : Ext
+z = pair 0 0
+
+abbrev pub origin : G2
+origin = pt z z
+
+abbrev pub at_zero : G2 → Bool
+at_zero a = eq a.x z && eq a.y z
+
+unfoldable pub line : G2 → Ext → Ext → G2
+line a b m =
+    let x = sub (sub (mul m m) a.x) b in
+    pt x (sub (mul m (sub a.x x)) a.y)
+
+unfoldable pub twice : G2 → G2
+twice a = cond (eq a.y z) origin (line a a.x
+    (mul (mul (pair 3 0) (mul a.x a.x)) (reciprocal (mul (pair 2 0) a.y))))
+
+unfoldable pub add2 : G2 → G2 → G2
+add2 a b = cond (at_zero a) b (cond (at_zero b) a
+    (cond (eq a.x b.x) (cond (eq a.y b.y) (twice a) origin)
+        (line a b.x (mul (sub b.y a.y) (reciprocal (sub b.x a.x))))))
+
+unfoldable pub scale2 : ℕ → ℕ → G2 → G2
+scale2 zero n a = origin
+scale2 (suc i) n a =
+    let h = twice (scale2 i (n / 2) a) in
+    cond (eqb (n % 2) 0) h (add2 h a)
+
+unfoldable pub fold2 : ℕ → List G2 → List ℕ → G2
+fold2 zero ps ns = origin
+fold2 (suc i) ps ns = add2 (fold2 i ps ns)
+    (scale2 256 (get_or ns i 0) (get_or ps i origin))
+
+-- Arguments qa, qb, qt, qc and qh are the five query sums.
+abbrev pub Equation : XY → XY → G2 → XY → XY → XY → XY → G2 → XY → G2 →
+    ℕ → ℕ → XY → G2 → XY → Type 0
+Equation qa qb qt qc qh alpha beta1 beta2 delta1 delta2 r s a b c =
+    let a1 = sum (sum qa alpha) (multiple 256 r delta1) in
+    let b1 = sum (sum qb beta1) (multiple 256 s delta1) in
+    let b2 = add2 (add2 qt beta2) (scale2 256 s delta2) in
+    let cross = multiple 256 (sub_fr 0 (mul_fr r s)) delta1 in
+    let c1 = sum (sum (sum (sum qc qh) (multiple 256 s a1)) (multiple 256 r b1)) cross in
+    (a ≡ a1) × (b ≡ b2) × (c ≡ c1)

@@ -1,0 +1,15 @@
+Window.column: ≡ total n xs (adjusted ns cs) -> ≡ total n xs ns
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> g1/proofs/Window.antt:309:5
+    |
+309 |     grind_qf (recode h (ns n) (cs n) (xs n) pos (b n omega) (u n omega))
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `All (suc n) (signs h xs ns)`, `Bits (suc n) cs`, `All (suc n) xs`, and more: 2. By the other facts alone, the goal fails, where it asks for `(op (copies w (total (suc n) xs qs)) (total (suc n) ys ds)).x ≡ (total (suc n) xs ns).x`
+      at `(op (copies w (op a (copies (ns n / w + carry h (ns n)) (xs n)))) (op c (copies (digit h (ns n) (cs n)) (signed h (ns n) (xs n))))).x` = `1`, `(op (total n xs ns) (copies (ns n) (xs n))).x`
+      = `0`, `h` = `1`, `ns n` = `3`, `ns n % w` = `1`, `compare (suc (ns n % w)) h` = `gt`, `ltb (ns n % w) h` = `false`, `carry h (ns n)` = `1`, `21888242871839275222246405745257275088696311157297823662689037894645226208583 - (xs n).y`
+      = `21888242871839275222246405745257275088696311157297823662689037894645226208583`, `ns n / w` = `0`, `(xs n).y` = `0`
+      `(21888242871839275222246405745257275088696311157297823662689037894645226208583 - (xs n).y) % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`, and 4 more terms
+      these don't unfold here, and an `unfolding` line may name them: `Good`
+      (to paste this, add: from Prim.Native.Nat use compare, gt; from std.Bool use false)
+
+found 1 error

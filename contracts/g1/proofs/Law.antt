@@ -1,0 +1,186 @@
+from Rattle.g1.crate.proofs.Group use zero_sum
+from Rattle.g1.crate.proofs.Curve use exceptions
+from native.Nat use mul-mod-mod, mod-mul-mod
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌, ◌%◌, ◌<◌
+from Rattle.fq.specs use p, times, plus, minus
+from Rattle.g1.specs use XY, xy, XYZ, triple, affine, inv, line, sq, tangent, sum, inf,
+    norm, dbl, combine, mixed, both, Valid, Ready
+from Rattle.g1.crate.proofs.Curve use lift, inverse, divide, product, tangent_valid, sum_valid
+from Rattle.g1.crate.proofs.Scale use B, C, recover, project, scaled, extend, tangent_slope, chord_slope, dbl_values, unique
+from std.Path use ◌≡◌, ap, sym, ◌∙◌
+from std.Bool use false, true
+
+pub doubling : (a : XYZ) → a.x < p → a.y < p → a.z < p → norm (dbl a) ≡ tangent (norm a)
+doubling a hx hy hz =
+    let x = (norm a).x in
+    let y = (norm a).y in
+    let z = a.z in
+    let u = a.x in
+    let v = a.y in
+    let d = times 2 y in
+    let m = times (times 3 (sq x)) (inv d) in
+    let h = times 2 v in
+    let r = plus (plus (sq u) (sq u)) (sq u) in
+    let step : 0 < z → 0 < v → norm (dbl a) ≡ tangent (norm a) = λ nz nv.
+        let known = recover u v z hx hy nz hz in
+        let pos = product 2 y omega omega grind_qf grind_qf in
+        let slope = divide d (inv d) (times 3 (sq x)) (inverse d pos omega) in
+        let num = tangent_slope x y z u v m (sym known.0) (sym known.1) omega in
+        let dz = product z h nz hz (product 2 v omega omega nv hy) omega in
+        let s = B u h in
+        let xx = minus (minus (sq r) s) s in
+        let yy = minus (times r (minus s xx)) (C v h) in
+        let ex = extend x y z h in
+        let out = project x y x m (times z h) r xx yy grind_qf grind_qf grind_qf dz omega
+            omega omega num grind_qf grind_qf in
+        let ez : plus (times v z) (times v z) ≡ times z h = omega (mul-mod-mod z (2 * v) p) in
+        let coord : dbl a ≡ triple xx yy (times z h) = grind_qf (dbl_values u v) in
+        ap norm coord ∙ out ∙ grind_qf in
+    let zero_y : 0 < z → v ≡ 0 → y ≡ 0 = λ nz eq. grind_qf in
+    grind_qf
+
+chord : (a : XYZ) (x y b c z u v w t : ℕ) →
+    x < p → y < p → b < p → c < p → 0 < z → z < p →
+    u ≡ B x z → w ≡ B b z → v ≡ C y z → t ≡ C c z →
+    0 < minus w u → inf (xy x y) ≡ false → inf (xy b c) ≡ false →
+    norm (combine a u w v t z) ≡ sum (xy x y) (xy b c)
+chord a x y b c z u v w t hx hy hb hc nz hz ex eb ey ec nzH left right =
+    let h = minus w u in
+    let r = minus t v in
+    let d = minus b x in
+    let m = times (minus c y) (inv d) in
+    let ok = inverse d grind_qf omega in
+    let slope = divide d (inv d) (minus c y) ok in
+    let num = chord_slope x y b c z u v w t m hx hy omega omega ex eb ey ec omega in
+    let dz = product z h nz hz nzH omega in
+    let s = times u (sq h) in
+    let cube = times h (sq h) in
+    let xx = minus (minus (minus (sq r) cube) s) s in
+    let yy = minus (times r (minus s xx)) (times v cube) in
+    let xu = extend x y z h in
+    let bw = extend b c z h in
+    let sv = scaled u v h in
+    let diff : (h + u) % p ≡ w % p = omega in
+    let shift : (cube + s) % p ≡ B w h =
+        omega (lift (h + u) w (h * h) diff, mul-mod-mod h (h * h) p) in
+    let vc : times v cube ≡ C v h =
+        omega (mul-mod-mod v (h * sq h) p, mul-mod-mod (v * h) (h * h) p) in
+    let out = project x y b m (times z h) r xx yy hx hy hb dz omega
+        omega omega num grind_qf grind_qf in
+    grind_qf
+
+pub join : (a : XYZ) (A D : XY) (z u v w t : ℕ) →
+    A.x < p → A.y < p → D.x < p → D.y < p → 0 < z → z < p →
+    u ≡ B A.x z → w ≡ B D.x z → v ≡ C A.y z → t ≡ C D.y z →
+    inf A ≡ false → inf D ≡ false → norm (dbl a) ≡ tangent A →
+    norm (combine a u w v t z) ≡ sum A D
+join a A D z u v w t ax ay bx by nz hz ex eb ey ec left right twice =
+    let same : minus w u ≡ 0 → A.x ≡ D.x = λ e.
+        ap XY.x (unique A.x 0 D.x 0 z ax omega bx omega nz hz omega omega) in
+    let equal : minus t v ≡ 0 → A.y ≡ D.y = λ e.
+        ap XY.y (unique 0 A.y 0 D.y z omega ay omega by nz hz omega omega) in
+    let step : 0 < minus w u → norm (combine a u w v t z) ≡ sum A D =
+        λ pos. chord a A.x A.y D.x D.y z u v w t ax ay bx by nz hz ex eb ey ec pos left right in
+    grind_qf
+
+pub mixed_law : (a : XYZ) (b : XY) → Ready a → b.x < p → b.y < p →
+    norm (mixed a b) ≡ sum (norm a) b
+mixed_law a b h bx by =
+    let z = a.z in
+    let A = norm a in
+    let step : 0 < z → inf b ≡ false →
+        norm (combine a a.x (times b.x (sq z)) a.y (times (times b.y (sq z)) z) z) ≡ sum A b =
+        λ nz right.
+        let e = recover a.x a.y z h.0 h.1 nz h.2 in
+        let k = scaled b.x b.y z in
+        join a A b z a.x a.y (times b.x (sq z)) (times (times b.y (sq z)) z)
+            grind_qf grind_qf bx by nz h.2 (sym e.0) k.0 (sym e.1) k.1
+            (h.3 nz) right (doubling a h.0 h.1 h.2) in
+    grind_qf
+
+pub add_law : (a b : XYZ) → Ready a → Ready b →
+    norm (both a b) ≡ sum (norm a) (norm b)
+add_law a b h k =
+    let z = a.z in
+    let r = b.z in
+    let A = norm a in
+    let D = norm b in
+    let step : 0 < z → 0 < r → norm (both a b) ≡ sum A D = λ nz nr.
+        let e = recover a.x a.y z h.0 h.1 nz h.2 in
+        let f = recover b.x b.y r k.0 k.1 nr k.2 in
+        let u = scaled a.x a.y r in
+        let v = scaled b.x b.y z in
+        let left = extend A.x A.y z r in
+        let right = extend D.x D.y r z in
+        let comm : times z r ≡ times r z = omega in
+        let out = join a A D (times z r)
+            (times a.x (sq r)) (times (times a.y (sq r)) r)
+            (times b.x (sq z)) (times (times b.y (sq z)) z)
+            grind_qf grind_qf grind_qf grind_qf (product z r nz h.2 nr k.2) omega
+            grind_qf grind_qf grind_qf grind_qf (h.3 nz) (k.3 nr) (doubling a h.0 h.1 h.2) in
+        grind_qf in
+    grind_qf
+
+pub fast_closed : (a b : XYZ) → Ready a → Ready b → Valid (norm a) → Valid (norm b) →
+    Valid (norm (dbl a)) × Valid (norm (mixed a (norm b))) × Valid (norm (both a b))
+fast_closed a b h k u v =
+    let t = tangent_valid (norm a) u in
+    let s = sum_valid (norm a) (norm b) u v in
+    (grind_qf (doubling a h.0 h.1 h.2),
+     grind_qf (mixed_law a (norm b) h v.0 v.1), grind_qf (add_law a b h k))
+
+pub double_ready : (a : XYZ) → Ready a → Valid (norm a) → Ready (dbl a)
+double_ready a h k =
+    let x = norm a in
+    let e = doubling a h.0 h.1 h.2 in
+    let t = (exceptions x k.1).2 in
+    (grind_qf, grind_qf, grind_qf, λ nz.
+        let pos : 0 < a.z = grind_qf in
+        let f = h.3 pos in
+        let v = recover a.x a.y a.z h.0 h.1 pos h.2 in
+        let neg : inf (sum x x) ≡ true → (x.y + x.y) % p ≡ 0 =
+            λ z. (zero_sum x x k k f f z).1 in
+        grind_qf)
+
+common_ready : (a : XYZ) (b : XY) (u w v t z : ℕ) → Ready a →
+    Valid (norm a) → Valid b → inf (norm a) ≡ false → inf b ≡ false →
+    u ≡ B (norm a).x z → w ≡ B b.x z →
+    norm (combine a u w v t z) ≡ sum (norm a) b →
+    Ready (combine a u w v t z)
+common_ready a b u w v t z h k j l r eu ew e =
+    let d = double_ready a h k in
+    let eq : inf (sum (norm a) b) ≡ true → (norm a).x ≡ b.x =
+        λ bad. (zero_sum (norm a) b k j l r bad).0 in
+    (grind_qf, grind_qf, grind_qf, λ nz. grind_qf)
+
+pub mixed_ready : (a : XYZ) (b : XY) → Ready a → Valid (norm a) → Valid b →
+    Ready (mixed a b)
+mixed_ready a b h k j =
+    let z = a.z in
+    let law = mixed_law a b h j.0 j.1 in
+    let step : 0 < z → inf b ≡ false → Ready (mixed a b) = λ nz r.
+        let rec = recover a.x a.y z h.0 h.1 nz h.2 in
+        let t = common_ready a b a.x (times b.x (sq z)) a.y (times (times b.y (sq z)) z) z
+            h k j (h.3 nz) r (sym rec.0) (scaled b.x b.y z).0 grind_qf in
+        (grind_qf, grind_qf, grind_qf, λ pos. grind_qf) in
+    (grind_qf, grind_qf, grind_qf, λ pos. grind_qf)
+
+pub add_ready : (a b : XYZ) → Ready a → Ready b → Valid (norm a) → Valid (norm b) →
+    Ready (both a b)
+add_ready a b h k u v =
+    let law = add_law a b h k in
+    let z = a.z in
+    let r = b.z in
+    let step : 0 < z → 0 < r → Ready (both a b) = λ nz nr.
+        let e = recover a.x a.y z h.0 h.1 nz h.2 in
+        let f = recover b.x b.y r k.0 k.1 nr k.2 in
+        let x = scaled a.x a.y r in
+        let y = scaled b.x b.y z in
+        let left = extend (norm a).x (norm a).y z r in
+        let right = extend (norm b).x (norm b).y r z in
+        let comm : times z r ≡ times r z = omega in
+        let out = common_ready a (norm b) (times a.x (sq r)) (times b.x (sq z))
+            (times (times a.y (sq r)) r) (times (times b.y (sq z)) z) (times z r)
+            h u v (h.3 nz) (k.3 nr) grind_qf grind_qf grind_qf in
+        (grind_qf, grind_qf, grind_qf, λ pos. grind_qf) in
+    (grind_qf, grind_qf, grind_qf, λ pos. grind_qf)

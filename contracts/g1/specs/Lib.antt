@@ -1,9 +1,9 @@
-from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌-◌, ◌^◌, ◌%◌
-from Rattle.fq.specs use p, times, plus, minus
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌-◌, ◌^◌, ◌%◌, ◌<◌, ◌/◌, ◌≤◌
+pub from Rattle.fq.specs use p, times, plus, minus
 from native.List use get_or
-from native.Bool use eqb
+from native.Bool use eqb, ltb
 from std.List use List
-from std.Bool use Bool, cond, false, ◌&&◌
+from std.Bool use true, Bool, cond, false, ◌&&◌
 from std.Path use ◌≡◌
 
 -- Keep enormous powers symbolic even at concrete inputs.
@@ -57,3 +57,76 @@ abbrev pub sum : XY → XY → XY
 sum a b = cond (inf a) b (cond (inf b) a
     (cond (eqb a.x b.x) (cond (eqb a.y b.y) (tangent a) infinity)
         (line a b.x (times (minus b.y a.y) (inv (minus b.x a.x))))))
+
+abbrev pub Valid : XY → Type 0
+Valid a = (a.x < p) × (a.y < p) × (curve a ≡ true)
+
+pub record XYZ : Type 0 where
+    pub x : ℕ
+    pub y : ℕ
+    pub z : ℕ
+
+abbrev pub triple : ℕ → ℕ → ℕ → XYZ
+triple x y z = record { x = x; y = y; z = z }
+
+abbrev pub id : XYZ
+id = triple 0 1 0
+
+abbrev pub norm : XYZ → XY
+norm a = affine a.x a.y a.z
+
+abbrev pub dbl : XYZ → XYZ
+dbl a =
+    let xx = sq a.x in
+    let yy = sq a.y in
+    let yyyy = sq yy in
+    let xy = times a.x yy in
+    let d = plus xy xy in
+    let s = plus d d in
+    let m = plus (plus xx xx) xx in
+    let x = minus (minus (sq m) s) s in
+    let two = plus yyyy yyyy in
+    let four = plus two two in
+    let y = minus (minus (times m (minus s x)) four) four in
+    let yz = times a.y a.z in
+    cond (eqb a.z 0) id (cond (eqb a.y 0) id (triple x y (plus yz yz)))
+
+abbrev pub combine : XYZ → ℕ → ℕ → ℕ → ℕ → ℕ → XYZ
+combine a u b s c z =
+    let h = minus b u in
+    let r = minus c s in
+    let hh = sq h in
+    let hhh = times h hh in
+    let v = times u hh in
+    let x = minus (minus (minus (sq r) hhh) v) v in
+    let y = minus (times r (minus v x)) (times s hhh) in
+    cond (eqb h 0) (cond (eqb r 0) (dbl a) id)
+        (triple x y (times z h))
+
+abbrev pub mixed : XYZ → XY → XYZ
+mixed a b = cond (inf b) a (cond (eqb a.z 0) (triple b.x b.y 1)
+    (combine a a.x (times b.x (sq a.z)) a.y (times (times b.y (sq a.z)) a.z) a.z))
+
+abbrev pub both : XYZ → XYZ → XYZ
+both a b = cond (eqb a.z 0) b (cond (eqb b.z 0) a
+    (combine a (times a.x (sq b.z)) (times b.x (sq a.z))
+        (times (times a.y (sq b.z)) b.z) (times (times b.y (sq a.z)) a.z) (times a.z b.z)))
+
+-- Nonzero Z represents a finite point. The affine sentinel is reserved.
+abbrev pub Ready : XYZ → Type 0
+Ready a = (a.x < p) × (a.y < p) × (a.z < p) × (0 < a.z → inf (norm a) ≡ false)
+
+-- Binary definition of nP, using only the affine sum.
+-- At depth k only the low k bits contribute.
+unfoldable pub multiple : ℕ → ℕ → XY → XY
+multiple zero n a = infinity
+multiple (suc k) n a =
+    let h = multiple k (n / 2) a in
+    let d = sum h h in
+    cond (eqb (n % 2) 0) d (sum d a)
+
+unfoldable pub fold : ℕ → List XY → List ℕ → XY
+fold zero bases scalars = infinity
+fold (suc i) bases scalars =
+    sum (fold i bases scalars)
+        (multiple 256 (get_or scalars i 0) (get_or bases i infinity))

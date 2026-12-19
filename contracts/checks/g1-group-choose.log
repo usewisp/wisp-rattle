@@ -1,0 +1,10 @@
+Group.choose: Opp a b ⊎ -> Opp a a ⊎
+error: expected type `Opp a a`, but this has type `Opp a b`
+  --> g1/proofs/Group.antt:57:27
+   |
+57 |           | inr nz ↦ inl (vertical a b u v omega nz)
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+      computed as far as they go, the two types first differ where one has `a.x` (expected) and the other has `b.x` (found)
+      `omega` is an argument here, so it takes nothing after it: if `nz` was meant for it, write `(omega nz)`
+
+found 1 error

@@ -1,0 +1,10 @@
+Window.restore: ≡ fold n ps ns -> ≡ fold (suc n) ps ns
+error: computed as far as they go, the two types differ only where one has `(multiple 256 (get_or ns 0 0) (get_or ps 0 record {x = 0; y = 0}))` (expected) and the other has `record {x = 0; y = 0}` (found)
+   --> g1/proofs/Window.antt:365:26
+    |
+365 | restore zero ps ns h k = left infinity
+    |                          ^^^^^^^^^^^^^
+      `op` does not unfold here: if the body needs it, name it on an `unfolding` line under this declaration's signature (in a `mutual` block: first inside the block; a definition unfolds by itself only if it is marked `abbrev` and unfolds nothing itself; a line can name it in its own module and those below it, and everywhere if it is marked `unfoldable`)
+      expected type `op (total 0 (base ps) (adjusted (active ns) init)) (ones 0 ps ns) ≡ fold 1 ps ns`, but this has type `op infinity infinity ≡ infinity`
+
+found 1 error

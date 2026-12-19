@@ -1,0 +1,10 @@
+Window.limits: c ≤ 1 -> c ≤ 2
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+   --> g1/proofs/Window.antt:226:24
+    |
+226 | limits h n c pos bit = grind_qf (mod-lt n {m = 2 * h} omega)
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `digit h n c ≤ h`, at `digit h n c` = `2`, `h` = `1`, `c` = `2`, `compare (suc (n % (2 * h))) h` = `Prim.Native.Nat.eq`, `ltb (n % (2 * h)) h` = `true`, `n` = `0`, `n % (2 * h)` = `0`, `2 * h * (n / (2 * h))` = `0`, `h * (n / (2 * h))` = `0`
+      (to paste this, add: from Prim.Native.Nat use compare; from std.Bool use true)
+
+found 1 error

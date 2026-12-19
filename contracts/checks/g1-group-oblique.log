@@ -1,0 +1,10 @@
+Group.oblique: sum c s ≡ sum a t -> sum c s ≡ sum b t
+error: as printed, the two types differ only where one has `b` (expected), right after `line a t.x (minus (times (minus a.x c.x) (inv (minus l m))) m) ≡ sum`, and the other has `a` (found)
+   --> g1/proofs/Group.antt:270:9
+    |
+270 |         sym (evaluate a t o u k.0 b2)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      computed as far as they go, the two types differ only where one has `b` (expected) and the other has `a` (found), in 41 places
+      expected type `line a t.x (minus (times (minus a.x c.x) (inv (minus l m))) m) ≡ sum b t`, but this has type `line a t.x (minus (times (minus a.x c.x) (inv (minus l m))) m) ≡ sum a t`
+
+found 1 error

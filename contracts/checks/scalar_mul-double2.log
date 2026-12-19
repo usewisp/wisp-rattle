@@ -1,0 +1,14 @@
+from_u64(3) -> from_u64(4)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> scalar_mul/proofs/Lib.antt:59:21
+   |
+59 | double2-returns k = grind_qf
+   |                     ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `k.line2.result.x.r ≡ (tangent2 k.args.a).x.r`, at `(tangent2 k.args.a).x.r` = `0`, `k.line2.result.x.r` = `1`, `compare k.args.a.y.r 0` = `eq`, `eqb k.args.a.y.r z.r` = `true`, `k.args.a.y.i` = `1`,
+        `compare k.args.a.y.i 0` = `gt`, `eqb k.args.a.y.i z.i` = `false`, `Rattle.scalar_mul.specs.eq k.args.a.y z` = `false`, `k.args.a.x.i * k.args.a.x.i` = `21888242871839275222246405745257275088696311157297823662689037894645226208582`
+      `k.args.a.x.i * k.args.a.x.i % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `21888242871839275222246405745257275088696311157297823662689037894645226208582`
+      `2 * k.args.a.y.i % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `2`, `k.args.a.y.r` = `0`, and 180 more terms
+      these don't unfold here, and an `unfolding` line may name them: `Rattle.g1.specs.power`
+      (to paste this, add: from Prim.Native.Nat use compare, eq, gt, ◌*◌; from Rattle.scalar_mul.specs use z; from RattleLanguage.Target use Target; from std.Bool use false, true)
+
+found 1 error

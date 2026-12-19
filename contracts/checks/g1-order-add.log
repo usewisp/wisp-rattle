@@ -1,0 +1,12 @@
+Order.add: pow m a (i + j) -> pow m a (i + i)
+error: expected type `pow m a (i + i) ≡ pow m a i * pow m a j % m`, but this has type `a ^ (i + j) % m ≡ a ^ i % m * (a ^ j % m) % m`
+  --> g1/proofs/Order.antt:19:15
+   |
+19 | add m a i j = ap (λ x. x % m) (pow-add a i j) ∙ mul-mod (a ^ i) (a ^ j) m
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      computed as far as they go, the two types are `Path ℕ (a ^ (i + i) % m) (a ^ i % m * (a ^ j % m) % m)` (expected) and `Path ℕ (a ^ (i + j) % m) (a ^ i % m * (a ^ j % m) % m)` (found)
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+      `◌%◌`, `◌^◌` (of `Prim.Native.Nat`) do not unfold here: write `simp unary_clauses at h` to rewrite the type of a term `h`, or `simp unary_clauses t` to rewrite the goal for `t` to prove, with `from native.Numerals use unary_clauses`. A native operation computes only at literals. That set serves `a + suc n`. For `0 + n` and `suc a + n` put `zero-add` and `suc-add` of `native.Nat` beside
+        it, `simp (unary_clauses, zero-add, suc-add) t`, or rewrite by an equation that `omega` proves
+
+found 1 error

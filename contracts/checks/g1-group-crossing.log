@@ -1,0 +1,12 @@
+Group.crossing: x * s.x + z * z -> x * s.x + x * z
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `a.x * c.x` = 1, `(l * c.x + m * c.x + 2 * b.y) * l` = 1, `(a.x * s.x + a.x * c.x + (l * b.x + m * b.x) * m + (l * c.x + m * c.x + 2 * b.y) * l) % p`
+   --> g1/proofs/Group.antt:185:5
+    |
+185 |     omega (h a.x o.1, h c.x o.1)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      = 2, `(c.x * s.x + a.x * c.x + (l * b.x + m * b.x) * l + (l * c.x + m * c.x + 2 * b.y) * m) % p` = 1, `(s.x + b.x + a.x) * c.x` = 1, `(s.x + b.x + a.x) * c.x % p` = 1, `l * l * c.x`
+      = 1, `l * l * c.x % p` = 1, and others: 84 in all, 81 of them at 0. These values may be no real counterexample: `omega` takes `l * b.x` for a number of its own, and may not know how it depends on `l`. It read 15 hypotheses about numbers, 11 of them from the fields of hypotheses that are records. It passed over 8 in reach that it does not read. A fact that it needs may stand in no hypothesis:
+        hand it over in the list, `omega h`
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

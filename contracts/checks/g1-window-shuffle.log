@@ -1,0 +1,9 @@
+Window.shuffle: op a c -> op a d
+error: expected type `op (op a b) (op c d) ≡ op (op a d) (op b d)`, but this has type `op (op a b) (op c d) ≡ op (op a c) (op b d)`
+  --> g1/proofs/Window.antt:47:5
+   |
+47 |     group a b (op c d) u v (closed c d w t) ∙
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `op` does not unfold here: if the body needs it, name it on an `unfolding` line under this declaration's signature (in a `mutual` block: first inside the block; a definition unfolds by itself only if it is marked `abbrev` and unfolds nothing itself; a line can name it in its own module and those below it, and everywhere if it is marked `unfoldable`)
+
+found 1 error

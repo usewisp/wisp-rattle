@@ -21,7 +21,7 @@ impl Model for Point {
 }
 
 pub fn fermat(x: Fq) -> Fq
-    ensures { result ≡ specs.inv x }
+    ensures { (result ≡ specs.inv x) × (0 < x → x < specs.p → specs.times x result ≡ 1) }
 {
     pow_bits(x, exponent::BITS)
 }
@@ -105,4 +105,84 @@ pub fn add(p: Point, q: Point) -> Point
     ensures { result ≡ specs.sum p q }
 {
     add_mixed(p, to_affine(q))
+}
+
+// Preserve all three numerators in the model so the contracts also check
+// the exact representation returned on each exceptional branch.
+#[derive(Clone, Copy)]
+pub struct Jacobian { pub x: Fq, pub y: Fq, pub z: Fq }
+
+impl Model for Jacobian {
+    ghost Value = { specs.XYZ };
+    ghost Jacobian = { λ x y z. specs.triple x y z };
+}
+
+fn fast_identity() -> Jacobian
+    ensures { result ≡ specs.id }
+{
+    Jacobian { x: zero(), y: one(), z: zero() }
+}
+
+pub fn fast_double(a: Jacobian) -> Jacobian
+    ensures {
+        (result ≡ specs.dbl a) ×
+        (specs.Ready a → specs.norm result ≡ specs.tangent (specs.norm a))
+    }
+{
+    if equal(a.z, zero()) || equal(a.y, zero()) { return fast_identity(); }
+    let xx = square(a.x);
+    let yy = square(a.y);
+    let yyyy = square(yy);
+    let xy = mul(a.x, yy);
+    let d = plus(xy, xy);
+    let s = plus(d, d);
+    let m = plus(plus(xx, xx), xx);
+    let x = sub(sub(square(m), s), s);
+    let two = plus(yyyy, yyyy);
+    let four = plus(two, two);
+    let y = sub(sub(mul(m, sub(s, x)), four), four);
+    let yz = mul(a.y, a.z);
+    Jacobian { x, y, z: plus(yz, yz) }
+}
+
+fn combine(a: Jacobian, u: Fq, b: Fq, s: Fq, c: Fq, z: Fq) -> Jacobian
+    ensures { result ≡ specs.combine a u b s c z }
+{
+    let h = sub(b, u);
+    let r = sub(c, s);
+    if equal(h, zero()) {
+        return if equal(r, zero()) { fast_double(a) } else { fast_identity() };
+    }
+    let hh = square(h);
+    let hhh = mul(h, hh);
+    let v = mul(u, hh);
+    let x = sub(sub(sub(square(r), hhh), v), v);
+    let y = sub(mul(r, sub(v, x)), mul(s, hhh));
+    Jacobian { x, y, z: mul(z, h) }
+}
+
+pub fn fast_mixed(a: Jacobian, b: Affine) -> Jacobian
+    ensures {
+        (result ≡ specs.mixed a b) ×
+        (specs.Ready a → b.x < specs.p → b.y < specs.p → specs.norm result ≡ specs.sum (specs.norm a) b)
+    }
+{
+    if is_identity(b) { return a; }
+    if equal(a.z, zero()) { return Jacobian { x: b.x, y: b.y, z: one() }; }
+    let zz = square(a.z);
+    combine(a, a.x, mul(b.x, zz), a.y, mul(mul(b.y, zz), a.z), a.z)
+}
+
+pub fn fast_add(a: Jacobian, b: Jacobian) -> Jacobian
+    ensures {
+        (result ≡ specs.both a b) ×
+        (specs.Ready a → specs.Ready b → specs.norm result ≡ specs.sum (specs.norm a) (specs.norm b))
+    }
+{
+    if equal(a.z, zero()) { return b; }
+    if equal(b.z, zero()) { return a; }
+    let aa = square(a.z);
+    let bb = square(b.z);
+    combine(a, mul(a.x, bb), mul(b.x, aa),
+        mul(mul(a.y, bb), b.z), mul(mul(b.y, aa), a.z), mul(a.z, b.z))
 }

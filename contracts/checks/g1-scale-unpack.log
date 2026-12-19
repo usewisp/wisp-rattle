@@ -1,0 +1,14 @@
+Scale.unpack: ≡ xy x y -> ≡ xy y x
+error: expected type `affine (B x z) (C y z) z ≡ xy y x`, but this has type `xy (affine (B x z) (C y z) z).x (affine (B x z) (C y z) z).y ≡ xy x y`
+  --> g1/proofs/Scale.antt:41:5
+   |
+41 |     unique a.x a.y x y z grind_qf grind_qf hx hy nz hz e.0 e.1
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      computed as far as they go, the two types differ only where one has `(cond (is_eq (compare z 0)) record {x = 0; y = 0} (cond {A = XY} (is_eq (compare z 1)) record {x = x * z * z % 21888242871839275222246405745257275088696311157297823662689037894645226208583; y = y * z * z * z % 21888242871839275222246405745257275088696311157297823662689037894645226208583} record {x = x * z * z %
+        218882428718392752222464057…[958 bytes]…11157297823662689037894645226208583})) record {x = y; y = x}`
+      (expected) and the other has `record {x = (cond (is_eq (compare z 0)) record {x = 0; y = 0} (cond {A = XY} (is_eq (compare z 1)) r…[2557 bytes]…57297823662689037894645226208583})).y} record {x = x; y = y}`
+      (found)
+      `grind_qf` is an argument here, so it takes nothing after it: if `hx` was meant for it, write `(grind_qf hx)`
+      (to paste this, add: from Prim.Native.Nat use compare; from native.Compare use is_eq; from std.Bool use cond)
+
+found 1 error

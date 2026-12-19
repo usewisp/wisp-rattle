@@ -1,0 +1,15 @@
+specs.times x result ≡ 1 -> specs.times x result ≡ 0
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> g1/proofs/Lib.antt:57:41
+   |
+57 | fermat-returns k = (grind_qf, λ pos lt. grind_qf (Curve.inverse k.args.x pos lt))
+   |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `times k.args.x k.pow_bits.result ≡ 0`, at `k.args.x * k.pow_bits.result % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `1`, `k.args.x * k.pow_bits.result` = `1`, `k.args.x` = `1`, `k.args.x * power k.args.x 21888242871839275222246405745257275088696311157297823662689037894645226208581` = `1`
+      `k.args.x * power k.args.x 21888242871839275222246405745257275088696311157297823662689037894645226208581 % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `1`
+      `k.args.x * power k.args.x 21888242871839275222246405745257275088696311157297823662689037894645226208581 / 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+      `k.args.x * k.pow_bits.result / 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+      these don't unfold here, and an `unfolding` line may name them: `power`
+      (to paste this, add: from Prim.Native.Nat use ◌*◌, ◌/◌; from RattleLanguage.Target use Target)
+
+found 1 error

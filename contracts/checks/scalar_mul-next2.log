@@ -1,0 +1,13 @@
+scale2 256 (get_or ns -> scale2 255 (get_or ns
+error: computed as far as they go, the two types differ only where one has `255` (expected) and the other has `256` (found)
+  --> scalar_mul/proofs/Lib.antt:81:17
+   |
+81 | next2 i ps ns = refl
+   |                 ^^^^
+      as printed, the two types differ only where one has `add2 (fold2 i ps ns) (scale2 255 (get_or ns i 0) (get_or ps i origin))` (expected), right after `fold2 (suc i) ps ns ≡`
+      and the other has `fold2 (suc i) ps ns` (found)
+      `add2`, `scale2` do not unfold here: if the body needs them, name them on an `unfolding` line under this declaration's signature (in a `mutual` block: first inside the block; a definition unfolds by itself only if it is marked `abbrev` and unfolds nothing itself; a line can name it in its own module and those below it, and everywhere if it is marked `unfoldable`)
+      expected type `fold2 (suc i) ps ns ≡ add2 (fold2 i ps ns) (scale2 255 (get_or ns i 0) (get_or ps i origin))`, but this has type `fold2 (suc i) ps ns ≡ fold2 (suc i) ps ns`
+      `fold2 i ps ns` computes no further: `fold2` matches on `i`; `get_or ns i 0` computes no further: `get_or` matches on `ns`
+
+found 1 error

@@ -1,0 +1,9 @@
+Scale.scaled: B x z -> B y z
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `x * sq z` = 1, `times x (sq z)` = 1, `x * (z * z)` = 1, `x * (z * z) % p` = 1, and 0 for every other atom. These values may be no real counterexample: `omega` takes `z * z` for a number of its own, and may not know how it depends on `z`. It read 2 hypotheses about numbers. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> g1/proofs/Scale.antt:17:6
+   |
+17 |     (omega (mul-mod-mod x (z * z) p), grind_qf (mod-mul-mod (y * z * z) z p))
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

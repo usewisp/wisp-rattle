@@ -1,0 +1,10 @@
+Window.scatter_eq: bins n xs ds j -> bins n xs ds 0
+error: computed as far as they go, the two types differ only where one has `j` (expected) and the other has `0` (found), in 2 places
+   --> g1/proofs/Window.antt:526:67
+    |
+526 |     let next = insert (scatter n xs ds j) (bins n xs ds j) (xs n) prev (u n omega) in
+    |                                                                   ^^^^
+      expected type `Rel (scatter n xs ds j) (bins n xs ds j)`, but this has type `Rel (scatter n xs ds j) (bins n xs ds 0)`
+      `scatter n xs ds j` computes no further: `scatter` matches on `n`; `bins n xs ds j` computes no further: `bins` matches on `n`
+
+found 1 error

@@ -1,0 +1,28 @@
+Group.draw: (line a b.x m) -> (line a b.y m)
+error: expected type `On (line a b.y m).x (line a b.y m).y`, but this has type `(line a b.x m).y * (line a b.x m).y % p ≡ ((line a b.x m).x * (line a b.x m).x * (line a b.x m).x + 3) % p`
+  --> g1/proofs/Group.antt:83:21
+   |
+83 |     ((omega, omega, residual a.x a.y b.x m s.x s.y h.2 rx ry bal), rx, ry)
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      computed as far as they go, the two types first differ where one has `b.y` (expected) and the other has `b.x` (found)
+
+error: expected type `((line a b.y m).x + a.x + b.x) % p ≡ sq m`, but this has type `((line a b.x m).x + a.x + b.x) % p ≡ sq m`
+  --> g1/proofs/Group.antt:83:68
+   |
+83 |     ((omega, omega, residual a.x a.y b.x m s.x s.y h.2 rx ry bal), rx, ry)
+   |                                                                    ^^
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+      `◌%◌` (of `Prim.Native.Nat`) does not unfold here: a native operation computes only at literals. Rewrite by its laws: the modules below `Prim.Native.Nat` state the clauses of the operations (`use Prim.Native.Nat.compare`, then `compare.suc-suc`; likewise `div` and `mod`; `bit_and-bitwise`, `shift_right-div` and their kin stand in `Prim.Native.Nat` itself), and the library `native` proves
+        more (`native.Nat` and the modules beside it)
+
+error: as printed, the two types first differ where one has `b.y` (expected), right after `((line a`, and the other has `b.x` (found)
+  --> g1/proofs/Group.antt:83:72
+   |
+83 |     ((omega, omega, residual a.x a.y b.x m s.x s.y h.2 rx ry bal), rx, ry)
+   |                                                                        ^^
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+      `◌%◌` (of `Prim.Native.Nat`) does not unfold here: a native operation computes only at literals. Rewrite by its laws: the modules below `Prim.Native.Nat` state the clauses of the operations (`use Prim.Native.Nat.compare`, then `compare.suc-suc`; likewise `div` and `mod`; `bit_and-bitwise`, `shift_right-div` and their kin stand in `Prim.Native.Nat` itself), and the library `native` proves
+        more (`native.Nat` and the modules beside it)
+      expected type `((line a b.y m).y + a.y + m * (line a b.y m).x) % p ≡ times m a.x`, but this has type `((line a b.x m).y + a.y + m * (line a b.x m).x) % p ≡ times m a.x`
+
+found 3 errors

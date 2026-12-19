@@ -1,0 +1,9 @@
+Window.times: i * j -> i + j
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+  --> g1/proofs/Window.antt:89:20
+   |
+89 | times zero j a u = grind_qf
+   |                    ^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `0 ≡ (copies (0 + j) a).x`, at `(copies (0 + j) a).x` = `1`. It knows nothing more about `copies (0 + j) a`, `Good`
+
+found 1 error

@@ -1,0 +1,17 @@
+Group.vertical: → Opp a b -> → Opp b b
+error: expected type `b.x ≡ b.x`, but this has type `a.x ≡ b.x`
+  --> g1/proofs/Group.antt:35:6
+   |
+35 |     (e, h)
+   |      ^
+
+error: expected type `(b.y + b.y) % p ≡ 0`, but this has type `(a.y + b.y) % p ≡ 0 % p`
+  --> g1/proofs/Group.antt:35:9
+   |
+35 |     (e, h)
+   |         ^
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+      `◌%◌` (of `Prim.Native.Nat`) does not unfold here: a native operation computes only at literals. Rewrite by its laws: the modules below `Prim.Native.Nat` state the clauses of the operations (`use Prim.Native.Nat.compare`, then `compare.suc-suc`; likewise `div` and `mod`; `bit_and-bitwise`, `shift_right-div` and their kin stand in `Prim.Native.Nat` itself), and the library `native` proves
+        more (`native.Nat` and the modules beside it)
+
+found 2 errors

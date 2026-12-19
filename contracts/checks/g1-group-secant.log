@@ -1,0 +1,9 @@
+Group.secant: s.y + n * c.x -> s.y + n * c.y
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `n * c.y` = 1, `(s.y + n * c.y) % p` = 1, `m` = 1, `s.y * s.y` = 3, `s.y * s.y % p` = 3, `(s.x * s.x * s.x + 3) % p` = 3, and others: 121 in all, 119 of them at 0. These values may be no real counterexample: `omega` takes `n * c.y` for a number of its own, and may not know how it depends on `n`. It read 22 hypotheses about numbers, 11 of them from the fields of hypotheses that are records, and split 1 time(s), of which this is one case. It passed over 8 in reach that it does not read. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+   --> g1/proofs/Group.antt:208:5
+    |
+208 |     omega (lift (n + l) d s.x omega, lift (n + l) d c.x omega)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

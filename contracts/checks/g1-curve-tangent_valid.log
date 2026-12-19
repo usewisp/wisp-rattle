@@ -1,0 +1,10 @@
+Curve.tangent_valid: Valid (tangent a) -> Valid (xy 1 1)
+error: expected type `curve (xy 1 1) ≡ true`, but this has type `curve (tangent a) ≡ true`
+   --> g1/proofs/Curve.antt:140:42
+    |
+140 | tangent_valid a h = (grind_qf, grind_qf, double_curve a h.0 h.1 h.2)
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+      computed as far as they go, the two types first differ where one has `std.Bool.false true` (expected) and the other has `(elim std.Bool.Bool {0} (λ x. std.Bool.Bool → std.Bool.Bool → std.Bool.Bool) (λ x y. y) (λ x …[3849 bytes]…226208583) …[cut: the text would exceed the display's cap]`
+      (found)
+
+found 1 error

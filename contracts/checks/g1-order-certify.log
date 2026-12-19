@@ -1,0 +1,10 @@
+Order.certify: → Field m -> → Field (m + m)
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `x` = 2, `m` = 2, `m - 1` = 1. These values may be no real counterexample: `omega` takes `pow m a (m - 1)` for a number of its own, and may not know how it depends on `m`. It read 4 hypotheses about numbers, and split 1 time(s), of which this is one case. 1 of them has no atom in common with the goal, directly or through others, and is not absurd by itself. It passed over 5 in reach that it does not read. A lemma of the list, or a hypothesis that is a function, fits an atom and was not taken there, since `omega` did not prove its premise: `m - 1 < m - 1`. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+   --> g1/proofs/Order.antt:132:44
+    |
+132 |     λ x pos lt. cover n f P all uniq x pos omega
+    |                                            ^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors; to give `omega` a list here, put the call in parentheses, `(omega …)`
+      these don't unfold here, and an `unfolding` line may name them: `pow`
+
+found 1 error

@@ -1,0 +1,15 @@
+Window.refinement: ≡ fold n ps ns -> ≡ fold (suc n) ps ns
+error: as printed, the two types first differ where one has `msm_xyz w n ps ns` (expected), right after `norm (`, and the other has `both (windows_xyz (256 / w + 1) w (2 ^ (w - 1)) n (base ps) (active ns) init) (ones_xyz n ps ns)`
+   --> g1/proofs/Window.antt:621:5
+    |
+621 |     out.2 ∙ window_msm k w h n ps ns sch.0 sch.1 sch.2 valid bounds
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      (found)
+      what the two types compute to is not shown, because neither could be computed (expected: computing it took more than 200000 steps; found: computing it took more than 200000 steps)
+      `fold`, `ones_xyz`, `windows_xyz` do not unfold here: if the body needs them, name them on an `unfolding` line under this declaration's signature (in a `mutual` block: first inside the block; a definition unfolds by itself only if it is marked `abbrev` and unfolds nothing itself; a line can name it in its own module and those below it, and everywhere if it is marked `unfoldable`)
+      `◌+◌`, `◌-◌`, `◌/◌`, `◌^◌` (of `Prim.Native.Nat`) do not unfold here: write `simp unary_clauses at h` to rewrite the type of a term `h`, or `simp unary_clauses t` to rewrite the goal for `t` to prove, with `from native.Numerals use unary_clauses`. A native operation computes only at literals. That set serves `a + suc n`. For `0 + n` and `suc a + n` put `zero-add` and `suc-add`
+        of `native.Nat` beside it, `simp (unary_clauses, zero-add, suc-add) t`, or rewrite by an equation that `omega` proves
+      expected type `norm (msm_xyz w n ps ns) ≡ fold (suc n) ps ns`, but this has type `norm (both (windows_xyz (256 / w + 1) w (2 ^ (w - 1)) n (base ps) (active ns) init) (ones_xyz n ps ns)) ≡ fold n ps ns`
+      compared part by part, the two types first differ where one has `suc n` (expected) and the other has `n` (found)
+
+found 1 error

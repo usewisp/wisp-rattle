@@ -1,0 +1,8 @@
+Group.elim_right: ≡ a -> ≡ b
+error: computed as far as they go, the two types differ only where one has `b` (expected) and the other has `a` (found): expected type `sum c (sum b a) ≡ b`, but this has type `sum c (sum b a) ≡ a`
+   --> g1/proofs/Group.antt:335:9
+    |
+335 |         ap (sum c) (commute b a k h) ∙ commute c (sum a b) (valid c w) (sum_valid a b h k)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+found 1 error

@@ -1,0 +1,13 @@
+Window.combine_eq: ≡ windows k h n -> ≡ windows k w n
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> g1/proofs/Window.antt:453:6
+    |
+453 |     (grind_qf (walk_eq h bs infinity infinity b empty empty, left row),
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Table (bins n (signs h xs ns) (digits h ns cs))`, `All n (signs h xs ns)`, `All n xs`, and more: 6. By the other facts alone, the goal fails, where it asks for `(combine_windows (suc k) w h n xs ns cs).x ≡ (windows (suc k) w n xs ns cs).x`
+      at `(op (doubles w ((elim k as (λ x. ℕ → ℕ → ℕ → (ℕ → XY) → (ℕ → ℕ) → (ℕ → ℕ) → XY) [ zero ↦ λ w' h' n' xs' ns' cs'. infinity | suc (k' → hk) ↦ λ w' h' n' xs' ns' cs'. let above : XY = hk w' h' n' xs' (high h' ns') (bits h' ns') in let bs' : ℕ → XY = bins n…`
+      = `1`, `(op (copies (2 * w) (windows k w n xs (high w ns) (bits w ns))) (sweep w (bins n (signs w xs ns) (digits w ns cs)) record {x = 0; y = 0})).x` = `0`, `h` = `0`, `2 ^ w` = `0`
+      long terms are shown computed here, as a hole's goal is
+      these don't unfold here, and an `unfolding` line may name them: `Good`
+
+found 1 error

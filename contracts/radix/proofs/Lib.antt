@@ -2,7 +2,7 @@ from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
 use Rattle.radix.crate.needs as needs
-from Rattle.radix.specs use Domain, Pairs, Prefix, values
+from Rattle.radix.specs use Domain, Pairs, Prefix, values, coefficient, shift
 from Rattle.ntt.specs use eval
 from Prim.Native.Nat use ℕ, zero, suc, ◌^◌, ◌%◌, ◌+◌, ◌*◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
 from Rattle.field.specs use times, p, plus, minus
@@ -112,3 +112,80 @@ layer-loop-j-preserved k =
         k.loop-j.invariant.2 grind_qf grind_qf in
     let nxt = ap (λ z. z % p) (pow-suc a.w j) ∙ sym (mod-mul-mod (a.w ^ j) a.w p) in
     (grind (length-set), grind_qf, λ i bound. grind_qf (step i omega))
+
+write_one : (xs : List ℕ) (f : ℕ → ℕ) (j v : ℕ) →
+    j < length xs → Prefix xs f j → v ≡ f j → Prefix (set xs j v) f (suc j)
+write_one xs f j v lt prev eq i bound =
+    elim (eq-or-lt_of_le {n = i} {m = j} omega) [
+        inl here ↦ grind (get_or-set_same)
+      | inr earlier ↦ grind (prev i earlier, get_or-set-ne)
+    ]
+
+pub inverse-loop-j-preserved {𝓁} : needs.inverse-loop-j-preserved-goal {𝓁}
+inverse-loop-j-preserved k =
+    let a = k.args in
+    let j = k.loop-j.j in
+    let val = k.fft-raw.ensures.value.1 j grind_qf in
+    let read = get_elem?-eq-get_or k.deref.result.now 0 {n = j} grind_qf in
+    let step = write_one k.loop-j.out (coefficient a.a.now a.k a.iw a.scale)
+        j k.mul-deref_mut.result grind_qf k.loop-j.invariant.1 grind_qf in
+    (grind (length-set), λ i bound. grind_qf (step i omega))
+
+pub twist-loop-j-preserved {𝓁} : needs.twist-loop-j-preserved-goal {𝓁}
+twist-loop-j-preserved k =
+    let a = k.args in
+    let j = k.loop-j.j in
+    let read = get_elem?-eq-get_or a.a.now 0 {n = j} grind_qf in
+    let step = write_one k.loop-j.out (shift a.a.now a.inc)
+        j k.mul-deref_mut.result grind_qf k.loop-j.invariant.2 grind_qf in
+    let nxt = ap (λ z. z % p) (pow-suc a.inc j) ∙ sym (mod-mul-mod (a.inc ^ j) a.inc p) in
+    (grind (length-set), grind_qf, λ i bound. grind_qf (step i omega))
+
+-- The offset contributes inc^o and the stride changes the argument by inc^s.
+shift_step : (u v t r x : ℕ) →
+    plus (times u t) (times (times v (times t r)) x) ≡
+    times (plus u (times v (times r x))) t
+shift_step u v t r x =
+    let a : times (times v (times t r)) x ≡ v * t * r * x % p =
+        omega (mod-mul-mod (v * times t r) x p, mul-mod-mod (v * x) (t * r) p) in
+    let b : times (plus u (times v (times r x))) t ≡ (u + v * r * x) * t % p =
+        omega (mod-mul-mod (u + times v (times r x)) t p,
+            mod-mul-mod (v * times r x) t p, mul-mod-mod (v * t) (r * x) p) in
+    omega
+
+shift_eval : (a b : List ℕ) (k inc o s x : ℕ) → Prefix b (shift a inc) (length a) →
+    o < s → s * 2 ^ k ≡ length a →
+    eval k b o s x ≡ times (eval k a o s (times (inc ^ s % p) x)) (inc ^ o % p)
+shift_eval a b zero inc o s x h l size = h o omega
+shift_eval a b (suc k) inc o s x h l size =
+    let t = inc ^ o % p in
+    let r = inc ^ s % p in
+    let y = times r x in
+    let d : (s + s) * 2 ^ k ≡ length a = omega (ap (λ v. s * v) (pow-suc 2 k)) in
+    let even = shift_eval a b k inc o (s + s) (times x x) h omega d in
+    let odd = shift_eval a b k inc (o + s) (s + s) (times x x) h omega d in
+    let u = eval k a o (s + s) (times y y) in
+    let v = eval k a (o + s) (s + s) (times y y) in
+    let tr = ap (λ z. z % p) (pow-add inc o s) ∙ mul-mod (inc ^ o) (inc ^ s) p in
+    let rr = ap (λ z. z % p) (pow-add inc s s) ∙ mul-mod (inc ^ s) (inc ^ s) p in
+    let sq : times (times r r) (times x x) ≡ times y y =
+        omega (mul-mod (r * r) (x * x) p, mul-mod (r * x) (r * x) p) in
+    grind_qf (shift_step u v t r x)
+
+reduced_eval : (c : List ℕ) (k x : ℕ) → get_or c 0 0 < p → eval k c 0 1 x < p
+reduced_eval c zero x h = h
+reduced_eval c (suc k) x h = omega
+
+pub odd_coset-returns {𝓁} : needs.odd_coset-returns-goal {𝓁}
+odd_coset-returns k =
+    let a = k.args in
+    let c = k.inverse-coeff.result in
+    let b = k.twist-shifted.result in
+    let h = k.twist-shifted.ensures.value.1 in
+    (c, k.inverse-coeff.ensures.value, grind_qf, λ j lt.
+        let x = a.w ^ j % p in
+        let e = shift_eval k.deref.result.now b a.k a.inc 0 1 x h omega grind_qf in
+        let at = k.fft.ensures.value.1 j grind_qf in
+        let first = k.inverse-coeff.ensures.value.1 0 omega in
+        let small = reduced_eval c a.k (times a.inc x) omega in
+        grind_qf (pow-zero a.inc, pow-suc a.inc 0, mod-mul-mod a.inc x p))

@@ -1,0 +1,12 @@
+Certificate.field13327: Field 13327 -> Field 13328
+error: expected type `Field 13328`, but this has type `Field 13327`
+   --> g1/proofs/Certificate.antt:328:5
+    |
+328 |     certify 13327 3 omega full
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+      computed as far as they go, the two types differ only where one has `13328 → Path ℕ (x * pow 13328 x 13326 % 13328) 1`
+      (expected) and the other has `13327 → Path ℕ (x * pow 13327 x 13325 % 13327) 1` (found), both beneath the binder `x`
+      `omega` is an argument here, so it takes nothing after it: if `full` was meant for it, write `(omega full)`
+      (to paste this, add: from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌; from Rattle.g1.crate.proofs.Order use pow)
+
+found 1 error

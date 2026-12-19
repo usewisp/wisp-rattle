@@ -1,0 +1,11 @@
+Window.general: ≡ fold n ps ns -> ≡ fold (suc n) ps ns
+error: as printed, the two types first differ where one has `pippenger k h n ps ns` (expected), at the start, and the other has `op (windows k h n (base ps) (active ns) init) (ones n ps ns)` (found)
+   --> g1/proofs/Window.antt:396:5
+    |
+396 |     ap (λ a. op a (ones n ps ns)) win ∙ restore n ps ns u bounds
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      computed as far as they go, the two types differ only where one has `(suc n)` (expected) and the other has `n` (found)
+      `fold`, `ones`, `op` do not unfold here: if the body needs them, name them on an `unfolding` line under this declaration's signature (in a `mutual` block: first inside the block; a definition unfolds by itself only if it is marked `abbrev` and unfolds nothing itself; a line can name it in its own module and those below it, and everywhere if it is marked `unfoldable`)
+      expected type `pippenger k h n ps ns ≡ fold (suc n) ps ns`, but this has type `op (windows k h n (base ps) (active ns) init) (ones n ps ns) ≡ fold n ps ns`
+
+found 1 error

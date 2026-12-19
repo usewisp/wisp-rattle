@@ -1,0 +1,11 @@
+Window.ones_eq: ones n ps ns -> ones (suc n) ps ns
+error: expected type `Rel (ones_xyz 0 ps ns) (ones 1 ps ns)`, but this has type `Rel id infinity`
+   --> g1/proofs/Window.antt:597:24
+    |
+597 | ones_eq zero ps ns h = initial
+    |                        ^^^^^^^
+      computed as far as they go, the two types differ only where one has `Good (cond (is_eq (compare (get_or ns 0 0) 1)) (op record {x = 0; y = 0} (get_or ps 0 record {x = 0;…[133 bytes]… (get_or ps 0 record {x = 0; y = 0})) record {x = 0; y = 0})`
+      (expected) and the other has `Good record {x = 0; y = 0} × Path XY record {x = 0; y = 0} record {x = 0; y = 0}` (found)
+      (to paste this, add: from Prim.Native.Nat use compare; from native.Bool use is_eq)
+
+found 1 error

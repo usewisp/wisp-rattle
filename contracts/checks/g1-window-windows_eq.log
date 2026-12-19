@@ -1,0 +1,11 @@
+Window.windows_eq: combine_windows k w h -> combine_windows k h w
+error: as printed, the two types first differ where one has `w` (expected), right after `Rel (windows_xyz k w h n xs (high h ns) (bits h ns)) (combine_windows k`, and the other has `h` (found)
+   --> g1/proofs/Window.antt:586:26
+    |
+586 |         (repeat_eq w q r prev) row
+    |                          ^^^^
+      computed as far as they go, the first 4096 bytes of the two types are identical
+      expected type `Rel (windows_xyz k w h n xs (high h ns) (bits h ns)) (combine_windows k w h n xs (high h ns) (bits h ns))`
+      but this has type `Rel (windows_xyz k w h n xs (high h ns) (bits h ns)) (combine_windows k h w n xs (high h ns) (bits h ns))`
+
+found 1 error

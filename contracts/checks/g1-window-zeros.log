@@ -1,0 +1,9 @@
+Window.zeros: ≡ infinity -> ≡ xy 1 1
+error: expected type `total 0 xs ns ≡ xy 1 1`, but this has type `total 0 xs ns ≡ total 0 xs ns`
+   --> g1/proofs/Window.antt:314:22
+    |
+314 | zeros zero xs ns h = refl
+    |                      ^^^^
+      computed as far as they go, the two types are `Path XY record {x = 0; y = 0} record {x = 1; y = 1}` (expected) and `Path XY record {x = 0; y = 0} record {x = 0; y = 0}` (found)
+
+found 1 error

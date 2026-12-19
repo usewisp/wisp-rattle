@@ -1,0 +1,9 @@
+Order.period: (i + n * k) -> (1 + i + n * k)
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+  --> g1/proofs/Order.antt:31:27
+   |
+31 | period m a n zero i h e = grind_qf
+   |                           ^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `pow m a (1 + i + n * 0) ≡ pow m a i`, at `pow m a (1 + i + n * 0)` = `1`, `pow m a i` = `0`, `m` = `2`, `pow m a n` = `1`. It knows nothing more about `pow`
+
+found 1 error

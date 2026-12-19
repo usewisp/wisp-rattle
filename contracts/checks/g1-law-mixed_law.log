@@ -1,0 +1,12 @@
+Law.mixed_law: sum (norm a) b -> xy 1 1
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+  --> g1/proofs/Law.antt:99:5
+   |
+99 |     grind_qf
+   |     ^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `(norm (mixed a b)).x ≡ 1`, at `(norm (mixed a b)).x` = `0`, `compare b.x 0` = `Prim.Native.Nat.eq`, `eqb b.x 0` = `true`, `compare b.y 0` = `Prim.Native.Nat.eq`, `eqb b.y 0` = `true`, `inf b` = `true`, `compare a.z 0` = `Prim.Native.Nat.eq`, `eqb a.z 0` = `true`, `eqb (minus (times b.x (sq a.z)) a.x) 0` = `true`, `b.y` = `0`, `b.x` =
+        `0`, `a.z` = `0`, and 125 more terms. It knows nothing more about `power (mixed a b).z 21888242871839275222246405745257275088696311157297823662689037894645226208581 * power (mixed a b).z 21888242871839275222246405745257275088696311157297823662689037894645226208581`
+      `power`
+      (to paste this, add: from Prim.Native.Nat use compare; from Rattle.g1.specs use power; from native.Bool use eqb)
+
+found 1 error

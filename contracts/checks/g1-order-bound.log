@@ -1,0 +1,12 @@
+Order.bound: i < m -> i < m - 1
+error: expected type `pow m a i < m - 1`, but this has type `a ^ i % (m - 1) < m - 1`
+  --> g1/proofs/Order.antt:27:17
+   |
+27 | bound m a i h = mod-lt (a ^ i) omega
+   |                 ^^^^^^^^^^^^^^^^^^^^
+      computed as far as they go, the two types are `suc (a ^ i % m) ≤ m - 1` (expected) and `suc (a ^ i % (m - 1)) ≤ m - 1` (found)
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+      `◌%◌`, `◌^◌` (of `Prim.Native.Nat`) do not unfold here: write `simp unary_clauses at h` to rewrite the type of a term `h`, or `simp unary_clauses t` to rewrite the goal for `t` to prove, with `from native.Numerals use unary_clauses`. A native operation computes only at literals. That set serves `a + suc n`. For `0 + n` and `suc a + n` put `zero-add` and `suc-add` of `native.Nat` beside
+        it, `simp (unary_clauses, zero-add, suc-add) t`, or rewrite by an equation that `omega` proves
+
+found 1 error

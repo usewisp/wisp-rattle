@@ -1,0 +1,622 @@
+from Rattle.g1.crate.proofs.Law use mixed_ready, add_ready, double_ready, doubling, mixed_law, add_law
+from Rattle.g1.specs use XYZ, norm, mixed, both, dbl, id, Ready
+from Prim.Native.Nat use ℕ, zero, suc, ◌<◌, ◌≤◌, ◌+◌, ◌*◌, ◌-◌, ◌/◌, ◌%◌, ◌^◌
+from Rattle.g1.specs use XY, xy, Valid, infinity, sum, multiple, fold, minus, p
+from Rattle.g1.crate.proofs.Curve use sum_valid, exceptions, lift
+from Rattle.g1.crate.proofs.Group use assoc, commute
+from native.Nat use pow-suc, eq-zero-or-pos, eq-or-lt_of_le, mod-add-div', mod-lt, lt_of_mul-lt-mul_right
+from native.Bool use eqb, ltb
+from std.Bool use cond
+from std.Path use ◌≡◌, ap, refl, sym, ◌∙◌
+from std.Logic use inl, inr
+from native.List use get_or
+from std.List use List
+
+-- Keep coordinate expressions opaque while reordering sums.
+unfoldable pub op : XY → XY → XY
+op a b = sum a b
+
+unfoldable Good : XY → Type 0
+Good a = Valid a
+
+empty : Good infinity
+unfolding Good
+empty = (omega, omega, refl)
+
+closed : (a b : XY) → Good a → Good b → Good (op a b)
+unfolding Good op
+closed = sum_valid
+
+left : (a : XY) → op infinity a ≡ a
+unfolding op
+left a = refl
+
+right : (a : XY) → op a infinity ≡ a
+unfolding op
+right a = grind_qf
+
+swap : (a b : XY) → Good a → Good b → op a b ≡ op b a
+unfolding Good op
+swap = commute
+
+group : (a b c : XY) → Good a → Good b → Good c → op (op a b) c ≡ op a (op b c)
+unfolding Good op
+group = assoc
+
+shuffle : (a b c d : XY) → Good a → Good b → Good c → Good d →
+    op (op a b) (op c d) ≡ op (op a c) (op b d)
+shuffle a b c d u v w t =
+    group a b (op c d) u v (closed c d w t) ∙
+    ap (op a) (sym (group b c d v w t) ∙ ap (λ x. op x d) (swap b c v w)
+        ∙ group c b d w v t) ∙ sym (group a c (op b d) u w (closed b d v t))
+
+abbrev neg : XY → XY
+neg a = xy a.x (minus 0 a.y)
+
+negative : (a : XY) → Good a → Good (neg a) × (op a (neg a) ≡ infinity)
+unfolding Good op
+negative a h =
+    let y = minus 0 a.y in
+    let e : (y + a.y) % p ≡ 0 % p = omega in
+    let l = lift (y + a.y) 0 in
+    ((h.0, omega, grind_qf (l y e, l a.y e)), (exceptions a h.1).3)
+
+unfoldable pub copies : ℕ → XY → XY
+copies zero a = infinity
+copies (suc i) a = op (copies i a) a
+
+good : (i : ℕ) (a : XY) → Good a → Good (copies i a)
+unfolding copies
+good zero a u = empty
+good (suc i) a u = closed (copies i a) a (good i a u) u
+
+plus : (i j : ℕ) (a : XY) → Good a → copies (i + j) a ≡ op (copies i a) (copies j a)
+unfolding copies
+plus i zero a u = grind_qf (right (copies i a))
+plus i (suc j) a u =
+    let e : i + suc j ≡ suc (i + j) = omega in
+    ap (λ k. copies k a) e ∙ ap (λ x. op x a) (plus i j a u)
+        ∙ group (copies i a) (copies j a) a (good i a u) (good j a u) u
+
+distribute : (i : ℕ) (a b : XY) → Good a → Good b →
+    copies i (op a b) ≡ op (copies i a) (copies i b)
+unfolding copies
+distribute zero a b u v = sym (left infinity)
+distribute (suc i) a b u v =
+    ap (λ x. op x (op a b)) (distribute i a b u v)
+    ∙ shuffle (copies i a) (copies i b) a b (good i a u) (good i b v) u v
+
+times : (i j : ℕ) (a : XY) → Good a → copies i (copies j a) ≡ copies (i * j) a
+unfolding copies
+times zero j a u = grind_qf
+times (suc i) j a u =
+    ap (λ x. op x (copies j a)) (times i j a u) ∙ sym (plus (i * j) j a u)
+    ∙ ap (λ k. copies k a) omega
+
+bin_step : (i n : ℕ) (a : XY) → multiple (suc i) n a ≡
+    (let x = multiple i (n / 2) a in cond (eqb (n % 2) 0) (op x x) (op (op x x) a))
+unfolding multiple op
+bin_step i n a = refl
+
+binary : (i n : ℕ) (a : XY) → Good a → n < 2 ^ i → multiple i n a ≡ copies n a
+unfolding multiple copies
+binary zero n a u lt = grind_qf
+binary (suc i) n a u lt =
+    let k = n / 2 in
+    let r = binary i k a u (omega (pow-suc 2 i)) in
+    let d = plus k k a u in
+    let s : copies (suc (k + k)) a ≡ op (copies (k + k) a) a = refl in
+    grind_qf (bin_step i n a)
+
+-- Scatter a signed base to its magnitude bucket. Bucket zero is never read.
+-- A bucket is represented by its index function. Each recurrence
+-- describes the value after one more input has been processed.
+unfoldable pub bins : ℕ → (ℕ → XY) → (ℕ → ℕ) → ℕ → XY
+bins zero xs ds j = infinity
+bins (suc i) xs ds j = cond (eqb j (ds i)) (op (bins i xs ds j) (xs i)) (bins i xs ds j)
+
+unfoldable pub sweep : ℕ → (ℕ → XY) → XY → XY
+sweep zero bs suffix = infinity
+sweep (suc i) bs suffix =
+    let next = op suffix (bs (suc i)) in
+    op next (sweep i bs next)
+
+abbrev All : ℕ → (ℕ → XY) → Type 0
+All n xs = (i : ℕ) → i < n → Good (xs i)
+
+abbrev Table : (ℕ → XY) → Type 0
+Table xs = (j : ℕ) → Good (xs j)
+
+entries : (n : ℕ) (xs : ℕ → XY) (ds : ℕ → ℕ) → All n xs → Table (bins n xs ds)
+unfolding bins
+entries zero xs ds h j = empty
+entries (suc n) xs ds h j =
+    let r = entries n xs ds (λ i l. h i omega) j in
+    grind_qf (closed (bins n xs ds j) (xs n) r (h n omega))
+
+swept : (n : ℕ) (bs : ℕ → XY) (s : XY) → Table bs → Good s → Good (sweep n bs s)
+unfolding sweep
+swept zero bs s h u = empty
+swept (suc n) bs s h u =
+    let t = op s (bs (suc n)) in
+    let v = closed s (bs (suc n)) u (h (suc n)) in
+    closed t (sweep n bs t) v (swept n bs t h v)
+
+linear : (n : ℕ) (f g b : ℕ → XY) (s t : XY) → Table f → Table g → Good s → Good t →
+    ((i : ℕ) → b i ≡ op (f i) (g i)) →
+    sweep n b (op s t) ≡ op (sweep n f s) (sweep n g t)
+unfolding sweep
+linear zero f g b s t h k u v e = sym (left infinity)
+linear (suc n) f g b s t h k u v e =
+    let i = suc n in
+    let a = op s (f i) in
+    let c = op t (g i) in
+    let x = closed s (f i) u (h i) in
+    let y = closed t (g i) v (k i) in
+    let eq = ap (op (op s t)) (e i) ∙ shuffle s t (f i) (g i) u v (h i) (k i) in
+    ap (λ q. op q (sweep n b q)) eq
+    ∙ ap (op (op a c)) (linear n f g b a c h k x y e)
+    ∙ shuffle a c (sweep n f a) (sweep n g c) x y (swept n f a h x) (swept n g c k y)
+
+vacant : (n : ℕ) (b : ℕ → XY) (s : XY) → Good s →
+    ((i : ℕ) → 0 < i → i ≤ n → b i ≡ infinity) → sweep n b s ≡ copies n s
+unfolding sweep copies
+vacant zero b s h e = refl
+vacant (suc n) b s h e =
+    let q = e (suc n) omega omega in
+    let r = vacant n b s h (λ i p l. e i p omega) in
+    grind_qf (right s, swap s (copies n s) h (good n s h))
+
+abbrev single : ℕ → XY → ℕ → XY
+single d x j = cond (eqb j d) x infinity
+
+weight : (n d : ℕ) (x : XY) → Good x → d ≤ n →
+    sweep n (single d x) infinity ≡ copies d x
+unfolding sweep copies
+weight zero d x h l = grind_qf
+weight (suc n) d x h l =
+    let b = single d x in
+    elim (eq-or-lt_of_le l) [
+        inl eq ↦
+            let rest = vacant n b x h (λ i p r. grind_qf) in
+            let step : copies (suc n) x ≡ op (copies n x) x = refl in
+            grind_qf (left x, swap x (copies n x) h (good n x h))
+      | inr lt ↦ grind_qf (weight n d x h omega, left infinity, left (sweep n b infinity))
+    ]
+
+unfoldable total : ℕ → (ℕ → XY) → (ℕ → ℕ) → XY
+total zero xs ds = infinity
+total (suc n) xs ds = op (total n xs ds) (copies (ds n) (xs n))
+
+buckets : (n h : ℕ) (xs : ℕ → XY) (ds : ℕ → ℕ) → All n xs →
+    ((i : ℕ) → i < n → ds i ≤ h) → sweep h (bins n xs ds) infinity ≡ total n xs ds
+unfolding total bins copies
+buckets zero h xs ds u k =
+    let r = vacant h (bins 0 xs ds) infinity empty (λ i p l. refl) in
+    grind_qf (times h 0 infinity empty)
+buckets (suc n) h xs ds u k =
+    let f = bins n xs ds in
+    let g = single (ds n) (xs n) in
+    let v = u n omega in
+    let a = entries n xs ds (λ i l. u i omega) in
+    let b : Table g = λ j. grind_qf (empty) in
+    let eq : (j : ℕ) → bins (suc n) xs ds j ≡ op (f j) (g j) = λ j. grind_qf (right (f j)) in
+    let r = linear h f g (bins (suc n) xs ds) infinity infinity a b empty empty eq in
+    let prev = buckets n h xs ds (λ i l. u i omega) (λ i l. k i omega) in
+    grind_qf (left infinity, weight h (ds n) (xs n) v (k n omega))
+
+zero_copies : (n : ℕ) → copies n infinity ≡ infinity
+unfolding copies
+zero_copies n =
+    let e = times n 0 infinity empty in
+    grind_qf
+
+-- Each recursive call drops one radix-2h digit. The new carry is the
+-- high bit of the discarded digit, independent of its incoming carry.
+abbrev carry : ℕ → ℕ → ℕ
+carry h n = cond (ltb (n % (2 * h)) h) 0 1
+
+abbrev digit : ℕ → ℕ → ℕ → ℕ
+digit h n c =
+    let r = n % (2 * h) in
+    cond (ltb r h) (r + c) (2 * h - r - c)
+
+abbrev signed : ℕ → ℕ → XY → XY
+signed h n a = cond (ltb (n % (2 * h)) h) a (neg a)
+
+limits : (h n c : ℕ) → 0 < h → c ≤ 1 →
+    (digit h n c ≤ h) × (carry h n ≤ 1)
+limits h n c pos bit = grind_qf (mod-lt n {m = 2 * h} omega)
+
+smaller : (h n c k : ℕ) → 0 < h → 2 * n + c < (2 * h) ^ suc k →
+    2 * (n / (2 * h)) + carry h n < (2 * h) ^ k
+smaller h n c k pos lt =
+    let e = pow-suc (2 * h) k in
+    let d = mod-add-div' n (2 * h) in
+    lt_of_mul-lt-mul_right (2 * h) grind_qf
+
+recode : (h n c : ℕ) (a : XY) → 0 < h → c ≤ 1 → Good a →
+    op (copies (2 * h) (copies (n / (2 * h) + carry h n) a))
+        (copies (digit h n c) (signed h n a)) ≡ copies (n + c) a
+recode h n c a pos bit u =
+    let w = 2 * h in
+    let d = digit h n c in
+    let q = n / w + carry h n in
+    let div = mod-add-div' n w in
+    let bound = mod-lt n {m = w} omega in
+    let eq = times w q a u in
+    let f = negative a u in
+    let inv : op (copies d a) (copies d (neg a)) ≡ infinity =
+        sym (distribute d a (neg a) u f.0) ∙ ap (copies d) f.1 ∙ zero_copies d in
+    let v = copies (n + c) a in
+    let j = group v (copies d a) (copies d (neg a)) (good (n + c) a u) (good d a u)
+        (good d (neg a) f.0) in
+    let p1 = plus (n + c) d a u in
+    let p2 = plus (w * q) d a u in
+    grind_qf (right v)
+
+valid_total : (n : ℕ) (xs : ℕ → XY) (ds : ℕ → ℕ) → All n xs → Good (total n xs ds)
+unfolding total
+valid_total zero xs ds u = empty
+valid_total (suc n) xs ds u =
+    closed (total n xs ds) (copies (ds n) (xs n))
+        (valid_total n xs ds (λ i l. u i omega)) (good (ds n) (xs n) (u n omega))
+
+abbrev high : ℕ → (ℕ → ℕ) → ℕ → ℕ
+high h ns i = ns i / (2 * h)
+
+abbrev bits : ℕ → (ℕ → ℕ) → ℕ → ℕ
+bits h ns i = carry h (ns i)
+
+abbrev digits : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → ℕ → ℕ
+digits h ns cs i = digit h (ns i) (cs i)
+
+abbrev signs : ℕ → (ℕ → XY) → (ℕ → ℕ) → ℕ → XY
+signs h xs ns i = signed h (ns i) (xs i)
+
+abbrev adjusted : (ℕ → ℕ) → (ℕ → ℕ) → ℕ → ℕ
+adjusted ns cs i = ns i + cs i
+
+unfoldable pub windows : ℕ → ℕ → ℕ → (ℕ → XY) → (ℕ → ℕ) → (ℕ → ℕ) → XY
+windows zero h n xs ns cs = infinity
+windows (suc k) h n xs ns cs =
+    let above = windows k h n xs (high h ns) (bits h ns) in
+    let bs = bins n (signs h xs ns) (digits h ns cs) in
+    op (copies (2 * h) above) (sweep h bs infinity)
+
+abbrev Bits : ℕ → (ℕ → ℕ) → Type 0
+Bits n cs = (i : ℕ) → i < n → cs i ≤ 1
+
+column : (n h : ℕ) (xs : ℕ → XY) (ns cs : ℕ → ℕ) → 0 < h → All n xs → Bits n cs →
+    op (copies (2 * h) (total n xs (adjusted (high h ns) (bits h ns))))
+        (total n (signs h xs ns) (digits h ns cs)) ≡ total n xs (adjusted ns cs)
+unfolding total
+column zero h xs ns cs pos u b = ap (λ q. op q infinity) (zero_copies (2 * h)) ∙ left infinity
+column (suc n) h xs ns cs pos u b =
+    let w = 2 * h in
+    let qs = adjusted (high h ns) (bits h ns) in
+    let ds = digits h ns cs in
+    let ys = signs h xs ns in
+    let a = total n xs qs in
+    let x = copies (qs n) (xs n) in
+    let c = total n ys ds in
+    let y = copies (ds n) (ys n) in
+    let z : All (suc n) ys = λ i l. grind_qf (u i l, (negative (xs i) (u i l)).0) in
+    let va = valid_total n xs qs (λ i l. u i omega) in
+    let vx = good (qs n) (xs n) (u n omega) in
+    let vc = valid_total n ys ds (λ i l. z i omega) in
+    let vy = good (ds n) (ys n) (z n omega) in
+    let first = distribute w a x va vx in
+    let sh = shuffle (copies w a) (copies w x) c y (good w a va) (good w x vx) vc vy in
+    let prev = column n h xs ns cs pos (λ i l. u i omega) (λ i l. b i omega) in
+    grind_qf (recode h (ns n) (cs n) (xs n) pos (b n omega) (u n omega))
+
+zeros : (n : ℕ) (xs : ℕ → XY) (ns : ℕ → ℕ) →
+    ((i : ℕ) → i < n → ns i ≡ 0) → total n xs ns ≡ infinity
+unfolding copies total
+zeros zero xs ns h = refl
+zeros (suc n) xs ns h = grind_qf (zeros n xs ns (λ i l. h i omega), h n omega, left infinity)
+
+all_windows : (k h n : ℕ) (xs : ℕ → XY) (ns cs : ℕ → ℕ) → 0 < h → All n xs → Bits n cs →
+    ((i : ℕ) → i < n → 2 * ns i + cs i < (2 * h) ^ k) →
+    windows k h n xs ns cs ≡ total n xs (adjusted ns cs)
+unfolding windows
+all_windows zero h n xs ns cs pos u b bound =
+    sym (zeros n xs (adjusted ns cs) (λ i l. omega (bound i l)))
+all_windows (suc k) h n xs ns cs pos u b bound =
+    let top = all_windows k h n xs (high h ns) (bits h ns) pos u
+        (λ i l. (limits h (ns i) (cs i) pos (b i l)).1)
+        (λ i l. smaller h (ns i) (cs i) k pos (bound i l)) in
+    let ys = signs h xs ns in
+    let ds = digits h ns cs in
+    let z : All n ys = λ i l. grind_qf (u i l, (negative (xs i) (u i l)).0) in
+    let row = buckets n h ys ds z (λ i l. (limits h (ns i) (cs i) pos (b i l)).0) in
+    grind_qf (column n h xs ns cs pos u b)
+
+abbrev base : List XY → ℕ → XY
+base ps i = get_or ps i infinity
+
+abbrev scalar : List ℕ → ℕ → ℕ
+scalar ns i = get_or ns i 0
+
+abbrev active : List ℕ → ℕ → ℕ
+active ns i = cond (eqb (scalar ns i) 1) 0 (scalar ns i)
+
+unfoldable pub ones : ℕ → List XY → List ℕ → XY
+ones zero ps ns = infinity
+ones (suc n) ps ns = cond (eqb (scalar ns n) 1) (op (ones n ps ns) (base ps n)) (ones n ps ns)
+
+ones_good : (n : ℕ) (ps : List XY) (ns : List ℕ) → All n (base ps) → Good (ones n ps ns)
+unfolding ones
+ones_good zero ps ns h = empty
+ones_good (suc n) ps ns h =
+    let prev = ones_good n ps ns (λ i l. h i omega) in
+    grind_qf (closed (ones n ps ns) (base ps n) prev (h n omega))
+
+abbrev init : ℕ → ℕ
+init i = 0
+
+fold_step : (i : ℕ) (ps : List XY) (ns : List ℕ) →
+    fold (suc i) ps ns ≡ op (fold i ps ns) (multiple 256 (scalar ns i) (base ps i))
+unfolding fold op
+fold_step i ps ns = refl
+
+restore : (n : ℕ) (ps : List XY) (ns : List ℕ) → All n (base ps) →
+    ((i : ℕ) → i < n → scalar ns i < 2 ^ 256) →
+    op (total n (base ps) (adjusted (active ns) init)) (ones n ps ns) ≡ fold n ps ns
+unfolding ones total copies fold
+restore zero ps ns h k = left infinity
+restore (suc n) ps ns h k =
+    let xs = base ps in
+    let ds = adjusted (active ns) init in
+    let a = total n xs ds in
+    let b = ones n ps ns in
+    let x = xs n in
+    let v = h n omega in
+    let p = restore n ps ns (λ i l. h i omega) (λ i l. k i omega) in
+    let q = binary 256 (scalar ns n) x v (k n omega) in
+    let f = fold_step n ps ns in
+    let u = valid_total n xs ds (λ i l. h i omega) in
+    let w = ones_good n ps ns (λ i l. h i omega) in
+    let c = copies (ds n) x in
+    let sh = shuffle a c b infinity u (good (ds n) x v) w empty in
+    let d : copies 1 x ≡ x = left x in
+    grind_qf (right a, right b, right c, group a b x u w v)
+
+abbrev pub pippenger : ℕ → ℕ → ℕ → List XY → List ℕ → XY
+pippenger k h n ps ns = op (windows k h n (base ps) (active ns) init) (ones n ps ns)
+
+pub general : (k h n : ℕ) (ps : List XY) (ns : List ℕ) →
+    0 < h → 2 ^ 257 ≤ (2 * h) ^ k →
+    ((i : ℕ) → i < n → Valid (base ps i)) →
+    ((i : ℕ) → i < n → scalar ns i < 2 ^ 256) →
+    pippenger k h n ps ns ≡ fold n ps ns
+unfolding Good
+general k h n ps ns pos size valid bounds =
+    let u : All n (base ps) = valid in
+    let win = all_windows k h n (base ps) (active ns) init pos u (λ i l. omega)
+        (λ i l. grind_qf (bounds i l)) in
+    ap (λ a. op a (ones n ps ns)) win ∙ restore n ps ns u bounds
+
+pub width_three : (n : ℕ) (ps : List XY) (ns : List ℕ) →
+    ((i : ℕ) → i < n → Valid (base ps i)) →
+    ((i : ℕ) → i < n → scalar ns i < 2 ^ 256) →
+    pippenger 86 4 n ps ns ≡ fold n ps ns
+width_three n ps ns = general 86 4 n ps ns omega omega
+
+-- Left-associated suffix loop, starting at the largest magnitude.
+unfoldable pub walk : ℕ → (ℕ → XY) → XY → XY → XY
+walk zero bs suffix acc = acc
+walk (suc i) bs suffix acc =
+    let next = op suffix (bs (suc i)) in
+    walk i bs next (op acc next)
+
+walk_eq : (n : ℕ) (bs : ℕ → XY) (s a : XY) → Table bs → Good s → Good a →
+    walk n bs s a ≡ op a (sweep n bs s)
+unfolding walk sweep
+walk_eq zero bs s a b u v = sym (right a)
+walk_eq (suc n) bs s a b u v =
+    let t = op s (bs (suc n)) in
+    let x = closed s (bs (suc n)) u (b (suc n)) in
+    walk_eq n bs t (op a t) b x (closed a t v x)
+        ∙ group a t (sweep n bs t) v x (swept n bs t b x)
+
+unfoldable pub doubles : ℕ → XY → XY
+doubles zero a = a
+doubles (suc i) a = let x = doubles i a in op x x
+
+double_eq : (w : ℕ) (a : XY) → Good a → doubles w a ≡ copies (2 ^ w) a
+unfolding doubles copies
+double_eq zero a u = sym (left a)
+double_eq (suc w) a u =
+    let n = 2 ^ w in
+    grind_qf (double_eq w a u, pow-suc 2 w, plus n n a u)
+
+unfoldable pub combine_windows : ℕ → ℕ → ℕ → ℕ → (ℕ → XY) → (ℕ → ℕ) → (ℕ → ℕ) → XY
+combine_windows zero w h n xs ns cs = infinity
+combine_windows (suc k) w h n xs ns cs =
+    let above = combine_windows k w h n xs (high h ns) (bits h ns) in
+    let bs = bins n (signs h xs ns) (digits h ns cs) in
+    op (doubles w above) (walk h bs infinity infinity)
+
+combine_eq : (k w h n : ℕ) (xs : ℕ → XY) (ns cs : ℕ → ℕ) → 2 ^ w ≡ 2 * h → All n xs →
+    (combine_windows k w h n xs ns cs ≡ windows k h n xs ns cs) × Good (windows k h n xs ns cs)
+unfolding combine_windows windows
+combine_eq zero w h n xs ns cs e u = (refl, empty)
+combine_eq (suc k) w h n xs ns cs e u =
+    let ys = signs h xs ns in
+    let ds = digits h ns cs in
+    let z : All n ys = λ i l. grind_qf (u i l, (negative (xs i) (u i l)).0) in
+    let bs = bins n ys ds in
+    let b = entries n ys ds z in
+    let q = windows k h n xs (high h ns) (bits h ns) in
+    let prev = combine_eq k w h n xs (high h ns) (bits h ns) e u in
+    let step = double_eq w q prev.1 in
+    let row = sweep h bs infinity in
+    (grind_qf (walk_eq h bs infinity infinity b empty empty, left row),
+        closed (copies (2 * h) q) row (good (2 * h) q prev.1) (swept h bs infinity b empty))
+
+abbrev pub evaluate : ℕ → ℕ → ℕ → ℕ → List XY → List ℕ → XY
+evaluate k w h n ps ns =
+    op (combine_windows k w h n (base ps) (active ns) init) (ones n ps ns)
+
+pub window_msm : (k w h n : ℕ) (ps : List XY) (ns : List ℕ) →
+    0 < h → 2 ^ w ≡ 2 * h → 2 ^ 257 ≤ (2 * h) ^ k →
+    ((i : ℕ) → i < n → Valid (base ps i)) →
+    ((i : ℕ) → i < n → scalar ns i < 2 ^ 256) →
+    evaluate k w h n ps ns ≡ fold n ps ns
+unfolding Good
+window_msm k w h n ps ns pos width size valid bounds =
+    ap (λ a. op a (ones n ps ns)) (combine_eq k w h n (base ps) (active ns) init width valid).0
+        ∙ general k h n ps ns pos size valid bounds
+
+pub small : (n : ℕ) (ps : List XY) (ns : List ℕ) →
+    ((i : ℕ) → i < n → Valid (base ps i)) →
+    ((i : ℕ) → i < n → scalar ns i < 2 ^ 256) →
+    evaluate 86 3 4 n ps ns ≡ fold n ps ns
+small n ps ns = window_msm 86 3 4 n ps ns omega refl omega
+
+abbrev Schedule : ℕ → Type 0
+Schedule w = (0 < 2 ^ (w - 1)) × (2 ^ w ≡ 2 * 2 ^ (w - 1)) ×
+    (2 ^ 257 ≤ (2 * 2 ^ (w - 1)) ^ (256 / w + 1))
+
+pub schedules : Schedule 3 × Schedule 5 × Schedule 7 × Schedule 9 ×
+    Schedule 10 × Schedule 11 × Schedule 12 × Schedule 13
+schedules = grind_qf
+
+-- Refinement to the inversion-free operations. Keep the finite-point
+-- invariant at every accumulator, including the bucket suffix.
+abbrev Rel : XYZ → XY → Type 0
+Rel a x = Ready a × Good x × (norm a ≡ x)
+
+initial : Rel id infinity
+initial = ((omega, omega, omega, λ pos. absurd omega), empty, refl)
+
+insert : (a : XYZ) (x y : XY) → Rel a x → Good y → Rel (mixed a y) (op x y)
+unfolding Good op
+insert a x y u v =
+    let e : Valid (norm a) = grind_qf in
+    (mixed_ready a y u.0 e v, sum_valid x y u.1 v, grind_qf (mixed_law a y u.0 v.0 v.1))
+
+append : (a b : XYZ) (x y : XY) → Rel a x → Rel b y → Rel (both a b) (op x y)
+unfolding Good op
+append a b x y u v =
+    (add_ready a b u.0 v.0 grind_qf grind_qf, sum_valid x y u.1 v.1, grind_qf (add_law a b u.0 v.0))
+
+abbrev quick : XYZ → XYZ → XYZ
+quick a b = cond (eqb b.z 1) (mixed a (xy b.x b.y)) (both a b)
+
+suffix_step : (a b : XYZ) (x y : XY) → Rel a x → Rel b y → Rel (quick a b) (op x y)
+suffix_step a b x y u v =
+    let j = append a b x y u v in
+    let k = insert a x y u v.1 in
+    ((grind_qf, grind_qf, grind_qf, λ pos. grind_qf), j.1, grind_qf)
+
+unfoldable pub scatter : ℕ → (ℕ → XY) → (ℕ → ℕ) → ℕ → XYZ
+scatter zero xs ds j = id
+scatter (suc i) xs ds j =
+    let prev = scatter i xs ds j in
+    cond (eqb j (ds i)) (mixed prev (xs i)) prev
+
+scatter_eq : (n : ℕ) (xs : ℕ → XY) (ds : ℕ → ℕ) → All n xs →
+    (j : ℕ) → Rel (scatter n xs ds j) (bins n xs ds j)
+unfolding scatter bins
+scatter_eq zero xs ds u j = initial
+scatter_eq (suc n) xs ds u j =
+    let prev = scatter_eq n xs ds (λ i l. u i omega) j in
+    let next = insert (scatter n xs ds j) (bins n xs ds j) (xs n) prev (u n omega) in
+    ((grind_qf, grind_qf, grind_qf, λ pos. grind_qf), grind_qf, grind_qf)
+
+unfoldable pub drain : ℕ → (ℕ → XYZ) → XYZ → XYZ → XYZ
+drain zero bs suffix acc = acc
+drain (suc i) bs suffix acc =
+    let next = quick suffix (bs (suc i)) in
+    drain i bs next (both acc next)
+
+drain_eq : (i : ℕ) (bs : ℕ → XYZ) (xs : ℕ → XY) (s a : XYZ) (x y : XY) →
+    ((j : ℕ) → Rel (bs j) (xs j)) → Rel s x → Rel a y →
+    Rel (drain i bs s a) (walk i xs x y)
+unfolding walk drain
+drain_eq zero bs xs s a x y h u v = v
+drain_eq (suc i) bs xs s a x y h u v =
+    let b = bs (suc i) in
+    let z = xs (suc i) in
+    let t = quick s b in
+    let r = op x z in
+    let q = suffix_step s b x z u (h (suc i)) in
+    drain_eq i bs xs t (both a t) r (op y r) h q (append a t y r v q)
+
+unfoldable pub repeat : ℕ → XYZ → XYZ
+repeat zero a = a
+repeat (suc i) a = dbl (repeat i a)
+
+repeat_eq : (i : ℕ) (a : XYZ) (x : XY) → Rel a x → Rel (repeat i a) (doubles i x)
+unfolding repeat doubles Good op
+repeat_eq zero a x u = u
+repeat_eq (suc i) a x u =
+    let r = repeat i a in
+    let y = doubles i x in
+    let v = repeat_eq i a x u in
+    let h = v.0 in
+    let k : Valid (norm r) = grind_qf in
+    (double_ready r h k, sum_valid y y v.1 v.1,
+        grind_qf (doubling r h.0 h.1 h.2, (exceptions (norm r) k.1).2))
+
+unfoldable pub windows_xyz : ℕ → ℕ → ℕ → ℕ → (ℕ → XY) → (ℕ → ℕ) → (ℕ → ℕ) → XYZ
+windows_xyz zero w h n xs ns cs = id
+windows_xyz (suc k) w h n xs ns cs =
+    let above = windows_xyz k w h n xs (high h ns) (bits h ns) in
+    let bs = scatter n (signs h xs ns) (digits h ns cs) in
+    both (repeat w above) (drain h bs id id)
+
+windows_eq : (k w h n : ℕ) (xs : ℕ → XY) (ns cs : ℕ → ℕ) → All n xs →
+    Rel (windows_xyz k w h n xs ns cs) (combine_windows k w h n xs ns cs)
+unfolding windows_xyz combine_windows
+windows_eq zero w h n xs ns cs u = initial
+windows_eq (suc k) w h n xs ns cs u =
+    let ys = signs h xs ns in
+    let ds = digits h ns cs in
+    let z : All n ys = λ i l. grind_qf (u i l, (negative (xs i) (u i l)).0) in
+    let bs = scatter n ys ds in
+    let f = bins n ys ds in
+    let q = windows_xyz k w h n xs (high h ns) (bits h ns) in
+    let r = combine_windows k w h n xs (high h ns) (bits h ns) in
+    let prev = windows_eq k w h n xs (high h ns) (bits h ns) u in
+    let row = drain_eq h bs f id id infinity infinity (scatter_eq n ys ds z) initial initial in
+    append (repeat w q) (drain h bs id id) (doubles w r) (walk h f infinity infinity)
+        (repeat_eq w q r prev) row
+
+unfoldable pub ones_xyz : ℕ → List XY → List ℕ → XYZ
+ones_xyz zero ps ns = id
+ones_xyz (suc n) ps ns =
+    let prev = ones_xyz n ps ns in
+    cond (eqb (scalar ns n) 1) (mixed prev (base ps n)) prev
+
+ones_eq : (n : ℕ) (ps : List XY) (ns : List ℕ) → All n (base ps) →
+    Rel (ones_xyz n ps ns) (ones n ps ns)
+unfolding ones_xyz ones
+ones_eq zero ps ns h = initial
+ones_eq (suc n) ps ns h =
+    let prev = ones_eq n ps ns (λ i l. h i omega) in
+    let next = insert (ones_xyz n ps ns) (ones n ps ns) (base ps n) prev (h n omega) in
+    ((grind_qf, grind_qf, grind_qf, λ pos. grind_qf), grind_qf, grind_qf)
+
+abbrev pub msm_xyz : ℕ → ℕ → List XY → List ℕ → XYZ
+msm_xyz w n ps ns =
+    let k = 256 / w + 1 in
+    let h = 2 ^ (w - 1) in
+    both (windows_xyz k w h n (base ps) (active ns) init) (ones_xyz n ps ns)
+
+pub refinement : (w n : ℕ) (ps : List XY) (ns : List ℕ) → Schedule w →
+    ((i : ℕ) → i < n → Valid (base ps i)) →
+    ((i : ℕ) → i < n → scalar ns i < 2 ^ 256) →
+    norm (msm_xyz w n ps ns) ≡ fold n ps ns
+unfolding Good
+refinement w n ps ns sch valid bounds =
+    let k = 256 / w + 1 in
+    let h = 2 ^ (w - 1) in
+    let x = windows_xyz k w h n (base ps) (active ns) init in
+    let y = combine_windows k w h n (base ps) (active ns) init in
+    let win = windows_eq k w h n (base ps) (active ns) init valid in
+    let out = append x (ones_xyz n ps ns) y (ones n ps ns) win (ones_eq n ps ns valid) in
+    out.2 ∙ window_msm k w h n ps ns sch.0 sch.1 sch.2 valid bounds

@@ -1,0 +1,9 @@
+Scale.tangent_slope: times 2 v -> times 3 v
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `u * u` = 2, `sq u` = 2, `plus (sq u) (sq u)` = 4, `plus (plus (sq u) (sq u)) (sq u)` = 6, `m * times z (times 2 v)` = 6, `times m (times z (times 2 v))` = 6, `m * z * (2 * v)` = 6, `m * z * (2 * v) % p` = 6, and others: 68 in all, 58 of them at 0. These values may be no real counterexample: `omega` takes `u * u` for a number of its own, and may not know how it depends on `u`. It read 8 hypotheses about numbers. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> g1/proofs/Scale.antt:90:5
+   |
+90 |     omega
+   |     ^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

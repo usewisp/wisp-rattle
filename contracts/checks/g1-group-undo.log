@@ -1,0 +1,8 @@
+Group.undo: sum s c ≡ a -> sum s c ≡ b
+error: computed as far as they go, the two types differ only where one has `b` (expected) and the other has `a` (found): expected type `sum s c ≡ b`, but this has type `sum s c ≡ a`
+   --> g1/proofs/Group.antt:156:5
+    |
+156 |     triangle s c a n o.0 w edge (u, omega, omega (neg a.x omega, neg s.x omega))
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+found 1 error

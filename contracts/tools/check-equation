@@ -1,0 +1,27 @@
+#!/bin/bash
+set -eu
+export CRATE=scalar_mul
+function reject_equation {
+    python3 -B tools/mutate.py "$@"
+}
+reject_equation eq2 '&&' '||'
+reject_equation sub2 'a.1,b.1' 'b.1,a.1'
+reject_equation mul2 'a.1,b.1' 'a.0,b.1'
+reject_equation reciprocal 'fq::neg(a.1)' 'a.1'
+reject_equation origin 'y: z' 'y: Ext(from_u64(1),zero())'
+reject_equation line2 'a.x,x' 'x,a.x'
+reject_equation double2 'from_u64(3)' 'from_u64(4)'
+reject_equation add2 'sub2(b.y,a.y)' 'sub2(a.y,b.y)'
+reject_equation scan2 'n.0 % 2 == 0' 'n.0 % 2 == 1'
+reject_equation msm2 'scalars[i]' 'scalars[0]'
+for change in a b; do
+    if [[ $change = a ]]; then
+        reject_equation reference 'scalar_mul(delta1,r)' 'scalar_mul(delta1,s)'
+    else
+        reject_equation reference 'scan2(delta2,to_words(s)' 'scan2(delta2,to_words(r)'
+    fi
+    mv checks/scalar_mul-reference.log "checks/scalar_mul-reference-$change.log"
+done
+reject_equation reference 'field::neg(field::mul(r,s))' 'field::mul(r,s)'
+python3 -B tools/mutate-lemma.py step2 scalar_mul/proofs/Lib.antt 'scale2 i (n / 2)' 'scale2 i (n / 3)'
+python3 -B tools/mutate-lemma.py next2 scalar_mul/proofs/Lib.antt 'scale2 256 (get_or ns' 'scale2 255 (get_or ns'

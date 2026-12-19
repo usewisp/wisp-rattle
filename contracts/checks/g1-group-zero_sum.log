@@ -1,0 +1,8 @@
+Group.zero_sum: (a.y + b.y) % p ≡ 0 -> (a.y + b.y) % p ≡ 1
+error: computed as far as they go, the two types differ only where one has `1` (expected) and the other has `0` (found): expected type `a.x ≡ b.x × (a.y + b.y) % p ≡ 1`, but this has type `Opp a b`
+   --> g1/proofs/Group.antt:347:17
+    |
+347 |         inl e ↦ e
+    |                 ^
+
+found 1 error

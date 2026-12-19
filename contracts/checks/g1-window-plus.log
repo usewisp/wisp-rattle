@@ -1,0 +1,9 @@
+Window.plus: copies (i + j) -> copies (i + i)
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+  --> g1/proofs/Window.antt:73:19
+   |
+73 | plus i zero a u = grind_qf (right (copies i a))
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `(copies (i + i) a).x ≡ (op (copies i a) infinity).x`, at `(op (copies i a) record {x = 0; y = 0}).x` = `0`, `(copies (i + i) a).x` = `1`. It knows nothing more about `op`, `copies i a`, `copies (i + i) a`
+
+found 1 error

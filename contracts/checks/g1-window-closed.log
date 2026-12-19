@@ -1,0 +1,14 @@
+Window.closed: Good (op a b) -> Good (xy 1 1)
+error: as printed, the two types differ only where one has `Good a → Good b → Good (xy 1 1)` (expected), right after `(a : XY) → (b : XY) →`
+  --> g1/proofs/Window.antt:26:10
+   |
+26 | closed = sum_valid
+   |          ^^^^^^^^^
+      and the other has `Valid a → Valid b → Valid (sum a b)` (found), both beneath the binders `a b`
+      computed as far as they go, the two types first differ where one has `◌≤◌ 2 21888242871839275222246405745257275088696311157297823662689037894645226208583 × ◌≤◌ 2 21888242871839275222246405745257275088696311157297823662689037894645226208583 × Path Bool false true`
+      (expected) and the other has `◌≤◌ (suc (cond {0} {A = XY} (◌&&◌ (is_eq (compare a.x 0)) (is_eq (compare a.y 0))) b (cond…[2431 bytes]…(◌%◌ ( …[cut: the text would exceed the display's cap]`
+      (found), the other beneath the binders `a b`
+      expected type `(a : XY) → (b : XY) → Good a → Good b → Good (xy 1 1)`, but this has type `(a : XY) → (b : XY) → Valid a → Valid b → Valid (sum a b)`
+      (to paste this, add: from Prim.Native.Nat use compare; from native.Bool use is_eq; from std.Bool use Bool, false, true, ◌&&◌)
+
+found 1 error

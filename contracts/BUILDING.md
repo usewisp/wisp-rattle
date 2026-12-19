@@ -87,7 +87,7 @@ python3 -B tools/check-arithmetic.py
 cargo run --manifest-path tools/prover/Cargo.toml --target-dir .build/prover --offline --locked --release -- bazel-bin/compare/compare
 ```
 
-The fixed program returns an exit byte. The Python check uses independent modular inversion and evaluates the cubic directly. The random test sends 1,024 cases to the linked Rattle driver, reads 53 field values per case, and checks every byte against the sibling prover. Inputs are generated in memory. An optional final count argument changes the size for debugging.
+The fixed program returns an exit byte. The Python check uses independent modular inversion and evaluates the cubic directly. The random test sends 1,024 cases to the linked Rattle driver, reads 108 field values per case, and checks every byte against the sibling prover. Inputs are generated in memory. An optional final count argument changes the size for debugging.
 
 For focused checks and replay, run the following with no other build running. The scripts change one source at a time, restore it and write diagnostics to checks/. Run a normal build again after replay.
 
@@ -101,3 +101,26 @@ CRATE=compare python3 -B tools/mutate.py main b11509c6e306460b b11509c6e306460a
 ```
 
 The function mutation script accepts crate names to limit the replay. The lemma scripts cover individual mathematical statements. `compare` uses Rust dialect IO. Its manual proof checks the 16-point root precondition. Functional correctness of the test harness and the external Cargo library is outside the proof.
+
+## Jacobian, inverse transform and coset checks
+
+Build and run the same combined command and Cargo test as above. Run the following checks separately, with no concurrent builds. The certificate generator uses the local factor utility on public modulus-minus-one values. It rewrites only the certificate source. AnTT checks all the witnesses.
+
+```bash
+python3 -B tools/certificate.py
+tools/check-bazel build //g1:g1.dev //radix:radix.dev
+python3 -B tools/jacobian-mutations.py
+tools/check-coset
+tools/check-bazel build //g1 //radix //compare
+```
+
+The signed-window proofs are checked in the G1 target. The same mutation script covers the group and bucket proofs. Pass `group window` to replay just those two modules. The separate Cargo example checks each window against the sibling. It exercises full 256-bit patterns including all ones. The main comparison uses canonical Fr values for both randomizers.
+
+```bash
+tools/check-bazel build //scalar_mul:scalar_mul.dev //compare:compare.dev
+tools/check-equation
+tools/check-plan
+tools/check-bazel build //scalar_mul //compare
+cargo run --manifest-path tools/prover/Cargo.toml --target-dir .build/prover --offline --locked --release --example windows
+cargo run --manifest-path tools/prover/Cargo.toml --target-dir .build/prover --offline --locked --release -- bazel-bin/compare/compare
+```

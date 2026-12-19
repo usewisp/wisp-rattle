@@ -1,0 +1,9 @@
+Window.left: ≡ a -> ≡ infinity
+error: expected type `op infinity a ≡ infinity`, but this has type `op infinity a ≡ op infinity a`
+  --> g1/proofs/Window.antt:30:10
+   |
+30 | left a = refl
+   |          ^^^^
+      computed as far as they go, the two types are `Path XY a record {x = 0; y = 0}` (expected) and `Path XY a a` (found)
+
+found 1 error

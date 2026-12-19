@@ -1,0 +1,9 @@
+Order.go: (k * i) -> (k + i)
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+   --> g1/proofs/Order.antt:102:19
+    |
+102 | go m a k h zero = grind_qf (pow-zero (a ^ k % m), pow-zero a)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `pow m (pow m a k) 0 ≡ pow m a (k + 0)`, at `(a ^ k % m) ^ 0 % m` = `1`, `(a ^ k % m) ^ 0` = `1`, `a ^ (k + 0) % m` = `0`, `a ^ k % m` = `0`, `a ^ (k + 0)` = `0`, `a ^ k` = `0`, `m` = `2`, `k` = `1`, `a` = `0`, `a ^ 0` = `1`, `m * (a ^ k / m)` = `0`, `m * ((a ^ k % m) ^ 0 / m)` = `0`, `m * (a ^ (k + 0) / m)` = `0`
+
+found 1 error

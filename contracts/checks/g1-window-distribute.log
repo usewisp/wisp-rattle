@@ -1,0 +1,11 @@
+Window.distribute: op (copies i a) (copies i b) -> op (copies i a) (copies i a)
+error: as printed, the two types first differ where one has `a` (expected), right after `op (op (copies i a) (copies i`, and the other has `b` (found)
+  --> g1/proofs/Window.antt:85:7
+   |
+85 |     ∙ shuffle (copies i a) (copies i b) a b (good i a u) (good i b v) u v
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `op` does not unfold here: if the body needs it, name it on an `unfolding` line under this declaration's signature (in a `mutual` block: first inside the block; a definition unfolds by itself only if it is marked `abbrev` and unfolds nothing itself; a line can name it in its own module and those below it, and everywhere if it is marked `unfoldable`)
+      expected type `op (op (copies i a) (copies i a)) (op a b) ≡ ?0 i a b u v`, but this has type `op (op (copies i a) (copies i b)) (op a b) ≡ op (op (copies i a) a) (op (copies i b) b)`
+      here `?0` is the implicit argument {c} of `◌∙◌` (introduced at 84:5)
+
+found 1 error

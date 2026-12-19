@@ -1,0 +1,14 @@
+Window.initial: Rel id infinity -> Rel id (xy 1 1)
+error: computed as far as they go, the two types are `Good record {x = 1; y = 1}` (expected) and `Good record {x = 0; y = 0}` (found): expected type `Good (xy 1 1)`, but this has type `Good infinity`
+   --> g1/proofs/Window.antt:492:56
+    |
+492 | initial = ((omega, omega, omega, λ pos. absurd omega), empty, refl)
+    |                                                        ^^^^^
+
+error: expected type `norm id ≡ xy 1 1`, but this has type `norm id ≡ norm id`
+   --> g1/proofs/Window.antt:492:63
+    |
+492 | initial = ((omega, omega, omega, λ pos. absurd omega), empty, refl)
+    |                                                               ^^^^
+
+found 2 errors

@@ -33,3 +33,41 @@ fn layer(a: &[Fr], k: usize, n: usize, w: Fr, o: usize, s: usize) -> Vec<Fr>
     }
     out
 }
+
+// The caller supplies the reciprocal root and reciprocal length.
+// Both identities are checked at the boundary of the transform.
+pub fn inverse(a: &[Fr], k: usize, w: Fr, iw: Fr, scale: Fr) -> Vec<Fr>
+    requires { specs.Plan k (length a.now) w iw scale }
+    ensures { specs.Inverse a.now k iw scale result }
+{
+    let raw = fft(a, k, iw);
+    let mut out = vec![zero(); a.len()];
+    for j in 0..a.len() {
+        out[j] = mul(raw[j], scale);
+    }
+    out
+}
+
+fn twist(a: &[Fr], inc: Fr) -> Vec<Fr>
+    ensures {
+        (length result ≡ length a.now) ×
+        specs.Prefix result (specs.shift a.now inc) (length a.now) }
+{
+    let mut out = vec![zero(); a.len()];
+    let mut t = one();
+    for j in 0..a.len() {
+        out[j] = mul(a[j], t);
+        t = mul(t, inc);
+    }
+    out
+}
+
+pub fn odd_coset(a: &[Fr], k: usize, w: Fr, iw: Fr, scale: Fr, inc: Fr) -> Vec<Fr>
+    requires {
+        specs.Plan k (length a.now) w iw scale × specs.Offset k w inc }
+    ensures { specs.Coset a.now k w iw scale inc result }
+{
+    let coeff = inverse(a, k, w, iw, scale);
+    let shifted = twist(&coeff, inc);
+    fft(&shifted, k, w)
+}

@@ -2,8 +2,8 @@ from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use ℕ, ◌^◌, ◌%◌
 from Rattle.field.specs use p
-from Rattle.radix.specs use values, Pairs
-from Rattle.radix.crate.given use layer-given
+from Rattle.radix.specs use values, Pairs, Prefix, coefficient, shift
+from Rattle.radix.crate.given use layer-given, inverse-given, twist-given
 from RattleOwnership.References use RefValue
 from std.Path use ◌≡◌
 from native.List use length
@@ -18,4 +18,20 @@ layer = record {
         let a = now.args in
         (length now.out ≡ a.n) × (now.t ≡ a.w ^ now.j % p) ×
         Pairs now.out (values a.a.now a.k a.o a.s a.w) now.h now.j;
+}
+
+abbrev pub inverse {𝓁} : inverse-given {𝓁, _}
+inverse = record {
+    loop-j = λ now.
+        let a = now.args in
+        (length now.out ≡ length a.a.now) ×
+        Prefix now.out (coefficient a.a.now a.k a.iw a.scale) now.j;
+}
+
+abbrev pub twist {𝓁} : twist-given {𝓁, _}
+twist = record {
+    loop-j = λ now.
+        let a = now.args in
+        (length now.out ≡ length a.a.now) × (now.t ≡ a.inc ^ now.j % p) ×
+        Prefix now.out (shift a.a.now a.inc) now.j;
 }

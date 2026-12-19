@@ -1,0 +1,10 @@
+Window.right: ≡ a -> ≡ infinity
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> g1/proofs/Window.antt:34:11
+   |
+34 | right a = grind_qf
+   |           ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `op a infinity ≡ infinity`, at `a.x` = `1`, `eqb a.x 0` = `false`, `compare a.y 0` = `Prim.Native.Nat.eq`, `eqb a.y 0` = `true`, `inf a` = `false`, `a.y` = `0`, `(op a infinity).y` = `0`
+      (to paste this, add: from Prim.Native.Nat use compare; from Rattle.g1.specs use inf; from std.Bool use false, true)
+
+found 1 error

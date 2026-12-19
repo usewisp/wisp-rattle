@@ -1,0 +1,359 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌, ◌%◌, ◌<◌
+from Rattle.fq.specs use p, times, plus, minus
+from Rattle.g1.specs use XY, xy, inv, line, sq, tangent, sum, inf, infinity, Valid
+from Rattle.g1.crate.proofs.Curve use inverse, divide, product, lift, cancel, On,
+    Balanced, chord_balance, residual, sum_valid
+from native.Nat use mod-mul-mod, mul-mod-mod, eq-zero-or-pos
+from std.Path use ◌≡◌, refl, sym, ap, ◌∙◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Bool use false, true
+
+abbrev Fin : XY → Type 0
+Fin a = (a.x < p) × (a.y < p) × On a.x a.y
+
+abbrev Opp : XY → XY → Type 0
+Opp a b = (a.x ≡ b.x) × ((a.y + b.y) % p ≡ 0)
+
+-- The first equation is the secant. The second is the difference of
+-- the cubic equations divided by the x difference, continued to the
+-- tangent when the two points coincide.
+abbrev Edge : XY → XY → ℕ → Type 0
+Edge a b m = (m < p) × ((a.y + m * b.x) % p ≡ (b.y + m * a.x) % p) ×
+    ((a.x * a.x + a.x * b.x + b.x * b.x) % p ≡ (m * a.y + m * b.y) % p)
+
+finite : (a : XY) → Valid a → inf a ≡ false → Fin a
+finite a h e = (h.0, h.1, grind_qf (mod-mul-mod (a.x * a.x) a.x p))
+
+not_inf : (a : XY) → Fin a → inf a ≡ false
+not_inf a h = grind_qf
+
+flip : (a b : XY) (m : ℕ) → Edge a b m → Edge b a m
+flip a b m e = (e.0, sym e.1, omega)
+
+vertical : (a b : XY) → Fin a → Fin b → a.x ≡ b.x → 0 < minus b.y a.y → Opp a b
+vertical a b u v e nz =
+    let d = minus b.y a.y in
+    let j = lift (d + a.y) b.y (a.y + b.y) omega in
+    let h = cancel d (inv d) (a.y + b.y) 0 (inverse d nz omega) grind_qf in
+    (e, h)
+
+choose : (a b : XY) → Fin a → Fin b → Opp a b ⊎ ((m : ℕ) × Edge a b m)
+choose a b u v =
+    let x = a.x in
+    let y = a.y in
+    let z = b.x in
+    let t = b.y in
+    let d = minus z x in
+    elim (eq-zero-or-pos d) [
+        inl same ↦ elim (eq-zero-or-pos (minus t y)) [
+            inl equal ↦ elim (eq-zero-or-pos y) [
+                inl zero ↦ inl (omega, omega)
+              | inr nz ↦
+                    let h = times 2 y in
+                    let m = times (times 3 (sq x)) (inv h) in
+                    let pos = product 2 y omega omega nz u.1 in
+                    let e = divide h (inv h) (times 3 (sq x)) (inverse h pos omega) in
+                    let r : 2 * y * m % p ≡ 3 * x * x % p =
+                        omega (mul-mod-mod 3 (x * x) p, mul-mod-mod m (2 * y) p) in
+                    inr (m, (omega, grind_qf, grind_qf))
+            ]
+          | inr nz ↦ inl (vertical a b u v omega nz)
+        ]
+      | inr nz ↦
+            let m = times (minus t y) (inv d) in
+            let ok = inverse d nz omega in
+            let div = divide d (inv d) (minus t y) ok in
+            let bal = chord_balance x y z t d m u.2 v.2 omega omega ok in
+            let lin = lift (d + x) z m omega in
+            let e : (y + m * z) % p ≡ (t + m * x) % p = omega in
+            inr (m, (omega, e, omega (lift (y + m * z) (t + m * x) m e)))
+    ]
+
+-- A finite triangle is determined by its slope and two line equations.
+abbrev Out : XY → XY → ℕ → XY → Type 0
+Out a b m s = Fin s × ((s.x + a.x + b.x) % p ≡ sq m) ×
+    ((s.y + a.y + m * s.x) % p ≡ times m a.x)
+
+draw : (a b : XY) (m : ℕ) → Fin a → Fin b → Edge a b m →
+    Out a b m (line a b.x m)
+draw a b m h k e =
+    let s = line a b.x m in
+    let rx : (s.x + a.x + b.x) % p ≡ sq m = omega in
+    let ry : (s.y + a.y + m * s.x) % p ≡ times m a.x =
+        omega (lift (minus a.x s.x + s.x) a.x m omega) in
+    let bal : Balanced a.x a.y b.x m =
+        omega (lift (a.y + m * b.x) (b.y + m * a.x) m e.1) in
+    ((omega, omega, residual a.x a.y b.x m s.x s.y h.2 rx ry bal), rx, ry)
+
+resolve : (m d n : ℕ) → m < p → 0 < d → d < p → times m d ≡ n →
+    times n (inv d) ≡ m
+resolve m d n hm nz lt e =
+    let ok = inverse d nz lt in
+    let q = divide d (inv d) n ok in
+    omega (cancel d (inv d) (times n (inv d)) m ok omega)
+
+evaluate : (a b : XY) (m : ℕ) → Fin a → Fin b → Edge a b m →
+    sum a b ≡ line a b.x m
+evaluate a b m h k e =
+    let left = not_inf a h in
+    let right = not_inf b k in
+    let x = a.x in
+    let y = a.y in
+    let d = minus b.x x in
+    let shift = lift (d + x) b.x m omega in
+    elim (eq-zero-or-pos d) [
+        inr nz ↦
+            let slope = resolve m d (minus b.y y) e.0 nz omega omega in
+            grind_qf
+      | inl same ↦
+            let ysame : b.y ≡ y = grind_qf in
+            let msq : (3 * x * x) % p ≡ (2 * m * y) % p = grind_qf in
+            let ne : y ≡ 0 → ⊥ = λ z.
+                let xx = cancel 3 (inv 3) (x * x) 0 (inverse 3 omega omega) grind_qf in
+                let f = lift (x * x) 0 x xx in
+                absurd grind_qf in
+            let nz = product 2 y omega omega grind_qf h.1 in
+            let q = resolve m (times 2 y) (times 3 (sq x)) e.0 nz omega
+                (omega (mul-mod-mod 3 (x * x) p, mul-mod-mod m (2 * y) p)) in
+            grind_qf
+    ]
+
+triangle : (a b s : XY) (m : ℕ) → Fin a → Fin b → Edge a b m → Out a b m s → sum a b ≡ s
+triangle a b s m h k e o =
+    let q = draw a b m h k e in
+    let x : (line a b.x m).x ≡ s.x = omega in
+    evaluate a b m h k e ∙ grind_qf
+
+vertical_sum : (a b : XY) → Fin a → Fin b → Opp a b → sum a b ≡ infinity
+vertical_sum a b u v e = grind_qf (not_inf a u, not_inf b v)
+
+pub commute : (a b : XY) → Valid a → Valid b → sum a b ≡ sum b a
+commute a b h k =
+    let step : inf a ≡ false → inf b ≡ false → sum a b ≡ sum b a = λ l r.
+        let u = finite a h l in
+        let v = finite b k r in
+        elim (choose a b u v) [
+            inl e ↦ vertical_sum a b u v e ∙ sym (vertical_sum b a v u (omega, omega))
+          | inr pair ↦
+                let m = pair.0 in
+                let e = pair.1 in
+                let o = draw a b m u v e in
+                evaluate a b m u v e ∙ sym (triangle b a (line a b.x m) m v u (flip a b m e)
+                    (o.0, omega, omega))
+        ] in
+    grind_qf
+
+-- The reflected line through S=A+B and -B also passes through -A.
+undo : (a b c s : XY) (m : ℕ) → Fin a → Fin b → Fin c → Opp b c →
+    Edge a b m → Out a b m s → sum s c ≡ a
+undo a b c s m u v w opp e o =
+    let n = minus 0 m in
+    let neg = lift (n + m) 0 in
+    let yy = lift (b.y + c.y) 0 m opp.1 in
+    let h = lift (s.x + a.x + b.x) (m * m) in
+    let r = lift (s.y + a.y + m * s.x) (m * a.x) m o.2 in
+    let sqn : sq n ≡ sq m = omega (neg n omega, neg m omega) in
+    let edge : Edge s c n =
+        (omega, grind_qf (neg b.x omega, neg s.x omega),
+         grind_qf (neg (s.y + c.y) omega, h s.x o.1, h a.x o.1)) in
+    triangle s c a n o.0 w edge (u, omega, omega (neg a.x omega, neg s.x omega))
+
+cancel_pair : (a b c : XY) → Fin a → Fin b → Fin c → Opp b c → sum (sum a b) c ≡ a
+cancel_pair a b c u v w opp =
+    elim (choose a b u v) [
+        inl e ↦
+            let eq : a ≡ c = grind_qf in
+            ap (λ x. sum x c) (vertical_sum a b u v e) ∙ sym eq
+      | inr pair ↦
+            ap (λ x. sum x c) (evaluate a b pair.0 u v pair.1)
+            ∙ undo a b c (line a b.x pair.0) pair.0 u v w opp pair.1 (draw a b pair.0 u v pair.1)
+    ]
+
+-- For distinct slopes l through B,A and m through B,C, let
+-- d = (Ax-Cx)/(l-m). The two slopes needed in the next additions
+-- are d-l and d-m. Bridge states the equation without division.
+-- The collinear case is handled separately in straight.
+abbrev Bridge : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+Bridge x z l m d = (d * l + z) % p ≡ (d * m + x) % p
+
+-- Subtract the two cubic balances. The cross product avoids division
+-- until the two first slopes are known to differ.
+crossing : (a b c s : XY) (l m : ℕ) → Edge b a l → Edge b c m → Out b a l s →
+    let x = a.x in
+    let z = c.x in
+    let t = b.x in
+    let y = b.y in
+    (x * s.x + z * z + (l * t + m * t) * m + (l * z + m * z + 2 * y) * l) % p ≡
+    (z * s.x + x * z + (l * t + m * t) * l + (l * z + m * z + 2 * y) * m) % p
+crossing a b c s l m e f o =
+    let h = lift (s.x + b.x + a.x) (l * l) in
+    let u = lift (b.y + l * a.x) (a.y + l * b.x) l e.1 in
+    let v = lift (b.y + m * c.x) (c.y + m * b.x) m f.1 in
+    omega (h a.x o.1, h c.x o.1)
+
+secant : (a b c s : XY) (l m d n : ℕ) → Edge b a l → Edge b c m → Out b a l s →
+    0 < minus l m → Bridge a.x c.x l m d → plus n l ≡ d →
+    (s.y + n * c.x) % p ≡ (c.y + n * s.x) % p
+secant a b c s l m d n e f o nz bridge h =
+    let k = minus l m in
+    let cr = crossing a b c s l m e f o in
+    let j = lift (d * l + c.x) (d * m + a.x) in
+    let p1 = j s.x bridge in
+    let p2 = j c.x bridge in
+    let left = d * s.x + l * c.x + m * c.x + 2 * b.y in
+    let right = d * c.x + l * b.x + m * b.x in
+    let q = lift (k + m) l right omega in
+    let q1 = lift (k + m) l left omega in
+    let z = cancel k (inv k) left right (inverse k nz omega) omega in
+    omega (lift (n + l) d s.x omega, lift (n + l) d c.x omega)
+
+next_edge : (a b c s : XY) (l m d n : ℕ) → Fin c → Edge b a l → Edge b c m →
+    Out b a l s → 0 < minus l m → Bridge a.x c.x l m d → plus n l ≡ d → n < p →
+    Edge s c n
+next_edge a b c s l m d n w e f o nz bridge h hn =
+    let lin = secant a b c s l m d n e f o nz bridge h in
+    let u = s.x in
+    let z = c.x in
+    let k = minus z u in
+    let r = lift (s.y + n * z) (c.y + n * u) n lin in
+    (hn, lin, elim (eq-zero-or-pos k) [
+        inr pos ↦
+            let p1 = lift (k + u) z n omega in
+            let bal = chord_balance u s.y z c.y k n o.0.2 w.2 omega omega (inverse k pos omega) in
+            omega
+      | inl eq ↦
+            let sx : u ≡ z = omega in
+            let sy : s.y ≡ c.y = grind_qf in
+            let two : (2 * c.y + l * z + m * b.x) % p ≡ (l * b.x + m * z) % p = grind_qf in
+            let j = lift (d * l + z) (d * m + a.x) in
+            let val = lift (2 * c.y + l * z + m * b.x) (l * b.x + m * z) d two in
+            let shift = lift (n + l) d (2 * c.y) omega in
+            let r1 = lift (s.x + b.x + a.x) (l * l) in
+            let r2 = lift (s.y + b.y + l * s.x) (l * b.x) l o.2 in
+            let r3 = lift (b.y + l * a.x) (a.y + l * b.x) l e.1 in
+            let a1 : (2 * n * c.y) % p ≡ (3 * z * z) % p =
+                omega (j z bridge, j b.x bridge, r1 b.x o.1, r1 a.x o.1, r1 z o.1, ap (λ q. l * q) sy, ap (λ q. l * l * q) sx, ap (λ q. b.x * q) sx, ap (λ q. a.x * q) sx, ap (λ q. z * q) sx) in
+            grind_qf only (a1, sx, sy)
+    ])
+
+horizontal : (a b c s r : XY) (l m d n : ℕ) → Out b a l s → Out c s n r →
+    Bridge a.x c.x l m d → plus n l ≡ d →
+    (r.x + d * l + d * m) % p ≡ (d * d + b.x) % p
+horizontal a b c s r l m d n q t bridge h =
+    let u = lift (n + l) d in
+    omega (u d omega, u n omega, u l omega)
+
+meet : (a b c s t r v : XY) (l m d n o : ℕ) → Edge b a l → Edge b c m →
+    Out b a l s → Out b c m t → Out c s n r → Out a t o v →
+    Bridge a.x c.x l m d → plus n l ≡ d → plus o m ≡ d → r ≡ v
+meet a b c s t r v l m d n o e f j k h i bridge p1 p2 =
+    let x = horizontal a b c s r l m d n j h bridge p1 in
+    let y = horizontal c b a t v m l d o k i (sym bridge) p2 in
+    let eq : r.x ≡ v.x = omega in
+    let left = lift (n + l) d in
+    let right = lift (o + m) d in
+    let hi = lift (r.x + d * l + d * m) (d * d + b.x) in
+    let mid = lift (d * l + c.x) (d * m + a.x) in
+    let ey : r.y ≡ v.y = omega (left r.x omega, left c.x omega, right r.x omega,
+        right a.x omega, ap (λ q. o * q) eq, hi l x, hi m x, mid l bridge, mid m bridge, mid d bridge) in
+    grind_qf only (eq, ey)
+
+oblique : (a b c s t : XY) (l m : ℕ) → Fin a → Fin c → Edge b a l → Edge b c m →
+    Out b a l s → Out b c m t → 0 < minus l m → sum c s ≡ sum a t
+oblique a b c s t l m u w e f j k nz =
+    let h = minus l m in
+    let d = times (minus a.x c.x) (inv h) in
+    let q = divide h (inv h) (minus a.x c.x) (inverse h nz omega) in
+    let bridge : Bridge a.x c.x l m d = omega (lift (h + m) l d omega) in
+    let n = minus d l in
+    let o = minus d m in
+    let a1 = next_edge a b c s l m d n w e f j nz bridge omega omega in
+    let a2 = next_edge c b a t m l d o u f e k omega (sym bridge) omega omega in
+    let b1 = flip s c n a1 in
+    let b2 = flip t a o a2 in
+    evaluate c s n w j.0 b1 ∙
+        meet a b c s t (line c s.x n) (line a t.x o) l m d n o e f j k
+            (draw c s n w j.0 b1) (draw a t o u k.0 b2) bridge omega omega ∙
+        sym (evaluate a t o u k.0 b2)
+
+straight : (a b c s t : XY) (l : ℕ) → Fin a → Fin c → Edge b a l → Edge b c l →
+    Out b a l s → Out b c l t → sum c s ≡ sum a t
+straight a b c s t l u w e f j k =
+    elim (eq-zero-or-pos (minus a.x c.x)) [
+        inl same ↦
+            let ac : a ≡ c = grind_qf in
+            let st : s ≡ t = grind_qf in
+            grind_qf only (ac, st)
+      | inr nz ↦
+            let d = minus a.x c.x in
+            let h = crossing a b c s l l e f j in
+            let r = lift (d + c.x) a.x in
+            let z = cancel d (inv d) s.x c.x (inverse d nz omega)
+                (omega (r s.x omega, r c.x omega)) in
+            let cs : Opp c s = (omega, grind_qf) in
+            let at : Opp a t = (omega, grind_qf) in
+            vertical_sum c s w j.0 cs ∙ sym (vertical_sum a t u k.0 at)
+    ]
+
+rotate : (a b c : XY) → Fin a → Fin b → Fin c → sum c (sum b a) ≡ sum a (sum b c)
+rotate a b c u v w =
+    elim (choose b a v u) [
+        inl opp ↦
+            let right = elim_right b c a v w u opp in
+            let left = vertical_sum b a v u opp in
+            grind_qf
+      | inr first ↦ elim (choose b c v w) [
+            inl opp ↦
+                let left = elim_right b a c v u w opp in
+                let right = vertical_sum b c v w opp in
+                grind_qf
+          | inr second ↦
+                let l = first.0 in
+                let m = second.0 in
+                let e = first.1 in
+                let f = second.1 in
+                let j = draw b a l v u e in
+                let k = draw b c m v w f in
+                let s = line b a.x l in
+                let t = line b c.x m in
+                let proof : sum c s ≡ sum a t = elim (eq-zero-or-pos (minus l m)) [
+                    inl same ↦
+                        let eq : m ≡ l = omega in
+                        straight a b c s t l u w e grind_qf j grind_qf
+                  | inr nz ↦ oblique a b c s t l m u w e f j k nz
+                ] in
+                ap (sum c) (evaluate b a l v u e) ∙ proof ∙ ap (sum a) (sym (evaluate b c m v w f))
+        ]
+    ]
+  where
+    valid : (x : XY) → Fin x → Valid x
+    valid x h = (h.0, h.1, grind_qf (mod-mul-mod (x.x * x.x) x.x p))
+    elim_right : (b a c : XY) → Fin b → Fin a → Fin c → Opp b c → sum c (sum b a) ≡ a
+    elim_right b a c v u w opp =
+        let h = valid a u in
+        let k = valid b v in
+        ap (sum c) (commute b a k h) ∙ commute c (sum a b) (valid c w) (sum_valid a b h k)
+            ∙ cancel_pair a b c u v w opp
+
+pub assoc : (a b c : XY) → Valid a → Valid b → Valid c →
+    sum (sum a b) c ≡ sum a (sum b c)
+assoc a b c h k j =
+    let step : inf a ≡ false → inf b ≡ false → inf c ≡ false →
+            sum (sum a b) c ≡ sum a (sum b c) = λ x y z.
+        commute (sum a b) c (sum_valid a b h k) j ∙ ap (sum c) (commute a b h k)
+            ∙ rotate a b c (finite a h x) (finite b k y) (finite c j z) in
+    grind_qf
+
+-- A zero sum of finite points forces equal x and opposite y.
+pub zero_sum : (a b : XY) → Valid a → Valid b → inf a ≡ false → inf b ≡ false →
+    inf (sum a b) ≡ true → (a.x ≡ b.x) × ((a.y + b.y) % p ≡ 0)
+zero_sum a b h k l r z =
+    let u = finite a h l in
+    let v = finite b k r in
+    elim (choose a b u v) [
+        inl e ↦ e
+      | inr pair ↦
+            let e = evaluate a b pair.0 u v pair.1 in
+            let t = not_inf (line a b.x pair.0) (draw a b pair.0 u v pair.1).0 in
+            absurd (grind_qf only (z, e, t))
+    ]

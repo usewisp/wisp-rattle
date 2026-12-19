@@ -1,0 +1,9 @@
+Order.cover: x ≤ n -> x ≤ suc n
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `x` = 1. It read 2 hypotheses about numbers. It passed over 4 in reach that it does not read. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> g1/proofs/Order.antt:73:43
+   |
+73 | cover zero f P good inj x pos le = absurd omega
+   |                                           ^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors; to give `omega` a list here, put the call in parentheses, `(omega …)`
+
+found 1 error

@@ -1,0 +1,160 @@
+2fa3d63ab1000001 -> 2fa3d63ab1000000
+error: `main` has goals that its tactic doesn't prove
+  --> compare/src/main.rt:58:1
+   |
+58 | fn main() {
+   | ^
+    given loop-x : main-loop-x → Type κ
+    given loop-j : main-loop-j → Type κ
+    given loop-j-2 : main-loop-j-2 → Type κ
+    given loop-j-3 : main-loop-j-3 → Type κ
+    given loop-j-4 : main-loop-j-4 → Type κ
+    given loop-j-5 : main-loop-j-5 → Type κ
+    given loop-j-6 : main-loop-j-6 → Type κ
+    given loop-j-7 : main-loop-j-7 → Type κ
+      -- main-loop-x is { this-call : ThisCall; args : { }; count : List ℕ; for-counter : ℕ; for-counter-initial : ℕ; for-end : ℕ; target : Target; }
+      -- main-loop-j is { this-call : ThisCall; args : { }; count : List ℕ; for-counter : ℕ; for-end : ℕ; a : Affine-Value; b : Affine-Value; m : Fr-Value; n : Fr-Value; v : List Fr-Value; v-initial : List Fr-Value; j : ℕ; j-initial : ℕ; j-end : ℕ; target : Target; }
+      -- main-loop-j-2 is { this-call : ThisCall; args : { }; count : List ℕ; for-counter : ℕ; for-end : ℕ; a : Affine-Value; b : Affine-Value; m : Fr-Value; n : Fr-Value; v : List Fr-Value; s : List Fr-Value; t : List Fr-Value; u : List Fr-Value; j : ℕ; j-initial : ℕ; j-end : ℕ; target : Target; }
+      -- main-loop-j-3 is { this-call : ThisCall; args : { }; count : List ℕ; for-counter : ℕ; for-end : ℕ; a : Affine-Value; b : Affine-Value; m : Fr-Value; n : Fr-Value; v : List Fr-Value; s : List Fr-Value; t : List Fr-Value; u : List Fr-Value; j : ℕ; j-initial : ℕ; j-end : ℕ; target : Target; }
+      -- main-loop-j-4 is { this-call : ThisCall; args : { }; count : List ℕ; for-counter : ℕ; for-end : ℕ; a : Affine-Value; b : Affine-Value; m : Fr-Value; n : Fr-Value; v : List Fr-Value; s : List Fr-Value; t : List Fr-Value; u : List Fr-Value; j : ℕ; j-initial : ℕ; j-end : ℕ; target : Target; }
+      -- main-loop-j-5 is { this-call : ThisCall; args : { }; count : List ℕ; for-counter : ℕ; for-end : ℕ; a : Affine-Value; b : Affine-Value; m : Fr-Value; n : Fr-Value; v : List Fr-Value; s : List Fr-Value; t : List Fr-Value; u : List Fr-Value; w : Fr-Value; all : vec-Vec-Value Fr-Value alloc-Global-Value; j : ℕ; j-initial : ℕ; j-end : ℕ; target : Target; }
+      -- main-loop-j-6 is { this-call : ThisCall; args : { }; count : List ℕ; for-counter : ℕ; for-end : ℕ; a : Affine-Value; b : Affine-Value; m : Fr-Value; n : Fr-Value; v : List Fr-Value; s : List Fr-Value; t : List Fr-Value; u : List Fr-Value; all : vec-Vec-Value Fr-Value alloc-Global-Value; coeff : vec-Vec-Value Fr-Value alloc-Global-Value; odd : vec-Vec-Value Fr-Value alloc-Global-Value; j : ℕ; j-initial : ℕ; j-end : ℕ; target : Target; }
+      -- main-loop-j-7 is { this-call : ThisCall; args : { }; count : List ℕ; for-counter : ℕ; for-end : ℕ; a : Affine-Value; b : Affine-Value; m : Fr-Value; n : Fr-Value; v : List Fr-Value; s : List Fr-Value; t : List Fr-Value; u : List Fr-Value; all : vec-Vec-Value Fr-Value alloc-Global-Value; coeff : vec-Vec-Value Fr-Value alloc-Global-Value; odd : vec-Vec-Value Fr-Value alloc-Global-Value; j : ℕ; j-initial : ℕ; j-end : ℕ; target : Target; }
+      -- each loop's invariant is ⊤ until Invariants.antt gives these
+      this-call : ThisCall
+      lock_limit : main-lock_limit ≤ this-call.lock_limit
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      enter_main : { result : ⊤; }
+      stdin : { result : io-input-Stdin-Value; }
+      borrow-read_exact : { new : List ℕ; }
+      borrow-read_exact-2 : { new : io-input-Stdin-Value; }
+      read_exact : { result : result-Result-Value ⊤ io-error-Error-Value; ensures : { value : ⟦read_exact_gives self.old buffer.old buffer.new result self.new⟧ where self = { old = stdin.result; new = borrow-read_exact-2.new; }, buffer = { old = replicate 4 0; new = borrow-read_exact.new; }, result = read_exact.result; }; }
+      ranges-returned-count : { count-length : length borrow-read_exact.new ≡ 4; count-items : EachItem ℕ (λ item. item < (2 ^ 8)) borrow-read_exact.new; }
+      unwrap : { result : ⊤; ensures : { value : ⟦holds self result⟧ where self = read_exact.result, result = unwrap.result; }; }
+      drop-value : ⟦dropped self⟧ where self = borrow-read_exact-2.new
+      from_le_bytes : { result : ℕ; ensures : { value : ⟦(result ≡ specs.bits.of_little_endian bytes) × (specs.bits.little_endian $bytes result ≡ bytes)⟧ where bytes = borrow-read_exact.new, result = from_le_bytes.result; }; range : from_le_bytes.result < (2 ^ 32); }
+      loop-x : { for-counter : ℕ; is-between : loop-x.for-counter ≤ from_le_bytes.result; invariant : ⊤; }
+      ranges-loop-x : { for-counter : loop-x.for-counter < (2 ^ 32); }
+      loop-x-test : { is : loop-x.for-counter < from_le_bytes.result; }
+      base-x : { result : Fq-Value; }
+      base-y : { result : Fq-Value; }
+      add : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.plus a b⟧ where a = base-x.result, b = base-y.result, result = add.result; }; }
+      emit : { result : ⊤; }
+      sub : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.minus a b⟧ where a = base-x.result, b = base-y.result, result = sub.result; }; }
+      emit-2 : { result : ⊤; }
+      neg : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.minus 0 a⟧ where a = base-x.result, result = neg.result; }; }
+      emit-3 : { result : ⊤; }
+      mul : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = base-x.result, b = base-y.result, result = mul.result; }; }
+      emit-4 : { result : ⊤; }
+      square : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = base-x.result, result = square.result; }; }
+      emit-5 : { result : ⊤; }
+      fermat : { result : Fq-Value; ensures : { value : ⟦(result ≡ specs.inv x) × (0 < x → x < specs.p → specs.times x result ≡ 1)⟧ where x = base-x.result, result = fermat.result; }; }
+      emit-6 : { result : ⊤; }
+      read32 : { result : List ℕ; range-length : length read32.result ≡ 32; range-items : EachItem ℕ (λ item. item < (2 ^ 8)) read32.result; }
+      from_be_bytes_mod_order : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.big bytes % specs.p⟧ where bytes = read32.result, result = from_be_bytes_mod_order.result; }; }
+      emit-7 : { result : ⊤; }
+      point-p : { result : Point-Value; }
+      point-q : { result : Point-Value; }
+      to_affine-a : { result : Affine-Value; ensures : { value : ⟦result ≡ a⟧ where a = point-p.result, result = to_affine-a.result; }; }
+      to_affine-b : { result : Affine-Value; ensures : { value : ⟦result ≡ a⟧ where a = point-q.result, result = to_affine-b.result; }; }
+      coordinates : { result : ⊤; }
+      coordinates-2 : { result : ⊤; }
+      double : { result : Point-Value; ensures : { value : ⟦result ≡ specs.tangent p⟧ where p = point-p.result, result = double.result; }; }
+      to_affine : { result : Affine-Value; ensures : { value : ⟦result ≡ a⟧ where a = double.result, result = to_affine.result; }; }
+      coordinates-3 : { result : ⊤; }
+      add-2 : { result : Point-Value; ensures : { value : ⟦result ≡ specs.sum p q⟧ where p = point-p.result, q = point-q.result, result = add-2.result; }; }
+      to_affine-2 : { result : Affine-Value; ensures : { value : ⟦result ≡ a⟧ where a = add-2.result, result = to_affine-2.result; }; }
+      coordinates-4 : { result : ⊤; }
+      add_mixed : { result : Point-Value; ensures : { value : ⟦result ≡ specs.sum p b⟧ where p = point-p.result, b = to_affine-b.result, result = add_mixed.result; }; }
+      to_affine-3 : { result : Affine-Value; ensures : { value : ⟦result ≡ a⟧ where a = add_mixed.result, result = to_affine-3.result; }; }
+      coordinates-5 : { result : ⊤; }
+      raw : { result : Jacobian-Value; }
+      fast_double : { result : Jacobian-Value; ensures : { value : ⟦(result ≡ specs.dbl a) × (specs.Ready a → specs.norm result ≡ specs.tangent (specs.norm a))⟧ where a = raw.result, result = fast_double.result; }; }
+      check_fast : { result : ⊤; }
+      raw-2 : { result : Jacobian-Value; }
+      fast_mixed : { result : Jacobian-Value; ensures : { value : ⟦(result ≡ specs.mixed a b) × (specs.Ready a → b.x < specs.p → b.y < specs.p → specs.norm result ≡ specs.sum (specs.norm a) b)⟧ where a = raw-2.result, b = to_affine-b.result, result = fast_mixed.result; }; }
+      check_fast-2 : { result : ⊤; }
+      raw-3 : { result : Jacobian-Value; }
+      raw-4 : { result : Jacobian-Value; }
+      fast_add : { result : Jacobian-Value; ensures : { value : ⟦(result ≡ specs.both a b) × (specs.Ready a → specs.Ready b → specs.norm result ≡ specs.sum (specs.norm a) (specs.norm b))⟧ where a = raw-3.result, b = raw-4.result, result = fast_add.result; }; }
+      check_fast-3 : { result : ⊤; }
+      scalar-m : { result : Fr-Value; }
+      scalar-n : { result : Fr-Value; }
+      scalar_mul : { result : Point-Value; ensures : { value : ⟦result ≡ specs.multiple 256 n a⟧ where a = to_affine-a.result, n = scalar-m.result, result = scalar_mul.result; }; }
+      to_affine-4 : { result : Affine-Value; ensures : { value : ⟦result ≡ a⟧ where a = scalar_mul.result, result = to_affine-4.result; }; }
+      coordinates-6 : { result : ⊤; }
+      msm : { result : Point-Value; ensures : { value : ⟦result ≡ specs.fold N bases.now scalars.now⟧ where bases = { now = to_affine-a.result ∷ (to_affine-b.result ∷ []); }, scalars = { now = scalar-m.result ∷ (scalar-n.result ∷ []); }, result = msm.result; }; }
+      to_affine-5 : { result : Affine-Value; ensures : { value : ⟦result ≡ a⟧ where a = msm.result, result = to_affine-5.result; }; }
+      coordinates-7 : { result : ⊤; }
+      zero : { result : Fr-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      loop-j : { v : List Fr-Value; j : ℕ; is-between : loop-j.j ≤ 16; invariant : ⊤; }
+      ranges-loop-j : { v-length : length loop-j.v ≡ 16; j : loop-j.j < (address_space target); }
+      loop-j-test : { is : 16 ≤ loop-j.j; }
+      check_bound-2 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 0, len = 16; }; }
+      element-v : { value : Fr-Value; is : get_elem? loop-j.v 0 ≡ Some element-v.value; }
+      check_bound-3 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 1, len = 16; }; }
+      element-v-2 : { value : Fr-Value; is : get_elem? loop-j.v 1 ≡ Some element-v-2.value; }
+      check_bound-4 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 2, len = 16; }; }
+      element-v-3 : { value : Fr-Value; is : get_elem? loop-j.v 2 ≡ Some element-v-3.value; }
+      butterfly-lo : { result : TupleOf (cons Fr-Value (cons Fr-Value nil)); ensures : { value : ⟦(result.0 ≡ plus u (times v w)) × (result.1 ≡ minus u (times v w)) × (result.1 ≡ plus u (times v (minus 0 (w % specs.modulus))))⟧ where u = element-v.value, v = element-v-2.value, w = element-v-3.value, result = butterfly-lo.result; }; }
+      emit_fr : { result : ⊤; }
+      emit_fr-2 : { result : ⊤; }
+      check_bound-5 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 0, len = 16; }; }
+      check_bound-6 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 1, len = 16; }; }
+      fft2-s : { result : List Fr-Value; ensures : { value : ⟦result ≡ specs.transform 1 specs.w2 (a ∷ b ∷ [])⟧ where a = element-v.value, b = element-v-2.value, result = fft2-s.result; }; range-length; }
+      check_bound-7 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 0, len = 16; }; }
+      check_bound-8 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 1, len = 16; }; }
+      check_bound-9 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 2, len = 16; }; }
+      check_bound-10 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 3, len = 16; }; }
+      element-v-4 : { value : Fr-Value; is : get_elem? loop-j.v 3 ≡ Some element-v-4.value; }
+      fft4-t : { result : List Fr-Value; ensures : { value : ⟦result ≡ specs.transform 2 specs.w4 (a ∷ b ∷ c ∷ d ∷ [])⟧ where a = element-v.value, b = element-v-2.value, c = element-v-3.value, d = element-v-4.value, result = fft4-t.result; }; range-length; }
+      check_bound-11 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 0, len = 16; }; }
+      check_bound-12 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 1, len = 16; }; }
+      check_bound-13 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 2, len = 16; }; }
+      check_bound-14 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 3, len = 16; }; }
+      check_bound-15 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 4, len = 16; }; }
+      element-v-5 : { value : Fr-Value; is : get_elem? loop-j.v 4 ≡ Some element-v-5.value; }
+      check_bound-16 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 5, len = 16; }; }
+      element-v-6 : { value : Fr-Value; is : get_elem? loop-j.v 5 ≡ Some element-v-6.value; }
+      check_bound-17 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 6, len = 16; }; }
+      element-v-7 : { value : Fr-Value; is : get_elem? loop-j.v 6 ≡ Some element-v-7.value; }
+      check_bound-18 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 7, len = 16; }; }
+      element-v-8 : { value : Fr-Value; is : get_elem? loop-j.v 7 ≡ Some element-v-8.value; }
+      fft8-u : { result : List Fr-Value; ensures : { value : ⟦result ≡ specs.transform 3 specs.w8 (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ [])⟧ where a = element-v.value, b = element-v-2.value, c = element-v-3.value, d = element-v-4.value, e = element-v-5.value, f = element-v-6.value, g = element-v-7.value, h = element-v-8.value, result = fft8-u.result; }; range-length; }
+      loop-j-2 : { j : ℕ; is-between : loop-j-2.j ≤ 2; invariant : ⊤; }
+      ranges-loop-j-2 : { j : loop-j-2.j < (address_space target); }
+      loop-j-2-test : { is : 2 ≤ loop-j-2.j; }
+      loop-j-3 : { j : ℕ; is-between : loop-j-3.j ≤ 4; invariant : ⊤; }
+      ranges-loop-j-3 : { j : loop-j-3.j < (address_space target); }
+      loop-j-3-test : { is : 4 ≤ loop-j-3.j; }
+      loop-j-4 : { j : ℕ; is-between : loop-j-4.j ≤ 8; invariant : ⊤; }
+      ranges-loop-j-4 : { j : loop-j-4.j < (address_space target); }
+      loop-j-4-test : { is : 8 ≤ loop-j-4.j; }
+      from_words_mod_order-w : { result : Fr-Value; ensures : { value : ⟦result ≡ words % specs.p⟧ where words = Words-make-Words 12760115869041182219 11055769604441701272 2048662040769024140 2380201477744082766, result = from_words_mod_order-w.result; }; }
+      fft-all : { result : vec-Vec-Value Fr-Value alloc-Global-Value; ensures : { value : ⟦(length result ≡ length a.now) × specs.Prefix result (specs.values a.now k 0 1 w) (length a.now)⟧ where a = { now = loop-j.v; }, k = 4, w = from_words_mod_order-w.result, result = fft-all.result; }; range-facts : vec-Vec-facts Fr-Value alloc-Global-Value target (λ item. NoFact) (λ item. NoFact) fft-all.result; }
+      loop-j-5 : { j : ℕ; is-between : loop-j-5.j ≤ 16; invariant : ⊤; }
+      ranges-loop-j-5 : { j : loop-j-5.j < (address_space target); }
+      loop-j-5-test : { is : 16 ≤ loop-j-5.j; }
+      from_words_mod_order-iw : { result : Fr-Value; ensures : { value : ⟦result ≡ words % specs.p⟧ where words = Words-make-Words 13284055284465281246 8400705551414080382 3169555482934510263 208306529119852224, result = from_words_mod_order-iw.result; }; }
+      from_words_mod_order-scale : { result : Fr-Value; ensures : { value : ⟦result ≡ words % specs.p⟧ where words = Words-make-Words 3432822888552464384 6174621748170709384 2074823912858403543 3269060875127784999, result = from_words_mod_order-scale.result; }; }
+      from_words_mod_order-inc : { result : Fr-Value; ensures : { value : ⟦result ≡ words % specs.p⟧ where words = Words-make-Words 4534364320199676624 11247974383505828637 10842451344304943785 704024743550620626, result = from_words_mod_order-inc.result; }; }
+    goal inverse-coeff-requires, line 106 : ⟦specs.Plan k (length a.now) w iw scale⟧ where a = { now = loop-j.v; }, k = 4, w = from_words_mod_order-w.result, iw = from_words_mod_order-iw.result, scale = from_words_mod_order-scale.result
+      inverse-coeff : { result : vec-Vec-Value Fr-Value alloc-Global-Value; ensures : { value : ⟦specs.Inverse a.now k iw scale result⟧ where a = { now = loop-j.v; }, k = 4, iw = from_words_mod_order-iw.result, scale = from_words_mod_order-scale.result, result = inverse-coeff.result; }; range-facts; }
+    goal odd_coset-odd-requires, line 107 : ⟦specs.Plan k (length a.now) w iw scale × specs.Offset k w inc⟧ where a = { now = loop-j.v; }, k = 4, w = from_words_mod_order-w.result, iw = from_words_mod_order-iw.result, scale = from_words_mod_order-scale.result, inc = from_words_mod_order-inc.result
+    give those in proofs/Invariants.antt, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod invariants ⦃this_target : ThisTarget⦄ where
+      from Rattle.compare.crate.given use main-given
+      abbrev pub main {𝓁} : main-given {𝓁, _}
+      main = record { loop-x = ..; loop-j = ..; loop-j-2 = ..; loop-j-3 = ..; loop-j-4 = ..; loop-j-5 = ..; loop-j-6 = ..; loop-j-7 = ..; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.compare.crate.needs use main-inverse-coeff-requires-goal
+      pub main-inverse-coeff-requires {𝓁} : main-inverse-coeff-requires-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      main-inverse-coeff-requires known = grind_qf
+
+found 1 error

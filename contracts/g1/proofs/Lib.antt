@@ -1,3 +1,9 @@
+pub mod Group
+pub mod Window
+pub mod Order
+pub mod Certificate
+pub mod Scale
+pub mod Law
 pub mod Curve
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
@@ -46,3 +52,15 @@ pub pow_bits-loop-i-preserved {𝓁} : needs.pow_bits-loop-i-preserved-goal {�
 pow_bits-loop-i-preserved k =
     let step = advance {bs = k.args.bits} {i = k.loop-i.i} {b = k.element-bits.value} k.element-bits.is in
     grind_qf (step k.args.x)
+
+pub fermat-returns {𝓁} : needs.fermat-returns-goal {𝓁}
+fermat-returns k = (grind_qf, λ pos lt. grind_qf (Curve.inverse k.args.x pos lt))
+
+pub fast_double-returns {𝓁} : needs.fast_double-returns-goal {𝓁}
+fast_double-returns k = (grind_qf, λ h. grind_qf (Law.doubling k.args.a h.0 h.1 h.2))
+
+pub fast_mixed-returns {𝓁} : needs.fast_mixed-returns-goal {𝓁}
+fast_mixed-returns k = (grind_qf, λ h x y. grind_qf (Law.mixed_law k.args.a k.args.b h x y))
+
+pub fast_add-returns {𝓁} : needs.fast_add-returns-goal {𝓁}
+fast_add-returns k = (grind_qf, λ h j. grind_qf (Law.add_law k.args.a k.args.b h j))

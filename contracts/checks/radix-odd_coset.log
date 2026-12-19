@@ -1,0 +1,11 @@
+twist(&coeff, inc) -> twist(&coeff, w)
+error: as printed, the two types differ only where one has `k.args.inc` (expected), right after `Prefix k.twist-shifted.result (shift k.deref.result.now`, and the other has `k.args.w` (found)
+   --> radix/proofs/Lib.antt:187:65
+    |
+187 |         let e = shift_eval k.deref.result.now b a.k a.inc 0 1 x h omega grind_qf in
+    |                                                                 ^
+      expected type `Prefix k.twist-shifted.result (shift k.deref.result.now k.args.inc) (length k.deref.result.now)`
+      but this has type `Prefix k.twist-shifted.result (shift k.deref.result.now k.args.w) (length k.deref.result.now)`
+      `length k.deref.result.now` computes no further: `length` matches on `k.deref.result.now`
+
+found 1 error

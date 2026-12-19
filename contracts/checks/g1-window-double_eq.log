@@ -1,0 +1,9 @@
+Window.double_eq: 2 ^ w -> 3 ^ w
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+   --> g1/proofs/Window.antt:430:5
+    |
+430 |     grind_qf (double_eq w a u, pow-suc 2 w, plus n n a u)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `(doubles (suc w) a).x ≡ (copies (3 ^ suc w) a).x`, at `(op (doubles w a) (doubles w a)).x` = `1`, `(copies (3 ^ suc w) a).x` = `0`, `3 ^ suc w` = `3`, `3 ^ w` = `1`, `2 ^ suc w` = `4`, `n` = `2`. It knows nothing more about `copies (3 ^ suc w) a`, `op`, `doubles w a`
+
+found 1 error

@@ -1,0 +1,10 @@
+Order.peel: s (f * b) -> s (f * b + 1)
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `f` = 2, `f * b` = 1, `k` = 1, `f * (k / f)` = 1, `k / f * f` = 1, and 0 for every other atom. These values may be no real counterexample: `omega` takes `f * b` for a number of its own, and may not know how it depends on `f`. It read 12 hypotheses about numbers. 4 of them have no atom in common with the goal, directly or through others, and are not absurd by themselves. It passed over 2 in reach that it does not read. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> g1/proofs/Order.antt:50:50
+   |
+50 |             let large : b ≤ q → ⊥ = λ l. absurd (omega (mul-le-mul_left f l)) in
+   |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+      these don't unfold here, and an `unfolding` line may name them: `pow`
+
+found 1 error

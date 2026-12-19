@@ -1,0 +1,15 @@
+mul(raw[j], scale) -> mul(raw[j], iw)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind`; to give `grind_qf` a list here, put the call in parentheses, `(grind_qf …)`
+   --> radix/proofs/Lib.antt:131:64
+    |
+131 |         j k.mul-deref_mut.result grind_qf k.loop-j.invariant.1 grind_qf in
+    |                                                                ^^^^^^^^
+      `grind_qf` finds no proof, but the goal may hold: it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `All k.borrow-deref_mut.new (λ item. NoFact {𝓁})`, `All k.loop-j.out (λ item. NoFact {𝓁})`, and more: 4. By the other facts alone, the goal fails, where it asks for
+        `k.mul-deref_mut.result ≡ values k.args.a.now k.args.k 0 1 k.args.iw j * k.args.scale % 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      at `values k.args.a.now k.args.k 0 1 k.args.iw j * k.args.scale % 21888242871839275222246405745257275088548364400416034343698204186575808495617` = `0`
+      `values k.args.a.now k.args.k 0 1 k.args.iw j * k.args.scale` = `0`, `k.mul-deref_mut.result` = `1`, `k.loop-j.j` = `0`, `k.args.k` = `0`, `k.args.iw ^ k.loop-j.j` = `0`, `k.args.iw ^ k.loop-j.j % 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      = `0`, `get_elem? k.deref.result.now j` = `some (get_or k.deref.result.now j 0)`, `get_elem? k.deref_mut.result.old k.loop-j.j` = `some k.element-value-2.value`, `length_in {𝓁} Fr-Value k.deref_mut.result.new` = `1`, `length_in {𝓁} Fr-Value k.deref_mut.result.old` = `1`, `k.target.pointer_size` = `bits32`, and 27 more terms
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`, `native.List.replicate`
+      (to paste this, add: from Rattle.alloc.specs.Vec use All; from Rattle.field.contracts use Fr-Value; from RattleLanguage.Target use Target, bits32; from RattleTyping.Ranges use length_in; from RattleTyping.Rules.StatedFacts use NoFact; from native.List use get_elem?; from std.Option use some)
+
+found 1 error

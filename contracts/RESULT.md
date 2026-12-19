@@ -1,6 +1,8 @@
 # Verification record
 
-The [prover arithmetic pass](#prover-arithmetic) adds 47 checked function contracts and a test driver. The [combined build](checks/prover-build.log) passed for all 17 targets. The [open goals](#open-goals) describe the remaining group-law and MSM work.
+The [latest combined build](checks/all-jacobian.log) passed for all 17 targets. See the [Jacobian results](#jacobian-pass), [rejection records](PROVED.md#jacobian-pass) and [remaining work](#open-goals).
+
+The [prover arithmetic pass](#prover-arithmetic) adds 47 checked function contracts and a test driver. The [combined build](checks/prover-build.log) passed for all 17 targets. The later [Jacobian pass](#jacobian-pass) proves the corresponding group and MSM statements.
 
 All 51 earlier contracted Rattle functions in [PROVED.md](PROVED.md) passed, including the 39 from the earlier pass. The table links 59 distinct rejection logs covering those functions and eight supporting theorems. This covers the two earlier passes.
 
@@ -85,7 +87,7 @@ The [proof index](PROVED.md#prover-arithmetic) links the rejected mutations. See
 
 ### G1 scope
 
-[All 11 reference contracts](PROVED.md#g1-reference) passed and rejected their mutations. The affine specification uses inv(x) = x^(q−2) mod q. The loop proof uses exponent addition and reduction, and the fixed bits check against q−2. These function contracts need no premise about inversion or primality. [Separate lemmas](PROVED.md#curve-lemmas) prove identity, inverse-point cancellation and doubling inside addition. The coordinate recovery and closure lemmas require d·inv(d) = 1 for the relevant denominator d. They use modular polynomial equalities, including elimination of the line equation from the cubic. No unconditional field inverse theorem is claimed. The reference handles every input triple by its affine model, with (0,0) for infinity.
+[All 11 reference contracts](PROVED.md#g1-reference) passed and rejected their mutations. The affine specification uses inv(x) = x^(q−2) mod q. The loop proof uses exponent addition and reduction, and the fixed bits check against q−2. These function contracts need no premise about inversion or primality. [Separate lemmas](PROVED.md#curve-lemmas) prove identity, inverse-point cancellation and doubling inside addition. The coordinate recovery and closure lemmas require d·inv(d) = 1 for the relevant denominator d. They use modular polynomial equalities, including elimination of the line equation from the cubic. The [later inverse theorem](#jacobian-pass) supplies that premise for every nonzero canonical denominator. The reference handles every input triple by its affine model, with (0,0) for infinity.
 
 ### NTT scope
 
@@ -93,7 +95,7 @@ The [proof index](PROVED.md#prover-arithmetic) links the rejected mutations. See
 
 ### Scalar scope
 
-[All four contracts](PROVED.md#scalar-multiplication-and-msm) passed with rejected mutations. The binary definition counts two copies of the half multiple plus one base when odd. The theorem covers the entire decoded Fr, with no precondition on its bits. The MSM fold covers any const length. Equivalence with a left-associated unary repetition using associativity, and with windowed MSM, remain open.
+[All four contracts](PROVED.md#scalar-multiplication-and-msm) passed with rejected mutations. The binary definition counts two copies of the half multiple plus one base when odd. The theorem covers the entire decoded Fr, with no precondition on its bits. The MSM fold covers any const length. The [window proof](g1/proofs/Window.antt) subsequently established equivalence with unary repetition and signed windows.
 
 ### Prover differential run
 
@@ -109,12 +111,70 @@ Each test generated fresh synthetic field elements by rejection sampling and ran
 
 The [combined build](checks/prover-build.log) succeeded. All 17 theorem files are nonempty. The five executables match their verdicts byte for byte, with no verdict axiom files and no axioms reported. Independent exit checks matched 145 for arithmetic, 151 for example and 168 for transfer. The final differential rerun matched the extended result above. The [index](PROVED.md#prover-arithmetic) links 90 distinct rejected changes covering 47 functional contracts, 42 supporting statements and the test driver's root obligation. Rejection records a failed check, with no claim of a checked counterexample.
 
-### Open goals
+### Earlier goals
 
-The following original goals have remaining work.
+These goals from the previous pass are retained verbatim. The [Jacobian pass](#jacobian-pass) addresses both.
 
 2. `g1`: points in Jacobian or projective form as the prover uses them; prove `double` and `add` (and mixed add if used) correct against an affine specification of the curve group law on y^2 = x^3 + 3, including the exceptional cases (identity, doubling inside add, inverses); prove `to_affine`.
 
 4. `scalar_mul` (double-and-add) against "n times P" in the specification, then a statement for the multi-scalar sum as a fold, proved for the simple reference algorithm; relating the windowed/Pippenger variant to it is a stretch goal.
 
-For G1 the remaining mathematical step is to discharge `times d (inv d) ≡ 1` for every 0 < d < q. There is no formal primality certificate here. The proved reference normalizes Jacobian inputs before arithmetic and uses a power for each division. No proof relates the sibling's inversion-free doubling and addition code to this reference. For scalar multiplication, the specification uses the binary definition of nP. A proof identifying this with a unary fold and proving the windowed algorithm equivalent is open. The tested Rust code remains outside the proofs.
+## Jacobian pass
+
+The [combined build](checks/all-jacobian.log) passed. All 17 targets have nonempty theorem files. All five executables matched their verdicts byte for byte. No axioms were reported and no verdict axiom files were present. The independent exit checks returned 145 for arithmetic, 151 for example and 168 for transfer. See [reproduction](BUILDING.md#jacobian-inverse-transform-and-coset-checks) and the [proof index](PROVED.md#jacobian-pass). The index links 187 distinct rejected changes from this pass. A rejected mutation is a failed proof check. The diagnostic alone does not certify a counterexample.
+
+### Normalization, inversion and closure
+
+The [Rattle code](g1/src/lib.rt) follows the operation order and exceptional branches in the sibling G1 routines. Its contracts give exact output triples for every input, and compare their normalized values to the same tangent and sum as the affine functions. The [scaling proof](g1/proofs/Scale.antt) shows that the line equations after multiplying by Z² and Z³ determine the normalized result uniquely. The inputs for addition have canonical coordinates and reserve the affine sentinel (0,0) for infinity. All canonical triples with Z=0 qualify. Without this distinction (0,0,1) would mean infinity in the reference and a finite point in the fast branches. The [doubling theorem](g1/proofs/Law.antt) needs only canonical coordinates.
+
+The [order proof](g1/proofs/Order.antt) eliminates factors of q−1 from any proposed smaller period of 3. Each factor uses a smaller [certificate](g1/proofs/Certificate.antt), down to 2. The full period, distinct nonzero powers and a finite coverage argument give d·d^(q−2) = 1 modulo q for every 0 < d < q. Modular exponentiation is checked against the power specification. The generator supplies witnesses only. The strengthened fermat contract retains its original power result. [Curve closure](g1/proofs/Curve.antt) now has no reciprocal premise. [Law](g1/proofs/Law.antt) also proves that each fast operation preserves the representation invariant on curve points.
+
+### Signed windows
+
+[Group](g1/proofs/Group.antt) proves associativity, commutativity and cancellation including collinear, tangent, vertical and identity cases. [Window](g1/proofs/Window.antt) proves agreement of binary multiples with unary repetition, then the signed digit identity with an incoming carry, bucket weights via descending suffixes, and the high-to-low combination. It handles the separate sum for scalar one. The definitions of multiple and fold moved unchanged to [G1](g1/specs/Lib.antt) and are re-exported by scalar_mul.
+
+The final theorem `refinement` proves `norm (msm_xyz w n ps ns) ≡ fold n ps ns` for valid bases and any unsigned 256-bit scalars. It uses the fast formulas, including the Z=1 suffix branch. The checked schedules include width three with 86 windows and all seven larger widths selected by the sibling. The theorem takes w as a parameter. Every schedule must have enough windows for the top carry. Zero and identity contributions are inert. The model computes the ordinary signed buckets at every width, including empty windows.
+
+### Transform values
+
+The [inverse contract](radix/specs/Lib.antt) specifies the evaluation at each reciprocal-root power followed by reciprocal-length scaling. The [coset proof](radix/proofs/Lib.antt) shows directly that the output evaluates those coefficients at inc times each forward root power. The caller supplies a checked plan with the two root conditions and both reciprocal identities. The offset squares to the forward root below log size 28, with −1 at log size zero, and equals 25 at log size 28. The 16-point call checks concrete constants. This specifies the inverse DFT values independently of a forward-then-inverse round trip theorem.
+
+### Reference proof elements
+
+[reference](scalar_mul/src/lib.rt) computes five folds from supplied query arrays. The [contract](scalar_mul/specs/Lib.antt) uses G1 and G2 affine specifications. Write Qa, Qb1 and Qb2 for the witness folds, Qc for the private fold and Qh for the H fold. Brackets mean binary scalar multiplication. The last scalar uses Fr negation after multiplication.
+
+```text
+A  = (Qa  + alpha) + [r]delta1
+B1 = (Qb1 + beta1) + [s]delta1
+B  = (Qb2 + beta2) + [s]delta2
+C  = (((Qc + Qh) + [s]A) + [r]B1) + [−(r·s)]delta1
+```
+
+The implementation returns affine A, B and C. It accepts arbitrary const lengths for the three witness queries together, the private query and the H query. G2 arithmetic uses ordered Fq pairs and the power-based reciprocal of the norm. This is an equation in the specified arithmetic, with no assumption that a verifier accepts it.
+
+### Differential checks
+
+The [extended comparison](checks/equation-differential.log) matched 1,024 cases with 108 full field values each. It checks raw X,Y,Z and normalized x,y for all three fast operations, all 16 lanes of inverse and odd coset, and all eight base-field components of A, B and C. It retains the previous tests. The first 100-output run compared different output orders at field 18. Aligning the two drivers fixed that [comparison](checks/jacobian-differential.log). The final executable matched the tested binary byte for byte.
+
+The test uses synthetic data, full-range Fr randomizers and one-term queries with 16-bit witness, private and H scalars. The G2 generator is checked against the twist equation. Cargo forms the same elements with the sibling MSM, point operations and paired normalization. No proof file or external proving material is needed. The separate [window test](checks/windows-differential.log) matched each signed window and the combined result for 1,024 cases each at widths three and five. It also checked a 256-bit binary fold at width three. The first width-five fixture sometimes had only 31 active inputs after filtering. The corrected fixture keeps at least 33 and checks the selected window count.
+
+### Open goals
+
+The following task statements are retained verbatim to distinguish the proved algorithms from the remaining implementation and protocol work. There are no open generated obligations in the accepted builds.
+
+> The windowed multi-scalar multiplication as the prover uses it (bucket/window method in `../groth16/src`): prove it equal to the proved reference fold for a fixed small window first, then general window size if feasible.
+
+The algorithm theorem covers signed Jacobian buckets at the stated schedules. A source-level proof for Cargo would also have to relate packed limb extraction, active-index filtering and dynamic width selection to those digits, show that skipping every window on an empty active list agrees with the model, and verify the batch inversion and linked-list implementation used at widths 10 and above. The two Cargo test drivers are outside the proofs.
+
+> The prover's inverse transform and coset evaluation as used for the quotient polynomial, against the proved NTT specification.
+
+The verified path uses the proved radix transform. The sibling's mutable bit reversal, twiddle table construction, runtime derivation of roots and scale at all sizes and error handling remain outside it. To connect H to a circuit, prove interpolation, the coset product-minus-third-evaluation construction, and the relation between the vanishing polynomial and the H query convention.
+
+> If 1-4 land: a contract for the proof's A, B and C elements in terms of the specifications (the Groth16 prover equation), for the reference path; state precisely what a full "the prover is correct" theorem would still need.
+
+Beyond the checked equations, a full theorem would have to establish all of the following.
+
+* Decode and validate the proving material and witness, including dimensions, subgroup membership, query order, private-slice boundaries and public-signal extraction.
+* Relate the supplied witness to the circuit constraints and the five queries to the same setup and quotient. Establish the required root, field and scalar-order facts.
+* Verify the G2 extension-field and twist group laws, subgroup arithmetic, paired normalization and the remaining optimized paths. Connect both groups to the pairing and prove the verifier equation for a satisfying witness and consistent setup.
+* Relate execution of the actual prover, including parallel window scheduling, failures and serialization, to the reference values and the verifier's input encoding. The existing arithmetic proofs say nothing about randomizer generation, zero knowledge or soundness.

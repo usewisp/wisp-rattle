@@ -1,0 +1,10 @@
+Scale.chord_slope: minus t v -> minus v t
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `t` = 1, `(w + p - u) / p` = 1, `m * times z (minus w u)` = 1, `times m (times z (minus w u))` = 1, `m * (z * minus w u)` = 1, `m * (z * minus w u) % p` = 1, `(minus w u + x * z * z) * (m * z)` = 1, `(minus w u + x * z * z) * (m * z) % p` = 1, and others: 77 in all, 58 of them at 0. These values may be no real counterexample: `omega` takes `z * minus w u` for a number of its own, and may not know how it depends on `z`. It read 16 hypotheses about numbers. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+   --> g1/proofs/Scale.antt:105:5
+    |
+105 |     omega (mul-mod-mod m (z * h) p)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+      (to paste this, add: from Prim.Native.Nat use ◌-◌, ◌/◌)
+
+found 1 error

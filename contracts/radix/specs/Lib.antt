@@ -1,7 +1,7 @@
-from Prim.Native.Nat use ℕ, ◌+◌, ◌^◌, ◌/◌, ◌-◌, ◌%◌, ◌<◌
-from Rattle.field.specs use p
+from Prim.Native.Nat use ℕ, ◌+◌, ◌^◌, ◌/◌, ◌-◌, ◌%◌, ◌<◌, ◌≤◌
+from Rattle.field.specs use p, times
 from Rattle.ntt.specs use eval
-from native.List use get_or
+from native.List use get_or, length
 from std.List use List
 from std.Path use ◌≡◌
 
@@ -17,3 +17,25 @@ Prefix out f n = (j : ℕ) → j < n → get_or out j 0 ≡ f j
 abbrev pub Pairs : List ℕ → (ℕ → ℕ) → ℕ → ℕ → Type 0
 Pairs out f h i = (j : ℕ) → j < i →
     (get_or out j 0 ≡ f j) × (get_or out (h + j) 0 ≡ f (h + j))
+
+abbrev pub Plan : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+Plan k n w iw scale = Domain k n w × Domain k n iw ×
+    (times w iw ≡ 1) × (times n scale ≡ 1)
+
+abbrev pub Offset : ℕ → ℕ → ℕ → Type 0
+Offset k w inc = (k ≤ 28) × (k ≡ 0 → inc ≡ p - 1) × (k < 28 → times inc inc ≡ w) × (k ≡ 28 → inc ≡ 25)
+
+abbrev pub coefficient : List ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+coefficient a k iw scale j = times (values a k 0 1 iw j) scale
+
+abbrev pub Inverse : List ℕ → ℕ → ℕ → ℕ → List ℕ → Type 0
+Inverse a k iw scale out = (length out ≡ length a) ×
+    Prefix out (coefficient a k iw scale) (length a)
+
+abbrev pub shift : List ℕ → ℕ → ℕ → ℕ
+shift a inc j = times (get_or a j 0) (inc ^ j % p)
+
+abbrev pub Coset : List ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ → Type 0
+Coset a k w iw scale inc out =
+    (coeff : List ℕ) × Inverse a k iw scale coeff × (length out ≡ length a) ×
+    Prefix out (λ j. eval k coeff 0 1 (times inc (w ^ j % p))) (length a)

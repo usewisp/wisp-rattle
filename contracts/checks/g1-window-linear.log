@@ -1,0 +1,12 @@
+Window.linear: sweep n g t -> sweep n g s
+error: as printed, the two types first differ where one has `s` (expected), right after `… (suc n))) (op t (g (suc n)))) (op (sweep n f (op s (f (suc n)))) (sweep n g (op`, and the other has `t` (found)
+   --> g1/proofs/Window.antt:155:7
+    |
+155 |     ∙ shuffle a c (sweep n f a) (sweep n g c) x y (swept n f a h x) (swept n g c k y)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `op` does not unfold here: if the body needs it, name it on an `unfolding` line under this declaration's signature (in a `mutual` block: first inside the block; a definition unfolds by itself only if it is marked `abbrev` and unfolds nothing itself; a line can name it in its own module and those below it, and everywhere if it is marked `unfoldable`)
+      expected type `op (op (op s (f (suc n))) (op t (g (suc n)))) (op (sweep n f (op s (f (suc n)))) (sweep n g (op s (f (suc n))))) ≡ ?2 n f g b s t h k u v e`
+      but this has type `op (op (op s (f (suc n))) (op t (g (suc n)))) (op (sweep n f (op s (f (suc n)))) (sweep n g (op t (g (suc n))))) ≡ op (op (op s (f (suc n))) (sweep n f (op s (f (suc n))))) (op (op t (g (suc n))) (sweep n g (op t (g (suc n)))))`
+      here `?2` is the implicit argument {c} of `◌∙◌` (introduced at 154:7)
+
+found 1 error

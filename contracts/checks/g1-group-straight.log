@@ -1,0 +1,9 @@
+Group.straight: sum c s ≡ sum a t -> sum c s ≡ sum c t
+error: computed as far as they go, the two types differ only where one has `c` (expected) and the other has `a` (found), in 41 places
+   --> g1/proofs/Group.antt:288:13
+    |
+288 |             vertical_sum c s w j.0 cs ∙ sym (vertical_sum a t u k.0 at)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      expected type `sum c s ≡ sum c t`, but this has type `sum c s ≡ sum a t`
+
+found 1 error

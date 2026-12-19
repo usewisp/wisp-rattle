@@ -1,3 +1,6 @@
+from Rattle.g1.crate.proofs.Certificate use fq
+from Rattle.g1.crate.proofs.Order use pow
+from Rattle.g1.specs use power, inf, Valid
 from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌, ◌%◌, ◌<◌
 from Rattle.fq.specs use p, times, minus
 from Rattle.g1.specs use XY, xy, affine, inv, curve, tangent, line, infinity, sum, sq
@@ -10,11 +13,11 @@ pub exceptions : (a : XY) → a.y < p →
     (sum a a ≡ tangent a) × (sum a (xy a.x (minus 0 a.y)) ≡ infinity)
 exceptions a bound = grind_qf
 
-lift : (a b c : ℕ) → a % p ≡ b % p → (a * c) % p ≡ (b * c) % p
+pub lift : (a b c : ℕ) → a % p ≡ b % p → (a * c) % p ≡ (b * c) % p
 lift a b c h = sym (mod-mul-mod a c p) ∙ ap (λ x. times x c) h ∙ mod-mul-mod b c p
 
 -- Eliminate the slope and line equations in the cubic residual.
-residual : (x y b m u v : ℕ) →
+pub residual : (x y b m u v : ℕ) →
     (y * y) % p ≡ (x * x * x + 3) % p →
     (u + x + b) % p ≡ (m * m) % p →
     (v + y + m * u) % p ≡ (m * x) % p →
@@ -28,10 +31,10 @@ residual x y b m u v on horizontal vertical bracket =
         rx (x * u + u * b) horizontal, rx (x * b + u * u) horizontal,
         rb x bracket, rb u bracket)
 
-abbrev On : ℕ → ℕ → Type 0
+abbrev pub On : ℕ → ℕ → Type 0
 On x y = y * y % p ≡ (x * x * x + 3) % p
 
-abbrev Balanced : ℕ → ℕ → ℕ → ℕ → Type 0
+abbrev pub Balanced : ℕ → ℕ → ℕ → ℕ → Type 0
 Balanced x y b m =
     (x * x + x * b + b * b + x * m * m) % p ≡ (b * m * m + 2 * m * y) % p
 
@@ -46,7 +49,7 @@ closed x y b m hx hy hb on bal =
     grind_qf (mod-mul-mod (u * u) u p)
 
 -- If d*i is one, multiplying the proposed quotient by d recovers n.
-divide : (d i n : ℕ) → times d i ≡ 1 → times n i * d % p ≡ n % p
+pub divide : (d i n : ℕ) → times d i ≡ 1 → times n i * d % p ≡ n % p
 divide d i n ok =
     let e = lift (d * i) 1 n ok in
     omega (mod-mul-mod (n * i) d p)
@@ -62,14 +65,14 @@ tangent_closed x y hx hy on ok =
     let bal : Balanced x y x m = omega (mul-mod-mod 3 (x * x) p, mul-mod-mod m (2 * y) p) in
     grind_qf (closed x y x m hx hy hx on bal)
 
-cancel : (d i a b : ℕ) → times d i ≡ 1 → times d a ≡ times d b →
+pub cancel : (d i a b : ℕ) → times d i ≡ 1 → times d a ≡ times d b →
     a % p ≡ b % p
 cancel d i a b ok eq =
     omega (lift (d * a) (d * b) i eq, lift (d * i) 1 a ok, lift (d * i) 1 b ok)
 
 -- Multiplying the required identity by the x difference gives
 -- b³ - x³ = c² - y² after substituting m(b-x) = c-y.
-chord_balance : (x y b c d m : ℕ) → On x y → On b c →
+pub chord_balance : (x y b c d m : ℕ) → On x y → On b c →
     (d + x) % p ≡ b % p → (m * d + y) % p ≡ c % p →
     times d (inv d) ≡ 1 → Balanced x y b m
 chord_balance x y b c d m a_on b_on dx dy ok =
@@ -103,3 +106,38 @@ normalize x y z hx hy ok =
     let drop : (a : ℕ) → times (times a i) z ≡ a % p = λ a. divide z i a ok in
     grind_qf (two x, two y, drop x, drop y, drop (times x i), drop (times y i),
         drop (times y (sq i)))
+
+
+pub inverse : (d : ℕ) → 0 < d → d < p → times d (inv d) ≡ 1
+unfolding pow power
+inverse d pos lt = fq d pos lt
+
+pub product : (x y : ℕ) → 0 < x → x < p → 0 < y → y < p → 0 < times x y
+product x y a b c d =
+    let ok = inverse x a b in
+    let z : times x y ≡ 0 → y % p ≡ 0 % p = λ e. cancel x (inv x) y 0 ok omega in
+    grind_qf
+
+pub double_curve : (a : XY) → a.x < p → a.y < p → curve a ≡ true →
+    curve (tangent a) ≡ true
+double_curve a hx hy on =
+    let step : 0 < a.y → curve (tangent a) ≡ true = λ nz.
+        let pos = product 2 a.y omega omega nz hy in
+        tangent_closed a.x a.y hx hy (grind_qf (mod-mul-mod (a.x * a.x) a.x p))
+            (inverse (times 2 a.y) pos omega) in
+    grind_qf
+
+pub addition_curve : (a b : XY) → a.x < p → a.y < p → b.x < p → b.y < p →
+    curve a ≡ true → curve b ≡ true → curve (sum a b) ≡ true
+addition_curve a b ax ay bx by ca cb =
+    let step : 0 < minus b.x a.x → On a.x a.y → On b.x b.y → curve (sum a b) ≡ true =
+        λ nz u v. chord_closed a.x a.y b.x b.y ax ay bx by u v
+            (inverse (minus b.x a.x) nz omega) in
+    grind_qf (double_curve a ax ay ca, mod-mul-mod (a.x * a.x) a.x p,
+        mod-mul-mod (b.x * b.x) b.x p)
+
+pub tangent_valid : (a : XY) → Valid a → Valid (tangent a)
+tangent_valid a h = (grind_qf, grind_qf, double_curve a h.0 h.1 h.2)
+
+pub sum_valid : (a b : XY) → Valid a → Valid b → Valid (sum a b)
+sum_valid a b h k = (grind_qf, grind_qf, addition_curve a b h.0 h.1 k.0 k.1 h.2 k.2)

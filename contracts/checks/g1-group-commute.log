@@ -1,0 +1,13 @@
+Group.commute: ≡ sum b a -> ≡ sum b b
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+   --> g1/proofs/Group.antt:141:5
+    |
+141 |     grind_qf
+    |     ^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `(sum a b).x ≡ (sum b b).x`, at `(sum a b).x` = `21888242871839275222246405745257275088696311157297823662689037894645226208580`
+      `(sum b b).x` = `0`, `compare a.x 0` = `Prim.Native.Nat.eq`, `eqb a.x 0` = `true`, `a.y` = `1`, `compare a.y 0` = `gt`, `eqb a.y 0` = `false`, `inf a` = `false`, `b.x` = `3`, `compare b.x 0` = `gt`, `eqb b.x 0` = `false`, `compare b.y 0` = `Prim.Native.Nat.eq`, and 172 more terms. It knows nothing more about
+        `3 * (b.x * b.x % 21888242871839275222246405745257275088696311157297823662689037894645226208583) % 21888242871839275222246405745257275088696311157297823662689037894645226208583 * power (2 * b.y % 21888242871839275222246405745257275088696311157297823662689037894645226208583) 21888242871839275222246405745257275088696311157297823662689037894645226208581`
+      `b.x * b.x`, `power`
+      (to paste this, add: from Prim.Native.Nat use compare, gt; from Rattle.g1.specs use power; from native.Bool use eqb)
+
+found 1 error

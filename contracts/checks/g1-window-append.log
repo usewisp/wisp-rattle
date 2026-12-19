@@ -1,0 +1,20 @@
+Window.append: (op x y) -> (op y y)
+error: computed as far as they go, the two types first differ where one has `y.x` (expected) and the other has `x.x` (found): expected type `Good (op y y)`, but this has type `Valid (sum x y)`
+   --> g1/proofs/Window.antt:503:47
+    |
+503 |     (add_ready a b u.0 v.0 grind_qf grind_qf, sum_valid x y u.1 v.1, grind_qf (add_law a b u.0 v.0))
+    |                                               ^^^^^^^^^^^^^^^^^^^^^
+
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+   --> g1/proofs/Window.antt:503:70
+    |
+503 |     (add_ready a b u.0 v.0 grind_qf grind_qf, sum_valid x y u.1 v.1, grind_qf (add_law a b u.0 v.0))
+    |                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `(norm (both a b)).x ≡ (op y y).x`, at `(norm (both a b)).x` = `16416182153879456416684804308942956316522233367973367747016778420983919656435`
+      `(op y y).x` = `16416182153879456416684804308942956316522233367973367747016778420983919656434`, `a.z` = `2`, `eqb a.z 0` = `false`, `b.z` = `4`, `eqb b.z 0` = `false`, `b.x` = `1`, `a.z * a.z` = `1`
+      `a.z * a.z % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `1`, `b.x * (a.z * a.z % 21888242871839275222246405745257275088696311157297823662689037894645226208583)`
+      = `13680151794899547013904003590785796930435194473311139789180648684153266380365`, `a.x` = `1`, `b.z * b.z` = `9082`, and 325 more terms. It knows nothing more about `y.x * y.x`, `power`
+      `b.x * (a.z * a.z % 21888242871839275222246405745257275088696311157297823662689037894645226208583)`
+      (to paste this, add: from Rattle.g1.specs use power; from std.Bool use false)
+
+found 2 errors

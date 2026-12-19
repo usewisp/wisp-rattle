@@ -1,0 +1,161 @@
+from Prim.Native.Nat use ℕ, zero, suc, ◌^◌, ◌%◌, ◌+◌, ◌*◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from native.Nat use mod-lt, mod-eq_of_lt, mod-add-div', pow-add, pow-suc, pow-zero, mul-mod, mod-mul-mod, mul-mod-mod, mod-mod, eq-zero-or-pos, mul-pos, mul-le-mul_left
+from std.Path use ◌≡◌, sym, refl, ap, ◌∙◌
+from std.Logic use inl, inr
+from std.Bool use true, false, cond
+from native.Bool use eqb
+
+unfoldable pub pow : ℕ → ℕ → ℕ → ℕ
+pow m a n = a ^ n % m
+
+abbrev pub Field : ℕ → Type 0
+Field m = (x : ℕ) → 0 < x → x < m → x * pow m x (m - 2) % m ≡ 1
+
+abbrev pub Order : ℕ → ℕ → ℕ → ℕ → Type 0
+Order m a s n = (k : ℕ) → 0 < k → k < n → pow m a (s * k) ≡ 1 → ⊥
+
+add : (m a i j : ℕ) → pow m a (i + j) ≡ pow m a i * pow m a j % m
+unfolding pow
+add m a i j = ap (λ x. x % m) (pow-add a i j) ∙ mul-mod (a ^ i) (a ^ j) m
+
+base : (m a : ℕ) → 1 < m → pow m a 0 ≡ 1
+unfolding pow
+base m a h = ap (λ x. x % m) (pow-zero a) ∙ mod-eq_of_lt h
+
+bound : (m a i : ℕ) → 1 < m → pow m a i < m
+unfolding pow
+bound m a i h = mod-lt (a ^ i) omega
+
+period : (m a n k i : ℕ) → 1 < m → pow m a n ≡ 1 →
+    pow m a (i + n * k) ≡ pow m a i
+period m a n zero i h e = grind_qf
+period m a n (suc k) i h e =
+    let r = period m a n k i h e in
+    let t = pow m a i in
+    let q : i + n * suc k ≡ i + n * k + n = omega in
+    grind_qf (add m a (i + n * k) n, mod-eq_of_lt (bound m a i h))
+
+pub last : (m a s : ℕ) → Order m a s 1
+last m a s k pos lt e = absurd omega
+
+-- s is the product of factors already removed. If a^(s*k)=1 and
+-- k is nonzero modulo f, multiply k by its certified inverse modulo f.
+-- Raising the equality to b times that inverse would force a^t=1.
+-- Otherwise divide k by f and continue with the next factor.
+pub peel : (m a s f b t : ℕ) → 1 < m → 1 < f → Field f →
+    s * b ≡ t → pow m a (t * f) ≡ 1 → 1 < pow m a t →
+    Order m a (s * f) b → Order m a s (f * b)
+peel m a s f b t hm hf field st full test rest k pos lt e =
+    let r = k % f in
+    let q = k / f in
+    let div = mod-add-div' k f in
+    elim (eq-zero-or-pos r) [
+        inl z ↦
+            let large : b ≤ q → ⊥ = λ l. absurd (omega (mul-le-mul_left f l)) in
+            let small : q < b = omega in
+            let nz : 0 < q = grind_qf in
+            let eq : s * f * q ≡ s * k = omega (ap (λ v. s * v) div, ap (λ v. s * v) z) in
+            rest q nz small (grind_qf)
+      | inr nz ↦
+            let i = pow f r (f - 2) in
+            let inv = field r nz (mod-lt k omega) in
+            let inv' : k * i % f ≡ 1 = sym (mod-mul-mod k i f) ∙ inv in
+            let d : 1 + k * i / f * f ≡ k * i = grind_qf (mod-add-div' (k * i) f) in
+            let h = ap (λ v. t * v) d in
+            let j = ap (λ v. v * (k * i)) st in
+            let x = period m a (s * k) (b * i) 0 hm e in
+            let y = period m a (t * f) (k * i / f) t hm full in
+            absurd (grind_qf (base m a hm))
+    ]
+
+-- An injection from n indices to 1..n hits every residue in that range.
+-- Remove the last index and relabel the top value by the removed image.
+cover : (n : ℕ) (f : ℕ → ℕ) (P : ℕ → Type 0) →
+    ((i : ℕ) → i < n → (0 < f i) × (f i ≤ n) × P (f i)) →
+    ((i j : ℕ) → i < j → j < n → f i ≡ f j → ⊥) →
+    (x : ℕ) → 0 < x → x ≤ n → P x
+cover zero f P good inj x pos le = absurd omega
+cover (suc n) f P good inj x pos le =
+    let g : ℕ → ℕ = λ i. cond (eqb (f i) (suc n)) (f n) (f i) in
+    let Q : ℕ → Type 0 = λ v. P (cond (eqb v (f n)) (suc n) v) in
+    let top = good n omega in
+    let h = λ (i : ℕ) (l : i < n). inj i n l omega in
+    let all : (i : ℕ) → i < n → (0 < g i) × (g i ≤ n) × Q (g i) = λ i l.
+        let old = good i omega in
+        let ne = h i l in
+        (grind_qf, grind_qf, grind_qf) in
+    let uniq : (i j : ℕ) → i < j → j < n → g i ≡ g j → ⊥ = λ i j l r e.
+        let a = h i omega in
+        let b = h j r in
+        let c = inj i j l omega in
+        grind_qf in
+    let rec = cover n g Q all uniq in
+    let direct : x ≤ n → Q x = rec x pos in
+    let miss : f n ≤ n → Q (f n) = rec (f n) top.0 in
+    grind_qf
+
+unit : (m a : ℕ) → 1 < m → pow m a (m - 1) ≡ 1 →
+    a * pow m a (m - 2) % m ≡ 1
+unfolding pow
+unit m a h e =
+    let d : m - 1 ≡ suc (m - 2) = omega in
+    grind_qf (pow-suc a (m - 2), mul-mod-mod a (a ^ (m - 2)) m)
+
+go : (m a k : ℕ) → 1 < m → (i : ℕ) → pow m (pow m a k) i ≡ pow m a (k * i)
+unfolding pow
+go m a k h zero = grind_qf (pow-zero (a ^ k % m), pow-zero a)
+go m a k h (suc i) =
+    let x = a ^ k % m in
+    let d : k * suc i ≡ k * i + k = omega in
+    ap (λ v. v % m) (pow-suc x i)
+    ∙ sym (mod-mul-mod (x ^ i) x m)
+    ∙ ap (λ v. v * x % m) (go m a k h i)
+    ∙ sym (mul-mod (a ^ (k * i)) (a ^ k) m)
+    ∙ ap (λ v. v % m) (sym (pow-add a (k * i) k))
+    ∙ ap (λ v. a ^ v % m) (sym d)
+
+iter : (m a n k : ℕ) → 1 < m → pow m a n ≡ 1 → pow m (pow m a k) n ≡ 1
+iter m a n k h e =
+    let step : (i : ℕ) → pow m (pow m a k) i ≡ pow m a (k * i) = go m a k h in
+    grind_qf (step n, period m a n k 0 h e, base m a h)
+
+-- A full period m-1 makes the powers a permutation of 1..m-1.
+-- Every such power raised to m-1 is one.
+pub certify : (m a : ℕ) → 1 < m → pow m a (m - 1) ≡ 1 →
+    Order m a 1 (m - 1) → Field m
+certify m a h full order =
+    let n = m - 1 in
+    let f = pow m a in
+    let P : ℕ → Type 0 = λ x. x * pow m x (m - 2) % m ≡ 1 in
+    let all : (i : ℕ) → i < n → (0 < f i) × (f i ≤ n) × P (f i) = λ i l.
+        let e = add m a i (n - i) in
+        let b = bound m a i h in
+        (grind_qf, omega, unit m (f i) h (iter m a n i h full)) in
+    let uniq : (i j : ℕ) → i < j → j < n → f i ≡ f j → ⊥ = λ i j l r eq.
+        let u = add m a i (n - i) in
+        let v = add m a j (n - i) in
+        let w = period m a n 1 (j - i) h full in
+        order (j - i) omega omega (grind_qf) in
+    λ x pos lt. cover n f P all uniq x pos omega
+
+abbrev pub calc : ℕ → ℕ → ℕ → ℕ → ℕ
+calc zero m a n = 1
+calc (suc l) m a n =
+    calc l m (a * a % m) (n / 2) * cond (eqb (n % 2) 0) 1 a % m
+
+pub compute : (l m a n : ℕ) → 1 < m → n < 2 ^ l → pow m a n ≡ calc l m a n
+unfolding pow
+compute zero m a n h b = grind_qf (base m a h)
+compute (suc l) m a n h b =
+    let r = n % 2 in
+    let k = n / 2 in
+    let c : k < 2 ^ l = omega (pow-suc 2 l) in
+    let sq : pow m a 2 ≡ a * a % m = grind_qf (pow-zero a, pow-suc a 0, pow-suc a 1) in
+    let step = compute l m (a * a % m) k h c in
+    let v = go m a 2 h k in
+    let t = add m a (2 * k) r in
+    let d : a ^ r ≡ cond (eqb r 0) 1 a = grind_qf (pow-zero a, pow-suc a 0) in
+    grind_qf (mul-mod-mod (a ^ (2 * k) % m) (a ^ r) m)
+
+pub check : (l m a n : ℕ) → 1 < m → n < 2 ^ l → 1 < calc l m a n → 1 < pow m a n
+check l m a n h b e = grind_qf (compute l m a n h b)

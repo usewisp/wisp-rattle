@@ -1,0 +1,13 @@
+Law.add_law: sum (norm a) (norm b) -> sum (norm a) (norm a)
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+   --> g1/proofs/Law.antt:120:5
+    |
+120 |     grind_qf
+    |     ^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `(norm (both a b)).y ≡ (sum A A).y`, at `(sum A A).y` = `0`, `(norm (both a b)).y` = `1`, `compare a.z 0` = `Prim.Native.Nat.eq`, `eqb a.z 0` = `true`, `b.z` = `2`, `compare b.z 0` = `gt`, `eqb b.z 0` = `false`, `eqb (minus (times b.x (sq a.z)) (times a.x (sq b.z))) 0` = `true`, `a.z` = `0`, `b.x` = `0`, `a.z * a.z` = `0`,
+        `a.z * a.z % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `0`, and 233 more terms. It knows nothing more about `power a.z 21888242871839275222246405745257275088696311157297823662689037894645226208581 * power a.z 21888242871839275222246405745257275088696311157297823662689037894645226208581`
+      `power`, `b.z * b.z`
+      (to paste this, add: from Prim.Native.Nat use compare, gt; from Rattle.g1.specs use power; from native.Bool use eqb; from std.Bool use true)
+
+found 1 error

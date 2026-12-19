@@ -1,0 +1,119 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌, ◌%◌, ◌<◌
+from Rattle.fq.specs use p, times, minus, plus
+from Rattle.g1.specs use XY, xy, affine, inv, line, sq
+from Rattle.g1.crate.proofs.Curve use lift, inverse, cancel, normalize, product
+from native.Nat use mod-mul-mod, mul-mod-mod, mul-mod
+from std.Path use ◌≡◌, ap, sym, ◌∙◌
+
+abbrev pub B : ℕ → ℕ → ℕ
+B a z = a * z * z % p
+
+abbrev pub C : ℕ → ℕ → ℕ
+C a z = a * z * z * z % p
+
+pub scaled : (x y z : ℕ) → (times x (sq z) ≡ B x z) × (times (times y (sq z)) z ≡ C y z)
+scaled x y z =
+    let t : times y (sq z) ≡ B y z = omega (mul-mod-mod y (z * z) p) in
+    (omega (mul-mod-mod x (z * z) p), grind_qf (mod-mul-mod (y * z * z) z p))
+
+pub recover : (x y z : ℕ) → x < p → y < p → 0 < z → z < p →
+    (B (affine x y z).x z ≡ x) × (C (affine x y z).y z ≡ y)
+recover x y z hx hy nz hz =
+    let e = normalize x y z hx hy (inverse z nz hz) in
+    let a = affine x y z in
+    let b = mod-mul-mod (a.x * z) z p in
+    let c = mod-mul-mod (a.y * z) z p in
+    grind_qf (mod-mul-mod (a.y * z * z) z p)
+
+pub unique : (x y u v z : ℕ) → x < p → y < p → u < p → v < p → 0 < z → z < p →
+    B x z ≡ B u z → C y z ≡ C v z → xy x y ≡ xy u v
+unique x y u v z hx hy hu hv nz hz ex ey =
+    let drop : (a b : ℕ) → a * z % p ≡ b * z % p → a % p ≡ b % p =
+        λ a b e. cancel z (inv z) a b (inverse z nz hz) omega in
+    grind_qf (drop x u (drop (x * z) (u * z) ex),
+        drop y v (drop (y * z) (v * z) (drop (y * z * z) (v * z * z) ey)))
+
+pub unpack : (x y z : ℕ) → x < p → y < p → 0 < z → z < p →
+    affine (B x z) (C y z) z ≡ xy x y
+unpack x y z hx hy nz hz =
+    let a = affine (B x z) (C y z) z in
+    let e = recover (B x z) (C y z) z omega omega nz hz in
+    unique a.x a.y x y z grind_qf grind_qf hx hy nz hz e.0 e.1
+
+pub extend : (a b z h : ℕ) →
+    (B (B a z) h ≡ B a (times z h)) × (C (C b z) h ≡ C b (times z h))
+extend a b z h =
+    let t = times z h in
+    let e : t % p ≡ z * h % p = omega in
+    let l = lift t (z * h) in
+    let u = l (a * t + a * z * h) e in
+    let v = l (b * t * t + b * t * z * h + b * z * h * z * h) e in
+    (omega (mod-mul-mod (a * z * z) (h * h) p),
+     omega (mod-mul-mod (b * z * z * z) (h * h * h) p))
+
+-- A common denominator z for both points, and numerator r for the slope.
+pub project : (x y b m z r u v : ℕ) → x < p → y < p → b < p →
+    0 < z → z < p → u < p → v < p → r ≡ times m z →
+    (u + B x z + B b z) % p ≡ sq r →
+    (v + C y z) % p ≡ times r (minus (B x z) u) →
+    affine u v z ≡ line (xy x y) b m
+project x y b m z r u v hx hy hb nz hz hu hv er ex ey =
+    let a = line (xy x y) b m in
+    let horizontal : (a.x + x + b) % p ≡ m * m % p = omega in
+    let vertical : (a.y + y + m * a.x) % p ≡ m * x % p =
+        let d : (minus x a.x + a.x) % p ≡ x % p = omega in
+        omega (lift (minus x a.x + a.x) x m d) in
+    let dx = lift (a.x + x + b) (m * m) (z * z) horizontal in
+    let dy = lift (a.y + y + m * a.x) (m * x) (z * z * z) vertical in
+    let rr : sq r ≡ m * z * (m * z) % p = grind_qf (mul-mod (m * z) (m * z) p) in
+    let first : u ≡ B a.x z = omega in
+    let d : (minus (B x z) u + a.x * z * z) % p ≡ x * z * z % p = omega in
+    let ve = lift (minus (B x z) u + a.x * z * z) (x * z * z) (m * z) d in
+    let second : v ≡ C a.y z =
+        let s : times r (minus (B x z) u) ≡ m * z * minus (B x z) u % p =
+            grind_qf (mod-mul-mod (m * z) (minus (B x z) u) p) in
+        omega in
+    grind_qf (unpack a.x a.y z omega omega nz hz)
+
+pub tangent_slope : (x y z u v m : ℕ) → u ≡ B x z → v ≡ C y z →
+    times m (times 2 y) ≡ times 3 (sq x) →
+    plus (plus (sq u) (sq u)) (sq u) ≡ times m (times z (times 2 v))
+tangent_slope x y z u v m ex ey eq =
+    let t : m * 2 * y % p ≡ 3 * x * x % p =
+        omega (mul-mod-mod m (2 * y) p, mul-mod-mod 3 (x * x) p) in
+    let a = lift (m * 2 * y) (3 * x * x) (z * z * z * z) t in
+    let b : sq u ≡ x * z * z * (x * z * z) % p =
+        grind_qf (mul-mod (x * z * z) (x * z * z) p) in
+    let c = lift v (y * z * z * z) (m * z * 2) omega in
+    let d : times m (times z (times 2 v)) ≡ m * z * (2 * v) % p =
+        omega (mul-mod-mod m (z * times 2 v) p, mul-mod-mod (m * z) (2 * v) p) in
+    omega
+
+pub chord_slope : (x y b c z u v w t m : ℕ) → x < p → y < p → u < p → v < p →
+    u ≡ B x z → w ≡ B b z → v ≡ C y z → t ≡ C c z →
+    times m (minus b x) ≡ minus c y →
+    minus t v ≡ times m (times z (minus w u))
+chord_slope x y b c z u v w t m hx hy hu hv ex eb ey ec eq =
+    let d = minus b x in
+    let h = minus w u in
+    let e : (d + x) % p ≡ b % p = omega in
+    let f : (m * d + y) % p ≡ c % p = omega in
+    let g : (h + x * z * z) % p ≡ b * z * z % p = omega in
+    let j = lift (d + x) b (m * z * z * z) e in
+    let k = lift (m * d + y) c (z * z * z) f in
+    let l = lift (h + x * z * z) (b * z * z) (m * z) g in
+    omega (mul-mod-mod m (z * h) p)
+
+pub dbl_values : (u v : ℕ) →
+    let yy = sq v in
+    let a = times u yy in
+    let b = sq yy in
+    let s = plus (plus a a) (plus a a) in
+    let four = plus (plus b b) (plus b b) in
+    (s ≡ B u (times 2 v)) × (plus four four ≡ C v (times 2 v))
+dbl_values u v =
+    let h = times 2 v in
+    let l = lift h (2 * v) in
+    let a = l (u * h + u * 2 * v) omega in
+    let b = l (v * h * h + v * h * 2 * v + v * 4 * v * v) omega in
+    (omega (mul-mod-mod u (v * v) p), omega (mul-mod (v * v) (v * v) p))

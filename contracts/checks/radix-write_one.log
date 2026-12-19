@@ -1,0 +1,9 @@
+Prefix (set xs j v) -> Prefix (set xs j j)
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind`: the goal does not follow.
+   --> radix/proofs/Lib.antt:120:20
+    |
+120 |         inl here ↦ grind (get_or-set_same)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `get_or (set xs j j) i 0 ≡ f i`, at `get_or (set xs j j) i 0` = `1`, `f i` = `0`, `xs` = `0 ∷ 0 ∷ []`, `j` = `1`, `i` = `1`, `length xs` = `2`, `get_or (set xs j j) j 0` = `1`, `v` = `0`, `f j` = `0`
+
+found 1 error

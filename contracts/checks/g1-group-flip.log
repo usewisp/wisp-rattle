@@ -1,0 +1,15 @@
+Group.flip: → Edge b a m -> → Edge b b m
+error: expected type `(b.y + m * b.x) % p ≡ (b.y + m * b.x) % p`, but this has type `(b.y + m * a.x) % p ≡ (a.y + m * b.x) % p` — `omega` may prove what is wanted; `omega h` also reads a term `h`
+  --> g1/proofs/Group.antt:28:22
+   |
+28 | flip a b m e = (e.0, sym e.1, omega)
+   |                      ^^^^^^^
+
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `b.x * b.x` = 1, `(b.x * b.x + b.x * b.x + b.x * b.x) % p` = 3, `(a.x * a.x + a.x * b.x + b.x * b.x) % p` = 1, `m * a.y` = 1, `(m * a.y + m * b.y) % p` = 1, and 0 for every other atom. These values may be no real counterexample: `omega` takes `m * b.y` for a number of its own, and may not know how it depends on `m`. It read 3 hypotheses about numbers, 3 of them from the fields of hypotheses that are records. It passed over 3 in reach that it does not read. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> g1/proofs/Group.antt:28:31
+   |
+28 | flip a b m e = (e.0, sym e.1, omega)
+   |                               ^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 2 errors

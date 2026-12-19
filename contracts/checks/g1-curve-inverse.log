@@ -1,0 +1,11 @@
+Curve.inverse: inv d) ≡ 1 -> inv d) ≡ 0
+error: computed as far as they go, the two types differ only where one has `0` (expected) and the other has `1` (found)
+   --> g1/proofs/Curve.antt:113:20
+    |
+113 | inverse d pos lt = fq d pos lt
+    |                    ^^^^^^^^^^^
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+      expected type `times d (inv d) ≡ 0`, but this has type `d * pow 21888242871839275222246405745257275088696311157297823662689037894645226208583 d (21888242871839275222246405745257275088696311157297823662689037894645226208583 - 2) % 21888242871839275222246405745257275088696311157297823662689037894645226208583 ≡ 1`
+      (to paste this, add: from Prim.Native.Nat use ◌-◌)
+
+found 1 error

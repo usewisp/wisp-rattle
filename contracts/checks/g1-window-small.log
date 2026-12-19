@@ -1,0 +1,14 @@
+Window.small: 86 3 4 -> 86 3 5
+error: as printed, the two types differ only where one has `5` (expected), right after `… )) → ((i : ℕ) → i < n → scalar ns i < 2 ^ 256) → evaluate 86 3`, and the other has `4` (found)
+   --> g1/proofs/Window.antt:474:17
+    |
+474 | small n ps ns = window_msm 86 3 4 n ps ns omega refl omega
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `omega` is an argument here, so it takes nothing after it: if `refl` was meant for it, write `(omega refl)`
+      `fold` does not unfold here: if the body needs it, name it on an `unfolding` line under this declaration's signature (in a `mutual` block: first inside the block; a definition unfolds by itself only if it is marked `abbrev` and unfolds nothing itself; a line can name it in its own module and those below it, and everywhere if it is marked `unfoldable`)
+      `◌^◌` (of `Prim.Native.Nat`) does not unfold here: write `simp unary_clauses at h` to rewrite the type of a term `h`, or `simp unary_clauses t` to rewrite the goal for `t` to prove, with `from native.Numerals use unary_clauses`. A native operation computes only at literals. That set serves `a + suc n`. For `0 + n` and `suc a + n` put `zero-add` and `suc-add` of `native.Nat` beside it,
+        `simp (unary_clauses, zero-add, suc-add) t`, or rewrite by an equation that `omega` proves
+      expected type `((i : ℕ) → i < n → Valid (base ps i)) → ((i : ℕ) → i < n → scalar ns i < 2 ^ 256) → evaluate 86 3 5 n ps ns ≡ fold n ps ns`
+      but this has type `((i : ℕ) → i < n → Valid (base ps i)) → ((i : ℕ) → i < n → scalar ns i < 2 ^ 256) → evaluate 86 3 4 n ps ns ≡ fold n ps ns`
+
+found 1 error

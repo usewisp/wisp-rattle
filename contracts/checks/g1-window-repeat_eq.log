@@ -1,0 +1,8 @@
+Window.repeat_eq: doubles i x -> doubles (suc i) x
+error: computed as far as they go, the first 4096 bytes of the two types are identical: expected type `Rel (repeat 0 a) (doubles 1 x)`, but this has type `Rel a x`
+   --> g1/proofs/Window.antt:554:24
+    |
+554 | repeat_eq zero a x u = u
+    |                        ^
+
+found 1 error

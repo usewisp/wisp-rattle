@@ -1,0 +1,13 @@
+Window.weight: ≡ copies d x -> ≡ copies n x
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> g1/proofs/Window.antt:180:18
+    |
+180 |       | inr lt ↦ grind_qf (weight n d x h omega, left infinity, left (sweep n b infinity))
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `sweep n (single d x) (op infinity (single d x (suc n)))`, `sweep n (single d x) infinity`. By the other facts alone, the goal fails, where it asks for `(sweep (suc n) b infinity).x ≡ (copies (suc n) x).x`, at
+        `(op (op record {x = 0; y = 0} (single d x (suc n))) ((elim n as (λ x'. (ℕ → XY) → XY → XY) [ zero ↦ λ bs suffix. infinity | suc (i → hi) ↦ λ bs suffix. let next : XY = op suffix (bs (suc i)) in op next (hi bs next) ]) b (op infinity (b (suc n))))).x`
+      = `1`, `(op (copies n x) x).x` = `0`, `eqb (suc n) d` = `false`, `n` = `0`, `d` = `0`
+      these don't unfold here, and an `unfolding` line may name them: `Good`
+      (to paste this, add: from std.Bool use false)
+
+found 1 error

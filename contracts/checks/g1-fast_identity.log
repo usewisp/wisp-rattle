@@ -1,0 +1,24 @@
+y: one() -> y: zero()
+error: `fast_identity` has goals that its tactic doesn't prove
+   --> g1/src/lib.rt:120:1
+    |
+120 | fn fast_identity() -> Jacobian
+    | ^
+      this-call : ThisCall
+      zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      zero-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-2.result; }; }
+      zero-3 : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-3.result; }; }
+    goal returns, line 123 : ⟦result ≡ specs.id⟧ where result = Jacobian-make-Jacobian zero.result zero-2.result zero-3.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.g1.crate.contracts.fast_identity-ensures-as-written {𝓁} record {} known.this-call (Rattle.g1.contracts.Jacobian-make-Jacobian {𝓁} known.zero.result known.zero-2.result known.zero-3.result)`
+      -- at `known.zero.result` = `0`, `known.zero-2.result` = `0`, `known.zero-3.result` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g1.crate.needs use fast_identity-returns-goal
+      pub fast_identity-returns {𝓁} : fast_identity-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      fast_identity-returns known = grind_qf
+
+found 1 error

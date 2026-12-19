@@ -1,0 +1,11 @@
+Scale.dbl_values: s ≡ B u -> s ≡ B v
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `u * sq v` = 1, `times u (sq v)` = 1, `plus (times u (sq v)) (times u (sq v))` = 2, `plus (plus (times u (sq v)) (times u (sq v))) (plus (times u (sq v)) (times u (sq v)))`
+   --> g1/proofs/Scale.antt:119:6
+    |
+119 |     (omega (mul-mod-mod u (v * v) p), omega (mul-mod (v * v) (v * v) p))
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      = 4, `u * (v * v)` = 1, `u * (v * v) % p` = 1, `times 2 v * (u * times 2 v + u * 2 * v)` = 4, `times 2 v * (u * times 2 v + u * 2 * v) % p` = 4, and others: 30 in all, 28 of them at 0. These values may be no real counterexample: `omega` takes `v * v` for a number of its own, and may not know how it depends on `v`. It read 3 hypotheses about numbers. It passed over 1 in reach that it does not
+        read. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

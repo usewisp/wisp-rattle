@@ -1,0 +1,11 @@
+Window.swap: ≡ op b a -> ≡ op b b
+error: as printed, the two types differ only where one has `Good a → Good b → op a b ≡ op b b` (expected), right after `(a : XY) → (b : XY) →`
+  --> g1/proofs/Window.antt:38:8
+   |
+38 | swap = commute
+   |        ^^^^^^^
+      and the other has `Valid a → Valid b → sum a b ≡ sum b a` (found), both beneath the binders `a b`
+      computed as far as they go, the first 4096 bytes of the two types are identical
+      expected type `(a : XY) → (b : XY) → Good a → Good b → op a b ≡ op b b`, but this has type `(a : XY) → (b : XY) → Valid a → Valid b → sum a b ≡ sum b a`
+
+found 1 error

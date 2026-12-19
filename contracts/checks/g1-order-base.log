@@ -1,0 +1,10 @@
+Order.base: 0 ≡ 1 -> 0 ≡ 0
+error: expected type `pow m a 0 ≡ 0`, but this has type `a ^ 0 % m ≡ 1`
+  --> g1/proofs/Order.antt:23:14
+   |
+23 | base m a h = ap (λ x. x % m) (pow-zero a) ∙ mod-eq_of_lt h
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      computed as far as they go, the two types are `Path ℕ (a ^ 0 % m) 0` (expected) and `Path ℕ (a ^ 0 % m) 1` (found)
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+
+found 1 error

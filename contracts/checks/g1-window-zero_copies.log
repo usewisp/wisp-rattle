@@ -1,0 +1,9 @@
+Window.zero_copies: ≡ infinity -> ≡ xy 1 1
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+   --> g1/proofs/Window.antt:209:5
+    |
+209 |     grind_qf
+    |     ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `copies n infinity ≡ xy 1 1`, at `n` = `0`
+
+found 1 error

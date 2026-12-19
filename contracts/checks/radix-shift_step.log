@@ -1,0 +1,9 @@
+times r x -> times t x
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `u * t` = 1, `times u t` = 1, `plus (times u t) (times (times v (times t r)) x)` = 1, `plus u (times v (times r x)) * t` = 1, `times (plus u (times v (times r x))) t` = 1, `(u + v * r * x) * t` = 1, `(u + v * r * x) * t % p` = 1, and 0 for every other atom. These values may be no real counterexample: `omega` takes `u * t` for a number of its own, and may not know how it depends on `u`. It read 4 hypotheses about numbers, 2 of them from the fields of hypotheses that are records. 2 of them have no atom in common with the goal, directly or through others, and are not absurd by themselves. It passed over 1 in reach that it does not read. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+   --> radix/proofs/Lib.antt:154:5
+    |
+154 |     omega
+    |     ^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

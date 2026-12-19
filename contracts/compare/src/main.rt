@@ -37,6 +37,24 @@ fn coordinates(a: Affine) {
     emit(a.y);
 }
 
+fn raw(p: Point) -> g1::Jacobian {
+    g1::Jacobian { x: p.x, y: p.y, z: p.z }
+}
+
+fn check_fast(p: g1::Jacobian) {
+    emit(p.x);
+    emit(p.y);
+    emit(p.z);
+    coordinates(g1::to_affine(Point { x: p.x, y: p.y, z: p.z }));
+}
+
+fn read_g2() -> scalar_mul::G2 {
+    scalar_mul::G2 {
+        x: scalar_mul::Ext(base(), base()),
+        y: scalar_mul::Ext(base(), base()),
+    }
+}
+
 fn main() {
     let mut count = [0u8; 4];
     io::stdin().read_exact(&mut count).unwrap();
@@ -59,6 +77,9 @@ fn main() {
         coordinates(g1::to_affine(g1::double(p)));
         coordinates(g1::to_affine(g1::add(p,q)));
         coordinates(g1::to_affine(g1::add_mixed(p,b)));
+        check_fast(g1::fast_double(raw(p)));
+        check_fast(g1::fast_mixed(raw(p), b));
+        check_fast(g1::fast_add(raw(p), raw(q)));
         let m = scalar();
         let n = scalar();
         coordinates(g1::to_affine(scalar_mul::scalar_mul(a,m)));
@@ -79,6 +100,28 @@ fn main() {
             0x1c6e4f4594dd508c, 0x21082ca216cbbf4e));
         let all = radix::fft(&v, 4, w);
         for j in 0..16 { emit_fr(all[j]); }
+        let iw = field::from_words_mod_order(field::Words(0xb85a71e6373428de, 0x74954d30aeb0337e, 0x2bfc85eb303402b7, 0x2e40daf409556c0));
+        let scale = field::from_words_mod_order(field::Words(0x2fa3d63ab1000001, 0x55b0a9c3f21dd988, 0x1ccb415b196942d7, 0x2d5e098bb31e8627));
+        let inc = field::from_words_mod_order(field::Words(0x3eed4c533bb512d0, 0x9c18d51b838eeb1d, 0x9678200d47c0b2a9, 0x9c532c6306b93d2));
+        let coeff = radix::inverse(&v, 4, w, iw, scale);
+        let odd = radix::odd_coset(&v, 4, w, iw, scale, inc);
+        for j in 0..16 { emit_fr(coeff[j]); }
+        for j in 0..16 { emit_fr(odd[j]); }
+        let qt = read_g2();
+        let beta = read_g2();
+        let delta = read_g2();
+        let wtn = scalar();
+        let private = scalar();
+        let h = scalar();
+        let (pa, pb, pc) = scalar_mul::reference(
+            &[a], &[b], &[qt], &[wtn], &[b], &[private], &[a], &[h],
+            b, a, beta, a, delta, m, n);
+        coordinates(pa);
+        emit(pb.x.0);
+        emit(pb.x.1);
+        emit(pb.y.0);
+        emit(pb.y.1);
+        coordinates(pc);
     }
     io::stdout().flush().unwrap();
 }

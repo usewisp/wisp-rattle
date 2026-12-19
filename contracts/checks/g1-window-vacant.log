@@ -1,0 +1,9 @@
+Window.vacant: ≡ copies n s -> ≡ copies (suc n) s
+error: expected type `sweep 0 b s ≡ copies 1 s`, but this has type `sweep 0 b s ≡ sweep 0 b s`
+   --> g1/proofs/Window.antt:160:23
+    |
+160 | vacant zero b s h e = refl
+    |                       ^^^^
+      computed as far as they go, the two types are `Path XY record {x = 0; y = 0} (op record {x = 0; y = 0} s)` (expected) and `Path XY record {x = 0; y = 0} record {x = 0; y = 0}` (found)
+
+found 1 error

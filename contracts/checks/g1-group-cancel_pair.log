@@ -1,0 +1,8 @@
+Group.cancel_pair: sum (sum a b) c ≡ a -> sum (sum a b) c ≡ c
+error: computed as far as they go, the two types differ only where one has `c` (expected) and the other has `a` (found): expected type `sum (sum a b) c ≡ c`, but this has type `sum (sum a b) c ≡ a`
+   --> g1/proofs/Group.antt:163:13
+    |
+163 |             ap (λ x. sum x c) (vertical_sum a b u v e) ∙ sym eq
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+found 1 error

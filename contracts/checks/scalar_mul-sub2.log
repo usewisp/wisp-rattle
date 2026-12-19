@@ -1,0 +1,36 @@
+a.1,b.1 -> b.1,a.1
+error: `sub2` has goals that its tactic doesn't prove
+  --> scalar_mul/src/lib.rt:67:1
+   |
+67 | fn sub2(a: Ext, b: Ext) -> Ext
+   | ^
+      this-call : ThisCall
+      args : { a : Ext-Value; b : Ext-Value; }
+      fields_of-a : { field-0 : Fq-Value; field-1 : Fq-Value; is : args.a ≡ Ext-make-Ext fields_of-a.field-0 fields_of-a.field-1; }
+      fields_of-b : { field-0 : Fq-Value; field-1 : Fq-Value; is : args.b ≡ Ext-make-Ext fields_of-b.field-0 fields_of-b.field-1; }
+      sub : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.minus a b⟧ where a = fields_of-a.field-0, b = fields_of-b.field-0, result = sub.result; }; }
+      sub-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.minus a b⟧ where a = fields_of-b.field-1, b = fields_of-a.field-1, result = sub-2.result; }; }
+    goal returns, line 70 : ⟦result ≡ specs.sub a b⟧ where a = args.a, b = args.b, result = Ext-make-Ext sub.result sub-2.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.scalar_mul.crate.contracts.sub2-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b (Rattle.scalar_mul.contracts.Ext-make-Ext {𝓁} known.sub.result known.sub-2.result)`
+      -- at `known.sub-2.result` = `10944121435919637611123202872628637544348155578648911831344518947322613104291`
+      -- `Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.a.r 21888242871839275222246405745257275088696311157297823662689037894645226208583) known.args.b.r`
+      -- = `21888242871839275222246405745257275088696311157297823662689037894645226208583`, `known.args.a.i` = `10944121435919637611123202872628637544348155578648911831344518947322613104292`
+      -- `Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.a.i 21888242871839275222246405745257275088696311157297823662689037894645226208583) known.args.b.i`
+      -- = `32832364307758912833369608617885912633044466735946735494033556841967839312875`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.a.i 21888242871839275222246405745257275088696311157297823662689037894645226208583) known.args.b.i) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `10944121435919637611123202872628637544348155578648911831344518947322613104292`, `known.sub.result` = `0`, `known.args.a.r` = `0`, `known.args.b.r` = `0`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.a.r 21888242871839275222246405745257275088696311157297823662689037894645226208583) known.args.b.r) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `0`, `known.args.b.i` = `0`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.a.r 21888242871839275222246405745257275088696311157297823662689037894645226208583) known.args.b.r) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `1`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.a.i 21888242871839275222246405745257275088696311157297823662689037894645226208583) known.args.b.i) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `1`, and 10 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.scalar_mul.crate.needs use sub2-returns-goal
+      pub sub2-returns {𝓁} : sub2-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      sub2-returns known = grind_qf
+
+found 1 error

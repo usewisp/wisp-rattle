@@ -1,0 +1,73 @@
+sub(c, s) -> sub(s, c)
+error: `combine` has goals that its tactic doesn't prove
+   --> g1/src/lib.rt:148:1
+    |
+148 | fn combine(a: Jacobian, u: Fq, b: Fq, s: Fq, c: Fq, z: Fq) -> Jacobian
+    | ^
+      this-call : ThisCall
+      args : { a : Jacobian-Value; u : Fq-Value; b : Fq-Value; s : Fq-Value; c : Fq-Value; z : Fq-Value; }
+      sub-h : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.minus a b⟧ where a = args.b, b = args.u, result = sub-h.result; }; }
+      sub-r : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.minus a b⟧ where a = args.s, b = args.c, result = sub-r.result; }; }
+      zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = sub-h.result, b = zero.result, result = equal.result; }; }
+      if-equal : { is : equal.result ≡ true; }
+      zero-then-equal : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-then-equal.result; }; }
+      equal-then-equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = sub-r.result, b = zero-then-equal.result, result = equal-then-equal.result; }; }
+      if-equal-then-equal : { value : Jacobian-Value; branch :
+      | inl way
+        if-equal-then-equal : { is : equal-then-equal.result ≡ true; }
+        fast_double : { result : Jacobian-Value; ensures : { value : ⟦(result ≡ specs.dbl a) × (specs.Ready a → specs.norm result ≡ specs.tangent (specs.norm a))⟧ where a = args.a, result = fast_double.result; }; }
+        value-is : if-equal-then-equal.value ≡ fast_double.result
+      | inr way
+        if-equal-then-equal : { is : equal-then-equal.result ≡ false; }
+        fast_identity : { result : Jacobian-Value; ensures : { value : ⟦result ≡ specs.id⟧ where result = fast_identity.result; }; }
+        value-is : if-equal-then-equal.value ≡ fast_identity.result
+      }
+    goal returns-then-equal, line 154 : ⟦result ≡ specs.combine a u b s c z⟧ where a = args.a, u = args.u, b = args.b, s = args.s, c = args.c, z = args.z, result = if-equal-then-equal.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Path Prim.Native.Nat.ℕ known.if-equal-then-equal.value.y (Rattle.g1.specs.combine known.args.a known.args.u known.args.b known.args.s known.args.c known.args.z).y`
+      -- at `(Rattle.g1.specs.combine known.args.a known.args.u known.args.b known.args.s known.args.c known.args.z).y` = `1`, `known.if-equal-then-equal.value.y` = `0`, `known.args.z` = `5`
+      -- `Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.b 21888242871839275222246405745257275088696311157297823662689037894645226208583) known.args.u`
+      -- = `21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.b 21888242871839275222246405745257275088696311157297823662689037894645226208583) known.args.u) 21888242871839275222246405745257275088696311157297823662689037894645226208583) 0`
+      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Rattle.fq.specs.minus known.args.b known.args.u) 0` = `std.Bool.true`, `known.args.c`
+      -- = `21888242871839275222246405745257275088696311157297823662689037894645226208585`
+      -- `Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.c 21888242871839275222246405745257275088696311157297823662689037894645226208583) known.args.s`
+      -- = `43776485743678550444492811490514550177392622314595647325378075789290452417168`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.c 21888242871839275222246405745257275088696311157297823662689037894645226208583) known.args.s) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `2`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.c 21888242871839275222246405745257275088696311157297823662689037894645226208583) known.args.s) 21888242871839275222246405745257275088696311157297823662689037894645226208583) 0`
+      -- = `Prim.Native.Nat.gt`, `native.Bool.eqb (Rattle.fq.specs.minus known.args.c known.args.s) 0` = `std.Bool.false`, `known.args.a.z` = `1`, and 121 more terms
+      -- no longer known: if-equal, zero-then-equal, equal-then-equal, if-equal-then-equal
+      if-equal : { is : equal.result ≡ false; }
+      square-hh : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = sub-h.result, result = square-hh.result; }; }
+      mul-hhh : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = sub-h.result, b = square-hh.result, result = mul-hhh.result; }; }
+      mul-v : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = args.u, b = square-hh.result, result = mul-v.result; }; }
+      square : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = sub-r.result, result = square.result; }; }
+      sub : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.minus a b⟧ where a = square.result, b = mul-hhh.result, result = sub.result; }; }
+      sub-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.minus a b⟧ where a = sub.result, b = mul-v.result, result = sub-2.result; }; }
+      sub-x : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.minus a b⟧ where a = sub-2.result, b = mul-v.result, result = sub-x.result; }; }
+      sub-3 : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.minus a b⟧ where a = mul-v.result, b = sub-x.result, result = sub-3.result; }; }
+      mul : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = sub-r.result, b = sub-3.result, result = mul.result; }; }
+      mul-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = args.s, b = mul-hhh.result, result = mul-2.result; }; }
+      sub-y : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.minus a b⟧ where a = mul.result, b = mul-2.result, result = sub-y.result; }; }
+      mul-3 : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = args.z, b = sub-h.result, result = mul-3.result; }; }
+    goal returns, line 161 : ⟦result ≡ specs.combine a u b s c z⟧ where a = args.a, u = args.u, b = args.b, s = args.s, c = args.c, z = args.z, result = Jacobian-make-Jacobian sub-x.result sub-y.result mul-3.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.g1.crate.contracts.combine-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.u known.args.b known.args.s known.args.c known.args.z (Rattle.g1.contracts.Jacobian-make-Jacobian {𝓁} known.sub-x.result known.sub-y.result known.mul-3.result)`
+      -- at `known.args.a.z` = `4`, `known.args.a.y` = `3`, `known.args.a.x` = `2`, `known.args.z` = `5`, `known.sub-x.result` = `5472060717959818805561601436314318772174077789324455915672259473661306552159`
+      -- `known.sub-y.result` = `13680151794899547013904003590785796930435194473311139789180648684153266380311`, `known.mul-3.result` = `5`, `known.args.u`
+      -- = `21888242871839275222246405745257275088696311157297823662689037894645226208582`
+      -- `Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.b 21888242871839275222246405745257275088696311157297823662689037894645226208583) known.args.u` = `1`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.b 21888242871839275222246405745257275088696311157297823662689037894645226208583) known.args.u) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `1`, `native.Bool.eqb (Rattle.fq.specs.minus known.args.b known.args.u) 0` = `std.Bool.false`, `known.args.s` = `32832364307758912833369608617885912633044466735946735494033556841967839312878`
+      -- and 136 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g1.crate.needs use combine-returns-then-equal-goal
+      pub combine-returns-then-equal {𝓁} : combine-returns-then-equal-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      combine-returns-then-equal known = grind_qf
+
+found 1 error

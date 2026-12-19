@@ -1,0 +1,9 @@
+Window.binary: ≡ copies n a -> ≡ copies (suc n) a
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+   --> g1/proofs/Window.antt:101:24
+    |
+101 | binary zero n a u lt = grind_qf
+    |                        ^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `0 ≡ (copies (suc n) a).x`, at `(op (copies n a) a).x` = `1`, `n` = `0`. It knows nothing more about `op`, `Good`
+
+found 1 error

@@ -1,0 +1,25 @@
+y: z -> y: Ext(from_u64(1),zero())
+error: `origin` has goals that its tactic doesn't prove
+  --> scalar_mul/src/lib.rt:87:1
+   |
+87 | fn origin() -> G2
+   | ^
+      this-call : ThisCall
+      zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      zero-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-2.result; }; }
+      from_u64 : { result : Fq-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 1, result = from_u64.result; }; }
+      zero-3 : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-3.result; }; }
+    goal returns, line 91 : ⟦result ≡ specs.origin⟧ where result = G2-make-G2 (Ext-make-Ext zero.result zero-2.result) (Ext-make-Ext from_u64.result zero-3.result)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.scalar_mul.crate.contracts.origin-ensures-as-written {𝓁} record {} known.this-call (Rattle.scalar_mul.contracts.G2-make-G2 {𝓁} (Rattle.scalar_mul.contracts.Ext-make-Ext {𝓁} known.zero.result known.zero-2.result) (Rattle.scalar_mul.contracts.Ext-make-Ext {𝓁} known.from_u64.result known.zero-3.result))`
+      -- at `known.from_u64.result` = `1`, `known.zero.result` = `0`, `known.zero-2.result` = `0`, `known.zero-3.result` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.scalar_mul.crate.needs use origin-returns-goal
+      pub origin-returns {𝓁} : origin-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      origin-returns known = grind_qf
+
+found 1 error

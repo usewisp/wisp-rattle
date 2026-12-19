@@ -1,0 +1,9 @@
+Group.meet: → r ≡ v -> → s ≡ v
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one; list the hypothesis that the call needs, or take `only` out
+   --> g1/proofs/Group.antt:252:5
+    |
+252 |     grind_qf only (eq, ey)
+    |     ^^^^^^^^^^^^^^^^^^^^^^
+      under `only` the hypotheses are just those that the goal binds: `grind_qf` finds no proof from the facts alone. As far as they tell, the goal fails, where it asks for `s.x ≡ v.x`, at `s.x` = `1`, `v.x` = `0`, `r.x` = `0`
+
+found 1 error

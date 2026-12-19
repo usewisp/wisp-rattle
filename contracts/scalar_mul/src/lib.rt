@@ -37,3 +37,127 @@ pub fn msm<const N: usize>(bases: &[Affine; N], scalars: &[Fr; N]) -> Point
     }
     acc
 }
+
+use std::marker::Model;
+use fq::{Fq, zero, from_u64};
+use g1::to_affine;
+
+#[derive(Clone, Copy)]
+pub struct Ext(pub Fq, pub Fq);
+
+impl Model for Ext {
+    ghost Value = { specs.Ext };
+    ghost Ext = { λ r i. specs.pair r i };
+}
+
+#[derive(Clone, Copy)]
+pub struct G2 { pub x: Ext, pub y: Ext }
+
+impl Model for G2 {
+    ghost Value = { specs.G2 };
+    ghost G2 = { λ x y. specs.pt x y };
+}
+
+fn eq2(a: Ext, b: Ext) -> bool
+    ensures { result ≡ specs.eq a b }
+{
+    fq::equal(a.0, b.0) && fq::equal(a.1, b.1)
+}
+
+fn sub2(a: Ext, b: Ext) -> Ext
+    ensures { result ≡ specs.sub a b }
+{
+    Ext(fq::sub(a.0,b.0), fq::sub(a.1,b.1))
+}
+
+fn mul2(a: Ext, b: Ext) -> Ext
+    ensures { result ≡ specs.mul a b }
+{
+    Ext(fq::sub(fq::mul(a.0,b.0), fq::mul(a.1,b.1)),
+        fq::add(fq::mul(a.0,b.1), fq::mul(a.1,b.0)))
+}
+
+fn reciprocal(a: Ext) -> Ext
+    ensures { result ≡ specs.reciprocal a }
+{
+    let d = g1::fermat(fq::add(fq::square(a.0), fq::square(a.1)));
+    Ext(fq::mul(a.0, d), fq::mul(fq::neg(a.1), d))
+}
+
+fn origin() -> G2
+    ensures { result ≡ specs.origin }
+{
+    let z = Ext(zero(), zero());
+    G2 { x: z, y: z }
+}
+
+fn line2(a: G2, b: Ext, m: Ext) -> G2
+    ensures { result ≡ specs.line a b m }
+{
+    let x = sub2(sub2(mul2(m,m),a.x),b);
+    let y = sub2(mul2(m,sub2(a.x,x)),a.y);
+    G2 { x, y }
+}
+
+fn double2(a: G2) -> G2
+    ensures { result ≡ specs.twice a }
+{
+    if eq2(a.y, Ext(zero(),zero())) { return origin(); }
+    let num = mul2(Ext(from_u64(3), zero()), mul2(a.x,a.x));
+    let den = mul2(Ext(from_u64(2), zero()), a.y);
+    line2(a,a.x,mul2(num,reciprocal(den)))
+}
+
+fn add2(a: G2, b: G2) -> G2
+    ensures { result ≡ specs.add2 a b }
+{
+    let z = Ext(zero(), zero());
+    if eq2(a.x,z) && eq2(a.y,z) { return b; }
+    if eq2(b.x,z) && eq2(b.y,z) { return a; }
+    if eq2(a.x,b.x) {
+        return if eq2(a.y,b.y) { double2(a) } else { origin() };
+    }
+    let m = mul2(sub2(b.y,a.y),reciprocal(sub2(b.x,a.x)));
+    line2(a,b.x,m)
+}
+
+fn scan2(a: G2, n: Words, depth: u16) -> G2
+    ensures { result ≡ specs.scale2 depth n a }
+{
+    if depth == 0 { return origin(); }
+    let h = double2(scan2(a, half(n), depth - 1));
+    if n.0 % 2 == 0 { h } else { add2(h, a) }
+}
+
+fn msm2<const N: usize>(bases: &[G2; N], scalars: &[Fr; N]) -> G2
+    ensures { result ≡ specs.fold2 N bases.now scalars.now }
+{
+    let mut acc = origin();
+    for i in 0..N {
+        acc = add2(acc, scan2(bases[i], to_words(scalars[i]), 256));
+    }
+    acc
+}
+
+// The caller supplies the private witness slice and the H query scalars.
+pub fn reference<const N: usize, const M: usize, const H: usize>(
+    qa: &[Affine; N], qb: &[Affine; N], qt: &[G2; N], witness: &[Fr; N],
+    qc: &[Affine; M], private: &[Fr; M], qh: &[Affine; H], coeff: &[Fr; H],
+    alpha: Affine, beta1: Affine, beta2: G2, delta1: Affine, delta2: G2, r: Fr, s: Fr
+) -> (Affine, G2, Affine)
+    ensures {
+        specs.Equation (specs.fold N qa.now witness.now) (specs.fold N qb.now witness.now)
+            (specs.fold2 N qt.now witness.now) (specs.fold M qc.now private.now)
+            (specs.fold H qh.now coeff.now) alpha beta1 beta2 delta1 delta2 r s
+            result.0 result.1 result.2 }
+{
+    let a = add(add_mixed(msm(qa,witness),alpha),scalar_mul(delta1,r));
+    let b1 = add(add_mixed(msm(qb,witness),beta1),scalar_mul(delta1,s));
+    let b = add2(add2(msm2(qt,witness),beta2),scan2(delta2,to_words(s),256));
+    let x = to_affine(a);
+    let y = to_affine(b1);
+    let c = add(msm(qc,private),msm(qh,coeff));
+    let c = add(add(c,scalar_mul(x,s)),scalar_mul(y,r));
+    let c = add(c,scalar_mul(delta1,field::neg(field::mul(r,s))));
+    (x,b,to_affine(c))
+}

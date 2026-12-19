@@ -1,0 +1,6 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+INFO: Analyzed 3 targets (180 packages loaded, 8339 targets configured).
+INFO: Found 3 targets...
+INFO: Elapsed time: 20.032s, Critical Path: 12.89s
+INFO: 14 processes: 95 action cache hit, 2 internal, 12 linux-sandbox.
+INFO: Build completed successfully, 14 total actions

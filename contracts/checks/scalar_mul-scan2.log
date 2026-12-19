@@ -1,0 +1,13 @@
+n.0 % 2 == 0 -> n.0 % 2 == 1
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> scalar_mul/proofs/Lib.antt:76:19
+   |
+76 | scan2-returns k = grind_qf (step2 (k.args.depth - 1) k.args.n k.args.a)
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`,
+        `record {if-n-eq1 : record {is : Unequal {𝓁} (Natural {𝓁}) (k.fields_of-n.field-0 % 2) 1}; add2 : record {result : G2-Value; ensures : record {value : add2-ensures-as-written {𝓁} record {} k.this-call k.double2-h.result k.args.a result}}; value-is : Equal {𝓁} G2-Value k.if-n-eq1.value add2.result}`.
+      By the other facts alone, the goal fails, where it asks for `k.if-n-eq1.value.x.r ≡ (scale2 k.args.depth k.args.n k.args.a).x.r`, at `(scale2 k.args.depth k.args.n k.args.a).x.r` = `0`
+      `k.if-n-eq1.value.x.r` = `1`, `k.args.depth` = `1`, `k.args.n` = `1`, `k.args.n % 2` = `1`, `compare (k.args.n % 2) 0` = `gt`, `eqb (k.args.n % 2) 0` = `false`, `k.fields_of-n.field-0` = `1`, `k.fields_of-n.field-0 % 2` = `1`, `k.args.depth - 1` = `0`, `k.args.n / 2` = `0`, `k.fields_of-n.field-1` = `0`, and 4 more terms
+      (to paste this, add: from Prim.Native.Nat use compare, gt; from Rattle.scalar_mul.contracts use G2-Value; from Rattle.scalar_mul.crate.contracts use add2-ensures-as-written; from RattleLanguage.Target use Target; from RattleTyping.Proofs.Citations use Equal, Natural; from RattleTyping.Scalars use Unequal; from std.Bool use false)
+
+found 1 error

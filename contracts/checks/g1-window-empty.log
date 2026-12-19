@@ -1,0 +1,10 @@
+Window.empty: Good infinity -> Good (xy 1 1)
+error: expected type `curve (xy 1 1) ≡ true`, but this has type `curve (xy 1 1) ≡ curve (xy 1 1)`
+  --> g1/proofs/Window.antt:22:24
+   |
+22 | empty = (omega, omega, refl)
+   |                        ^^^^
+      computed as far as they go, the two types are `Path Bool false true` (expected) and `Path Bool false false` (found)
+      (to paste this, add: from Rattle.g1.specs use curve; from std.Bool use Bool, false, true)
+
+found 1 error

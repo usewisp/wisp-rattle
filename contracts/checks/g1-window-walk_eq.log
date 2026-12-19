@@ -1,0 +1,10 @@
+Window.walk_eq: ≡ op a (sweep n bs s) -> ≡ op s (sweep n bs s)
+error: expected type `walk 0 bs s a ≡ op s (sweep 0 bs s)`, but this has type `a ≡ op a infinity`
+   --> g1/proofs/Window.antt:414:29
+    |
+414 | walk_eq zero bs s a b u v = sym (right a)
+    |                             ^^^^^^^^^^^^
+      computed as far as they go, the two types are `Path XY a (op s record {x = 0; y = 0})` (expected) and `Path XY a (op a record {x = 0; y = 0})` (found)
+      `op` does not unfold here: if the body needs it, name it on an `unfolding` line under this declaration's signature (in a `mutual` block: first inside the block; a definition unfolds by itself only if it is marked `abbrev` and unfolds nothing itself; a line can name it in its own module and those below it, and everywhere if it is marked `unfoldable`)
+
+found 1 error

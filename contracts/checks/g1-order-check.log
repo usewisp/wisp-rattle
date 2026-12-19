@@ -1,0 +1,9 @@
+Order.check: → 1 < pow m a n -> → 2 < pow m a n
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+   --> g1/proofs/Order.antt:154:23
+    |
+154 | check l m a n h b e = grind_qf (compute l m a n h b)
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `2 < pow m a n`, at `pow m a n` = `2`, `m` = `2`, `n` = `0`, `calc l m a n` = `2`, `2 ^ l` = `1`. It knows nothing more about `pow`, `calc l m a n`, `2 ^ l`
+
+found 1 error

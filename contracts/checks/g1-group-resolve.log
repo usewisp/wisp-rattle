@@ -1,0 +1,9 @@
+Group.resolve: ≡ m -> ≡ n
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `n * inv d` = 1, `times n (inv d)` = 1, `times n (inv d) % p` = 1, `m` = 1, `m % p` = 1, `d` = 1, `d * inv d` = 1, `times d (inv d)` = 1, and 0 for every other atom. These values may be no real counterexample: `omega` takes `inv d` for a number of its own, and may not know how it depends on `d`. It read 7 hypotheses about numbers. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> g1/proofs/Group.antt:90:5
+   |
+90 |     omega (cancel d (inv d) (times n (inv d)) m ok omega)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

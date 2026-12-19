@@ -3,8 +3,8 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Prim.Native.Nat use ℕ
 from Rattle.g1.specs use XY
-from Rattle.scalar_mul.crate.given use msm-given
-from Rattle.scalar_mul.specs use fold
+from Rattle.scalar_mul.crate.given use msm-given, msm2-given
+from Rattle.scalar_mul.specs use fold, fold2, G2
 from std.Path use ◌≡◌
 
 abbrev pub scan-size : XY → ℕ → ℕ → ℕ
@@ -13,4 +13,12 @@ scan-size _ _ depth = depth
 abbrev pub msm {𝓁} : (g : _) → msm-given {𝓁, _} g
 msm g = record {
     loop-i = λ now. now.acc ≡ fold now.i now.args.bases.now now.args.scalars.now;
+}
+
+abbrev pub scan2-size : G2 → ℕ → ℕ → ℕ
+scan2-size _ _ depth = depth
+
+abbrev pub msm2 {𝓁} : (g : _) → msm2-given {𝓁, _} g
+msm2 g = record {
+    loop-i = λ now. now.acc ≡ fold2 now.i now.args.bases.now now.args.scalars.now;
 }

@@ -1,0 +1,11 @@
+#!/bin/bash
+set -eu
+export CRATE=radix
+python3 -B tools/mutate.py inverse 'mul(raw[j], scale)' 'mul(raw[j], iw)'
+python3 -B tools/mutate.py twist 'mul(t, inc)' 'mul(t, t)'
+python3 -B tools/mutate.py odd_coset 'twist(&coeff, inc)' 'twist(&coeff, w)'
+file=radix/proofs/Lib.antt
+python3 -B tools/mutate-lemma.py write_one "$file" 'Prefix (set xs j v)' 'Prefix (set xs j j)'
+python3 -B tools/mutate-lemma.py shift_step "$file" 'times r x' 'times t x'
+python3 -B tools/mutate-lemma.py shift_eval "$file" '(inc ^ s % p) x' '(inc ^ o % p) x'
+python3 -B tools/mutate-lemma.py reduced_eval "$file" 'eval k c 0 1 x < p' 'eval k c 0 1 x < p - 1'
