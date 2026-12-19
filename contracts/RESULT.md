@@ -1,6 +1,10 @@
 # Verification record
 
-Field proved. `tools/check-bazel build //field:field` exited 0 (51 actions, 132.164s). Outputs include bazel-bin/field/field.theorem, field.tests.theorem and field.typing. No axioms printed. Dense Poseidon and the linked program passed. Sparse equivalence remains open.
+All 51 contracted Rattle functions in [PROVED.md](PROVED.md) passed, including the 39 from the earlier pass. The table links 59 distinct rejection logs covering those functions and eight supporting theorems. There are no open requested goals.
+
+## Earlier pass
+
+Field proved. `tools/check-bazel build //field:field` exited 0 (51 actions, 132.164s). Outputs include bazel-bin/field/field.theorem, field.tests.theorem and field.typing. No axioms printed. Dense Poseidon and the linked program passed. The [sparse target](checks/sparse-build.log) now passes with its original contract.
 
 Use tools/check-bazel in place of bazel for the sandbox. It runs Bazelisk using the outside test's pinned 9.3.1, a local output root and the existing repository cache with downloads disabled. Seeded registry hashes from the compiler checkout's lock file for offline resolution. The default cache was read-only and the first escalation failed.
 
@@ -18,7 +22,7 @@ All 24 field functions passed individually. For the two byte imports, collect_id
 
 The original names and loop invariant types elaborated. Removed four question-mark answers to expose individual obligations. coefficient now instantiates Valid at the requested index and connects the element reads with get_or. For table, checked folds over groups of four limbs and valid proves this implies the original quantified property. all_checked computes all four static cases using refl. Focused table, partials, coefficient, fifth and dot passed.
 
-mix passed using tabulate length and indexing plus a lemma for extending an array prefix. plain passed using that prefix proof, preservation of the untouched suffix, and the zero and successor equations of rounds. The checker rejected a repeated matrix row and one fewer early full round. The existing optimized sparse algorithm has an open equivalence goal, so it now has its own proved-mode target //sparse:sparse with the same contract imported from poseidon and public dense helpers. No sparse proof is claimed.
+mix passed using tabulate length and indexing plus a lemma for extending an array prefix. plain passed using that prefix proof, preservation of the untouched suffix, and the zero and successor equations of rounds. The checker rejected a repeated matrix row and one fewer early full round. The optimized sparse algorithm initially had an open equivalence goal, so it now has its own proved-mode target //sparse:sparse with the same contract imported from poseidon and public dense helpers. The extension below closes this earlier goal.
 
 The four fixed-arity hash functions each prepend the zero capacity lane and return lane zero after plain. Each passed and rejected a changed lane or input. `tools/check-bazel build //poseidon:poseidon` exited 0 (9 actions, 8.542s). Outputs include bazel-bin/poseidon/poseidon.theorem, poseidon.tests.theorem and poseidon.typing. No axioms printed. The proof uses the checked-in static tables as data. It covers their lengths, bounds and use. Their provenance is outside the proof.
 
@@ -28,14 +32,41 @@ The four fixed-arity hash functions each prepend the zero capacity lane and retu
 
 Bazel wrote `bazel-bin/example/example.theorem`, `example.tests.theorem`, `example.verdict`, and `example.verdict.cache/` including `Program.oantt` and quoted buyback, field and poseidon modules. The published `bazel-bin/example/example` matched `example.verdict` byte for byte (186440 bytes). This checks a linked program using the three libraries, including hash2. The proofs of other entry points such as hash4 are library results. The program makes no claim about the unproved benchmark.
 
-The final [combined build](checks/build.log) of buyback, field, poseidon and example succeeded. Each of the 39 functions in those targets has a rejected mutation in [PROVED.md](PROVED.md). Rechecked the three existing buyback proofs and their mutations here. A second mutation of from_le_bytes that returns zero on every accepted input failed its proof without reaching the work limit. The [earlier branch inversion](checks/field-from_le_bytes-branch.log) remains recorded separately.
+The earlier [combined build](checks/build.log) of buyback, field, poseidon and example succeeded. Each of the 39 functions in those targets has a rejected mutation in [PROVED.md](PROVED.md). Rechecked the three existing buyback proofs and their mutations here. A second mutation of from_le_bytes that returns zero on every accepted input failed its proof without reaching the work limit. The [earlier branch inversion](checks/field-from_le_bytes-branch.log) remains recorded separately.
 
-## Open goal
+## Sparse equivalence
 
-`tools/check-bazel run //sparse:sparse.dev -- --only sparse` exited 1. The [full checker context](checks/sparse-open.log) includes the six loop records. The sole printed goal was
+`tools/check-bazel build //sparse:sparse` [passed](checks/sparse-build.log). For every input state of width 2 through 5, the result equals `specs.plain state`, including every output lane. The only precondition bounds the width. The [earlier open goal](checks/sparse-open.log) is historical.
+
+1. The [optimized library](checks/optimized-build.log) implements the sparse step and its loop. The proofs track the first row dot product, the updated column and the number of completed rounds.
+2. At partial round r, shift the dense state by the dense round constants. Keep the first coordinate and apply an affine transformation to the remaining coordinates. The [simulation proof](optimized/specs/Lemmas/Simulation.antt) checks that applying the sparse matrix with its folded key gives the next basis applied to the dense matrix result. This identity holds for an arbitrary first scalar, so the proof can substitute the fifth power and induct over the partial rounds.
+3. [Affine.antt](optimized/specs/Lemmas/Affine.antt) proves that comparing coefficients and offsets suffices for equality on every input. For each width the checker evaluates the comparisons for every round, plus the entry and exit identities. The [witness data](optimized/specs/Lemmas/Witness.antt) can be recomputed with [check-sparse.py](tools/check-sparse.py). AnTT checks the data against the actual table expressions independently of the script. No matrix relation is assumed.
+4. The [caller proof](sparse/proofs/Lib.antt) tracks the first three and last three dense rounds. The fourth layer, compressed offsets, entry matrix, partial block and first trailing full round connect via `bridge` and `resume`. The caller uses the proved compressed implementation.
+
+No remaining Rattle or AnTT blocker. The default search reached its step limit when asked to connect the whole block at once. A separate equality for the input to the block and an explicit application of the iteration function closed that goal. Some rejected mutations also reached tactic limits. They record failed checks, without claiming counterexamples.
+
+## Notes
+
+[Build passed](checks/notes-build.log) and each of the three input substitutions left an open return goal. The API mirrors the sibling's commitment, free nullifier and Utxo nullifier. Values are field elements except for the u32 index. Mint encoding and secret generation are outside these contracts.
+
+## Merkle paths
+
+[Build passed](checks/merkle-build.log). The loop invariant equates node to the fold of the first i levels. The [proof](merkle/proofs/Lib.antt) uses both in-bounds reads and the fold successor equation. Reversing a set bit failed preservation and comparing the recomputed root with the leaf failed the return goal. Paths use [bool; 26] so invalid byte directions cannot be represented. There is no assertion that a path came from a particular tree.
+
+## Linked path example
+
+The [transfer build](checks/transfer-build.log) passed with a verdict. Setting bit 4 instead of 5 failed the contract. `python3 -B tools/check-transfer.py` printed `expected 168, process returned 168`. This example recomputes a synthetic path. It performs no insertion and makes no claim about an actual pool root.
+
+## Differential run
+
+The [Rattle test driver](checks/differential-final.log) built with the ordinary binary rule and linked the same .rt libraries. The offline Cargo test built wisp_poseidon as a path dependency, sampled canonical field elements by rejection, used random u32 indices with their low 26 bits for directions, and compared all 32 bytes of each field plus the boolean. The negative candidate was the reference root plus one in the field. The [run](checks/differential.log) printed
 
 ```text
-    goal returns, line 44 : ⟦result ≡ specs.plain state⟧ where state = args.state, result = loop-r-3.state
+1024 cases matched for commitment, nullifier, note_nullifier, root and verify (512 true, 512 false)
 ```
 
-The optimized rounds use folded constants and different matrices. Their equivalence needs additional invariants relating the transformed state to dense rounds and identities for the compressed parameters. The existing dense prefix invariants do not establish that relation. No compiler feature blocked the requested dense implementation. No Mathlib translation, classical axiom, assumption or proof bypass was needed.
+The Rattle driver also compared every output lane of sparse and dense permutations at all four widths for each case. Its generic helper checks the width bounds before calling either library. The deterministic test uses no external input files. The comparison protocol and reference implementation are outside the functional proofs.
+
+## Final checks
+
+The [combined build](checks/combined.log) of all ten targets passed with no axioms reported. All ten have nonempty .theorem files. The published binaries for example, transfer and differential matched their respective verdicts byte for byte. None emitted a .verdict.axioms file. The independent exit checks returned 151 for example and 168 for transfer. `python3 -B tools/check.py` also passed with 512 field vectors, six field boundaries, 32 permutation vectors per width and a nonzero capacity case for each width.

@@ -1,0 +1,21 @@
+3229875628485015309164456860825952307238244188055275500527906788200403285864 -> 0
+error: expected type `all_below 56 (test w4 3) ≡ true`, but this has type `all_below 56 (test w4 3) ≡ all_below 56 (test w4 3)`
+   --> optimized/specs/Lemmas/Simulation.antt:165:12
+    |
+165 | checked4 = refl
+    |            ^^^^
+      what the two types compute to is not shown, because neither could be computed (expected: computing it took more than 10393130 steps; found: computing it took more than 200000 steps)
+
+error: as printed, the two types differ only where one has `true` (expected), right after `matches (length (a ∷ b ∷ c ∷ d ∷ [])) (before 4) (initial w4 3) ≡`
+   --> optimized/specs/Lemmas/Simulation.antt:243:41
+    |
+243 |     (sound xs (before 4) (initial w4 3) refl,
+    |                                         ^^^^
+      and the other has `matches (length (a ∷ b ∷ c ∷ d ∷ [])) (before 4) (initial w4 3)` (found)
+      what the two types compute to is not shown, because neither could be computed (expected: computing it took more than 200000 steps; found: computing it took more than 200000 steps)
+      expected type `matches (length (a ∷ b ∷ c ∷ d ∷ [])) (before 4) (initial w4 3) ≡ true`
+      but this has type `matches (length (a ∷ b ∷ c ∷ d ∷ [])) (before 4) (initial w4 3) ≡ matches (length (a ∷ b ∷ c ∷ d ∷ [])) (before 4) (initial w4 3)`
+      compared part by part, the two types first differ where one has `true` (expected) and the other has `false` (found)
+      (to paste this, add: from std.Bool use false)
+
+found 2 errors

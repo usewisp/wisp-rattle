@@ -1,0 +1,23 @@
+hash3(private, digest -> hash3(digest, private
+error: `nullifier` has goals that its tactic doesn't prove
+  --> notes/src/lib.rt:13:1
+   |
+13 | pub fn nullifier(private: Fr, digest: Fr, index: u32) -> Fr
+   | ^
+      this-call : ThisCall
+      args : { private : Fr-Value; digest : Fr-Value; index : ℕ; }
+      ranges : { index : args.index < (2 ^ 32); }
+      from_u64-position : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = args.index, result = from_u64-position.result; }; }
+      hash3-signature : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.hash (a ∷ b ∷ c ∷ [])⟧ where a = args.digest, b = args.private, c = from_u64-position.result, result = hash3-signature.result; }; }
+      hash3 : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.hash (a ∷ b ∷ c ∷ [])⟧ where a = args.digest, b = from_u64-position.result, c = hash3-signature.result, result = hash3.result; }; }
+    goal returns, line 18 : ⟦result ≡ specs.nullifier private digest index⟧ where private = args.private, digest = args.digest, index = args.index, result = hash3.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.notes.crate.needs use nullifier-returns-goal
+      pub nullifier-returns {𝓁} : nullifier-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      nullifier-returns known = grind_qf
+
+found 1 error

@@ -1,0 +1,14 @@
+k + j -> k
+error: list a hypothesis at its arguments, write the step by hand, or call `grind`; to give `grind_qf` a list here, put the call in parentheses, `(grind_qf …)`
+  --> sparse/proofs/Lib.antt:58:40
+   |
+58 |         omega omega k.loop-j.invariant grind_qf in
+   |                                        ^^^^^^^^
+      `grind_qf` finds no proof, but the goal may hold: it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `Valid k.table-ws.result.now`, `EachItem {𝓁, 0} ℕ (λ item. item < 2 ^ 64) k.table-ws.result.now`
+      and more: 8. By the other facts alone, the goal fails, where it asks for `k.add-out.result ≡ get_or (tabulate g.T 0 f) j 0`, at `get_or (tabulate g.T 0 f) j 0` = `887718591790650017281197227986729839639624303500401204697133087008458682956`
+      `k.add-out.result` = `15962945726901666037200703277090943625692830090147479512076829448913210994056`, `k.loop-j.j` = `1`, `g.T` = `2`, `compare g.T 2` = `eq`, `eqb g.T 2` = `true`, `compare g.T 3`
+      = `lt`, `eqb g.T 3` = `false`, `compare g.T 4` = `lt`, `eqb g.T 4` = `false`, `compare g.T 5` = `lt`, `eqb g.T 5` = `false`, and 84 more terms
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Prim.Native.Nat use compare, eq, lt, ◌^◌; from Rattle.poseidon.specs use Valid; from RattleChecker.Goals.EachItem use EachItem; from RattleGenerated.Prelude use eqb, false, true; from RattleLanguage.Target use Target)
+
+found 1 error

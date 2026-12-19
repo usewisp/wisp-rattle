@@ -1,0 +1,10 @@
+r * T + j -> r * T
+error: prove a part of the goal as a lemma of its own, with fewer hypotheses in reach; name the hypotheses that the call needs after `only`, `grind_qf only (…)`: it then reads no others; to give `grind_qf` a list here, put the call in parentheses, `(grind_qf …)`
+  --> sparse/proofs/Lib.antt:46:40
+   |
+46 |         omega omega k.loop-j.invariant grind_qf in
+   |                                        ^^^^^^^^
+      `grind_qf` stopped at its own limit of 4000000 steps (`steps n` at the end of a call of `grind_qf` sets it, up to 12800000), so the goal may hold
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+
+found 1 error

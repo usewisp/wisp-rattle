@@ -1,0 +1,21 @@
+344363313441088199447153178788305531809850337524074564797111741826394464176 -> 0
+error: expected type `all_below 56 (test w2 1) ≡ true`, but this has type `all_below 56 (test w2 1) ≡ all_below 56 (test w2 1)`
+   --> optimized/specs/Lemmas/Simulation.antt:146:12
+    |
+146 | checked2 = refl
+    |            ^^^^
+      computed as far as they go, the two types are `Path Bool false true` (expected) and `Path Bool false false` (found)
+      (to paste this, add: from std.Bool use false)
+
+error: as printed, the two types differ only where one has `true` (expected), right after `matches (length (a ∷ b ∷ [])) (before 2) (initial w2 1) ≡`
+   --> optimized/specs/Lemmas/Simulation.antt:222:41
+    |
+222 |     (sound xs (before 2) (initial w2 1) refl,
+    |                                         ^^^^
+      and the other has `matches (length (a ∷ b ∷ [])) (before 2) (initial w2 1)` (found)
+      computed as far as they go, the two types are `Path Bool false true` (expected) and `Path Bool false false` (found)
+      expected type `matches (length (a ∷ b ∷ [])) (before 2) (initial w2 1) ≡ true`
+      but this has type `matches (length (a ∷ b ∷ [])) (before 2) (initial w2 1) ≡ matches (length (a ∷ b ∷ [])) (before 2) (initial w2 1)`
+      (to paste this, add: from std.Bool use false)
+
+found 2 errors

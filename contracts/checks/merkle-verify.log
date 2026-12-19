@@ -1,0 +1,22 @@
+path), expected -> path), leaf
+error: `verify` has goals that its tactic doesn't prove
+  --> merkle/src/lib.rt:24:1
+   |
+24 | pub fn verify(expected: Fr, leaf: Fr, path: &Path) -> bool
+   | ^
+      this-call : ThisCall
+      args : { expected : Fr-Value; leaf : Fr-Value; path : RefValue Path-Value; }
+      ranges : { path-siblings-length : length args.path.now.siblings ≡ 26; path-bits-length : length args.path.now.bits ≡ 26; }
+      root : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.fold 26 leaf path.now.siblings path.now.bits⟧ where leaf = args.leaf, path = args.path, result = root.result; }; }
+      equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = root.result, b = args.leaf, result = equal.result; }; }
+    goal returns, line 27 : ⟦result ≡ eqb (specs.fold 26 leaf path.now.siblings path.now.bits) expected⟧ where expected = args.expected, leaf = args.leaf, path = args.path, result = equal.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.merkle.crate.needs use verify-returns-goal
+      pub verify-returns {𝓁} : verify-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      verify-returns known = grind_qf
+
+found 1 error

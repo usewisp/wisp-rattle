@@ -1,0 +1,8 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+INFO: Analyzed target //differential:differential (178 packages loaded, 8321 targets configured).
+INFO: Found 1 target...
+Target //differential:differential up-to-date:
+  bazel-bin/differential/differential
+INFO: Elapsed time: 13.103s, Critical Path: 8.25s
+INFO: 10 processes: 73 action cache hit, 5 internal, 5 linux-sandbox.
+INFO: Build completed successfully, 10 total actions

@@ -1,0 +1,24 @@
+#![total]
+
+use field::{from_u64, to_words};
+use merkle::Path;
+
+ghost { from Rattle.notes.specs use commitment };
+ghost { from Rattle.merkle.specs use fold };
+ghost { from native.List use replicate, set };
+
+// Fixed path for position 33. No tree update.
+fn main() -> u8
+    ensures {
+        result ≡ fold 26 (commitment 11 22 33 44) (replicate 26 7)
+            (set (set (replicate 26 false) 0 true) 5 true) % 256
+    }
+{
+    let leaf = notes::commitment(from_u64(11), from_u64(22), from_u64(33), from_u64(44));
+    let mut bits = [false; 26];
+    bits[0] = true;
+    bits[5] = true;
+    let path = Path { siblings: [from_u64(7); 26], bits };
+    let root = merkle::root(leaf, &path);
+    (to_words(root).0 % 256) as u8
+}

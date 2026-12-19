@@ -1,10 +1,48 @@
 #![total]
 
-use field::{Fr, add, mul};
-use poseidon::{coefficient, dot, fifth, mix, partials, table};
+use field::{Fr, add};
+use poseidon::{coefficient, fifth, mix, partials, table};
 
-// Same specification, including the other output lanes. No assumption
-// that a caller supplies compatible compressed constants or matrices.
+// Ordinary full-round layer, including the fourth round before the basis change.
+fn full<const T: usize>(xs: [Fr; T], r: usize) -> [Fr; T]
+    requires {
+        (2 ≤ T) × (T ≤ 5) × (r < 8 + specs.partials T) ×
+        ((r < 4) ⊎ (4 + specs.partials T ≤ r))
+    }
+    ensures { result ≡ specs.layer r xs }
+{
+    let ws = table(T);
+    let mut out = xs;
+    for j in 0..T {
+        out[j] = fifth(add(xs[j], coefficient(ws, r * T + j)));
+    }
+    out
+}
+
+fn adjust<const T: usize>(xs: [Fr; T]) -> [Fr; T]
+    requires { (2 ≤ T) × (T ≤ 5) }
+    ensures { result ≡ specs.adjusted T xs }
+{
+    let ws = table(T);
+    let k = (8 + partials(T)) * T + T * T;
+    let mut out = xs;
+    for j in 0..T {
+        out[j] = add(xs[j], coefficient(ws, k + j));
+    }
+    out
+}
+
+// The first trailing full round's constants are already present.
+fn powers<const T: usize>(xs: [Fr; T]) -> [Fr; T]
+    ensures { result ≡ specs.powers T xs }
+{
+    let mut out = xs;
+    for j in 0..T {
+        out[j] = fifth(xs[j]);
+    }
+    out
+}
+
 pub fn sparse<const T: usize>(mut state: [Fr; T]) -> [Fr; T]
     requires { (2 ≤ T) × (T ≤ 5) }
     ensures { result ≡ specs.plain state }
@@ -12,34 +50,16 @@ pub fn sparse<const T: usize>(mut state: [Fr; T]) -> [Fr; T]
     let ws = table(T);
     let n = partials(T);
     let matrix = (8 + n) * T;
-    let k = matrix + T * T;
-    let pre = k + T + n;
-    let rows = pre + T * T;
-    for r in 0..4 {
-        for j in 0..T {
-            let x = fifth(add(state[j], coefficient(ws, r * T + j)));
-            state[j] = if r == 3 { add(x, coefficient(ws, k + j)) } else { x };
-        }
-        state = mix(state, ws, if r == 3 { pre } else { matrix });
+    let pre = matrix + T * T + T + n;
+    for r in 0..3 {
+        state = mix(full(state, r), ws, matrix);
     }
-    for r in 0..n {
-        let s = rows + r * (2 * T - 1);
-        state[0] = add(fifth(state[0]), coefficient(ws, k + T + r));
-        let first = dot(&state, ws, s);
-        for j in 1..T {
-            state[j] = add(state[j], mul(state[0], coefficient(ws, s + T + j - 1)));
-        }
-        state[0] = first;
-    }
-    for r in 0..4 {
-        for j in 0..T {
-            let mut x = state[j];
-            if r != 0 {
-                x = add(x, coefficient(ws, (4 + n + r) * T + j));
-            }
-            state[j] = fifth(x);
-        }
-        state = mix(state, ws, matrix);
+    let shifted = adjust(full(state, 3));
+    let input = mix(shifted, ws, pre);
+    let partial = optimized::block(input);
+    state = mix(powers(partial), ws, matrix);
+    for r in 5 + n..8 + n {
+        state = mix(full(state, r), ws, matrix);
     }
     state
 }

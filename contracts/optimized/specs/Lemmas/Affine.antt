@@ -1,0 +1,116 @@
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌+◌, ◌*◌
+from Rattle.field.specs use plus, times, p
+from native.Nat use add-mod, add-mul, mod-add-mod, add-mod-mod, mod-mul-mod, mul-mod-mod, mul_right_comm, mod-mod
+from native.List use get_or, length
+from native.Bool use eqb
+from std.Bool use Bool, true, false, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌, ap, ap₂, refl, sym, ◌∙◌
+
+-- An affine expression in the current coordinates. Remove one variable
+-- at a time, comparing its coefficient and recurring on the remainder.
+pub data Expr : Type 0 where
+    num : ℕ → Expr
+    var : ℕ → Expr
+    sum : Expr → Expr → Expr
+    scale : Expr → ℕ → Expr
+
+abbrev pub eval : Expr → List ℕ → ℕ
+eval (num c) xs = c
+eval (var i) xs = get_or xs i 0
+eval (sum a b) xs = plus (eval a xs) (eval b xs)
+eval (scale a k) xs = times (eval a xs) k
+
+abbrev slope : Expr → ℕ
+slope (num c) = 0
+slope (var zero) = 1
+slope (var (suc i)) = 0
+slope (sum a b) = plus (slope a) (slope b)
+slope (scale a k) = times (slope a) k
+
+abbrev rest : Expr → Expr
+rest (num c) = num c
+rest (var zero) = num 0
+rest (var (suc i)) = var i
+rest (sum a b) = sum (rest a) (rest b)
+rest (scale a k) = scale (rest a) k
+
+abbrev pub check : ℕ → Expr → Expr → Bool
+check zero a b = eqb (eval a [] % p) (eval b [] % p)
+check (suc n) a b = eqb (slope a) (slope b) && check n (rest a) (rest b)
+
+show_eq : (a b c d : ℕ) → a + b + (c + d) ≡ a + c + (b + d)
+show_eq a b c d = omega
+
+swap : (a b c d : ℕ) → plus (plus a b) (plus c d) ≡ plus (plus a c) (plus b d)
+swap a b c d = sym (add-mod (a + b) (c + d) p)
+    ∙ ap (λ x. x % p) (show_eq a b c d)
+    ∙ add-mod (a + c) (b + d) p
+
+distrib : (a b k : ℕ) → times (plus a b) k ≡ plus (times a k) (times b k)
+distrib a b k = mod-mul-mod (a + b) k p ∙ ap (λ x. x % p) (add-mul a b k)
+    ∙ add-mod (a * k) (b * k) p
+
+commute : (a b k : ℕ) → times (times a b) k ≡ times (times a k) b
+commute a b k = mod-mul-mod (a * b) k p ∙ ap (λ x. x % p) (mul_right_comm a b k)
+    ∙ sym (mod-mul-mod (a * k) b p)
+
+expand : (e : Expr) (x : ℕ) (xs : List ℕ) →
+    eval e (x ∷ xs) % p ≡ plus (eval (rest e) xs) (times (slope e) x)
+expand (num c) x xs = grind_qf
+expand (var zero) x xs = grind_qf
+expand (var (suc i)) x xs = grind_qf
+expand (sum a b) x xs =
+    mod-mod (eval a (x ∷ xs) + eval b (x ∷ xs)) p
+    ∙ add-mod (eval a (x ∷ xs)) (eval b (x ∷ xs)) p
+    ∙ ap₂ plus (expand a x xs) (expand b x xs)
+    ∙ swap (eval (rest a) xs) (times (slope a) x) (eval (rest b) xs) (times (slope b) x)
+    ∙ ap (plus (eval (rest (sum a b)) xs)) (sym (distrib (slope a) (slope b) x))
+expand (scale a k) x xs =
+    mod-mod (eval a (x ∷ xs) * k) p
+    ∙ sym (mod-mul-mod (eval a (x ∷ xs)) k p)
+    ∙ ap (λ v. times v k) (expand a x xs)
+    ∙ distrib (eval (rest a) xs) (times (slope a) x) k
+    ∙ ap (plus (eval (rest (scale a k)) xs)) (commute (slope a) x k)
+
+same : (xs : List ℕ) (a b : Expr) → check (length xs) a b ≡ true → eval a xs % p ≡ eval b xs % p
+same [] a b ok = grind_qf
+same (x ∷ xs) a b ok =
+    let ih = same xs (rest a) (rest b) grind_qf in
+    let eq : slope a ≡ slope b = grind_qf in
+    expand a x xs
+    ∙ sym (mod-add-mod (eval (rest a) xs) p (times (slope a) x))
+    ∙ ap₂ plus ih (ap (λ s. times s x) eq)
+    ∙ mod-add-mod (eval (rest b) xs) p (times (slope b) x)
+    ∙ sym (expand b x xs)
+
+pub agree : (xs : List ℕ) (a b c d : Expr) → check (length xs) (sum a b) (sum c d) ≡ true →
+    eval (sum a b) xs ≡ eval (sum c d) xs
+agree xs a b c d ok =
+    sym (mod-mod (eval a xs + eval b xs) p)
+    ∙ same xs (sum a b) (sum c d) ok
+    ∙ mod-mod (eval c xs + eval d xs) p
+
+abbrev pub values : List Expr → List ℕ → List ℕ
+values [] xs = []
+values (a ∷ aa) xs = eval a xs ∷ values aa xs
+
+abbrev pub matches : ℕ → List Expr → List Expr → Bool
+matches n [] [] = true
+matches n (sum a b ∷ aa) (sum c d ∷ bs) =
+    check n (sum a b) (sum c d) && matches n aa bs
+matches n _ _ = false
+
+pub sound : (xs : List ℕ) (aa bs : List Expr) → matches (length xs) aa bs ≡ true →
+    values aa xs ≡ values bs xs
+sound xs [] [] ok = refl
+sound xs [] (b ∷ bs) ok = absurd grind_qf
+sound xs (a ∷ aa) [] ok = absurd grind_qf
+sound xs (num a ∷ aa) (b ∷ bs) ok = absurd grind_qf
+sound xs (var i ∷ aa) (b ∷ bs) ok = absurd grind_qf
+sound xs (scale a k ∷ aa) (b ∷ bs) ok = absurd grind_qf
+sound xs (sum a b ∷ aa) (num c ∷ bs) ok = absurd grind_qf
+sound xs (sum a b ∷ aa) (var i ∷ bs) ok = absurd grind_qf
+sound xs (sum a b ∷ aa) (scale c k ∷ bs) ok = absurd grind_qf
+sound xs (sum a b ∷ aa) (sum c d ∷ bs) ok =
+    ap₂ (λ x l. x ∷ l) (agree xs a b c d grind_qf) (sound xs aa bs grind_qf)

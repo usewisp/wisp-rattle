@@ -1,0 +1,18 @@
+hash2(sibling, node) -> hash2(node, sibling)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> merkle/proofs/Lib.antt:28:5
+   |
+28 |     grind_qf (next i k.args.leaf path.siblings path.bits)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`,
+        `record {if-bits : record {is : Equal {𝓁} Bool k.element-path-bits.value false}; hash2-node-else-bits : record {result : Fr-Value; ensures : record {value : hash2-ensures-as-written {𝓁} record {} k.this-call k.loop-i.node k.element-path-siblings.value result}}; value-is : Equal {𝓁} Fr-Value k.if-bits.value hash2-node-else-bits.result}`.
+      By the other facts alone, the goal fails, where it asks for `k.if-bits.value ≡ fold ((k.loop-i.i + 1) % address_space k.target) k.args.leaf k.args.path.now.siblings k.args.path.now.bits`
+      at `fold ((k.loop-i.i + 1) % 256 ^ word_bytes k.target) k.args.leaf k.args.path.now.siblings k.args.path.now.bits` = `0`, `k.if-bits.value` = `1`, `k.target.pointer_size` = `bits32`
+      `word_bytes k.target` = `4`, `256 ^ word_bytes k.target` = `4294967296`, `(k.loop-i.i + 1) % 256 ^ word_bytes k.target` = `1`, `k.loop-i.i` = `0`, `get_or k.args.path.now.bits i false` = `true`, `get_elem? k.args.path.now.siblings i` = `some (get_or k.args.path.now.siblings i 0)`, `get_elem? k.args.path.now.bits i` = `some (get_or k.args.path.now.bits i false)`, `k.element-path-bits.value` =
+        `true`, `2 ^ usize_bits` = `4294967296`, and 11 more terms
+      long terms are shown computed here, as a hole's goal is
+      these don't unfold here, and an `unfolding` line may name them: `fold`, `RattleSpecs.ThisTarget.usize_bits`, `Rattle.poseidon.specs.rounds`
+      (to paste this, add: from Prim.Native.Nat use ◌%◌, ◌+◌, ◌^◌; from Rattle.field.contracts use Fr-Value; from Rattle.poseidon.contracts use hash2-ensures-as-written; from RattleGenerated.Prelude use usize_bits; from RattleLanguage.Target use Target, address_space, bits32, word_bytes; from RattleTyping.Proofs.Citations use Equal; from native.List use get_elem?; from std.Bool use true;
+        from std.Option use some)
+
+found 1 error

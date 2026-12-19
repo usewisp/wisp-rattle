@@ -1,0 +1,33 @@
+#![total]
+
+use field::{Fr, add, mul};
+use poseidon::{coefficient, dot, fifth, partials, table};
+
+// One full first row, then the nontrivial part of the first column.
+pub fn step<const T: usize>(state: [Fr; T], r: usize) -> [Fr; T]
+    requires { (2 ≤ T) × (T ≤ 5) × (r < specs.partials T) }
+    ensures { result ≡ specs.step T r state }
+{
+    let ws = table(T);
+    let n = partials(T);
+    let k = (8 + n) * T + T * T;
+    let s = k + T + n + T * T + r * (2 * T - 1);
+    let a = add(fifth(state[0]), coefficient(ws, k + T + r));
+    let mut out = state;
+    out[0] = a;
+    out[0] = dot(&out, ws, s);
+    for j in 1..T {
+        out[j] = add(state[j], mul(a, coefficient(ws, s + T + j - 1)));
+    }
+    out
+}
+
+pub fn block<const T: usize>(mut state: [Fr; T]) -> [Fr; T]
+    requires { (2 ≤ T) × (T ≤ 5) }
+    ensures { result ≡ specs.steps T (specs.partials T) state }
+{
+    for r in 0..partials(T) {
+        state = step(state, r);
+    }
+    state
+}

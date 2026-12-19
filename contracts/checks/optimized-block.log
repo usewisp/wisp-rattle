@@ -1,0 +1,10 @@
+step(state, r) -> step(state, 0)
+error: prove a part of the goal as a lemma of its own, with fewer hypotheses in reach; name the hypotheses that the call needs after `only`, `grind_qf only (…)`: it then reads no others
+  --> optimized/proofs/Lib.antt:86:30
+   |
+86 | block-loop-r-preserved g k = grind_qf (next g.T k.loop-r.r k.args.state)
+   |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind_qf` stopped at its own limit of 4000000 steps (`steps n` at the end of a call of `grind_qf` sets it, up to 12800000), so the goal may hold
+      these don't unfold here, and an `unfolding` line may name them: `steps`, `RattleSpecs.ThisTarget.usize_bits`
+
+found 1 error

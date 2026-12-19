@@ -1,0 +1,16 @@
+fifth(xs[j]) -> fifth(fifth(xs[j]))
+error: list a hypothesis at its arguments, write the step by hand, or call `grind`; to give `grind_qf` a list here, put the call in parentheses, `(grind_qf …)`
+  --> sparse/proofs/Lib.antt:70:40
+   |
+70 |         omega omega k.loop-j.invariant grind_qf in
+   |                                        ^^^^^^^^
+      `grind_qf` finds no proof, but the goal may hold: it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `tabulate g.T 0 (λ i. fifth (get_or k.args.xs i 0))`. By the other facts alone, the goal fails, where it asks for `k.fifth-out.result ≡ get_or (tabulate g.T 0 f) j 0`, at `get_or (tabulate g.T 0 f) j 0` = `0`,
+        `k.fifth-out.result` = `1`, `g.T` = `1`, `k.loop-j.j` = `0`, `get_elem? xs j` = `some (get_or xs j 0)`, `get_elem? k.loop-j.out k.loop-j.j` = `some k.element-out.value`,
+        `k.element-xs.value * k.element-xs.value % 21888242871839275222246405745257275088548364400416034343698204186575808495617 * (k.element-xs.value * k.element-xs.value % 21888242871839275222246405745257275088548364400416034343698204186575808495617)`
+      = `1`, `k.element-xs.value * k.element-xs.value % 21888242871839275222246405745257275088548364400416034343698204186575808495617 * (k.element-xs.value * k.element-xs.value % 21888242871839275222246405745257275088548364400416034343698204186575808495617) % 218882428718392752222464057452572750885483644004160343…`
+      = `1`, `k.fifth.result * k.fifth.result` = `1`, `k.fifth.result * k.fifth.result % 21888242871839275222246405745257275088548364400416034343698204186575808495617` = `1`, `length k.loop-j.out` = `1`
+      `k.target.pointer_size` = `bits32`, and 32 more terms
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Prim.Native.Nat use ◌%◌; from RattleLanguage.Target use Target, bits32; from native.List use get_elem?; from std.Option use some)
+
+found 1 error

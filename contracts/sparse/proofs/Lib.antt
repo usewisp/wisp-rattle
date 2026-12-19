@@ -1,1 +1,136 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+use Rattle.sparse.crate.needs as needs
+
+from native.List use get_elem?-eq-get_or
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌*◌, ◌≤◌, ◌<◌
+from native.List use length, get_or, take, set, take_of_length-le
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌, ap, refl, sym, ◌∙◌
+from Rattle.optimized.specs use keys, finish_input, adjusted, steps
+from Rattle.poseidon.specs use coefficient, tabulate, fifth, partials, table, dense_round, mix, nonlinear, layer, rounds, dot
+from Rattle.field.specs use plus
+from Rattle.optimized.specs.Lemmas.Simulation use bridge
+from Rattle.sparse.specs use powers
+
+size : (n i : ℕ) (f : ℕ → ℕ) → length (tabulate n i f) ≡ n
+size zero i f = refl
+size (suc n) i f = ap suc (size n (suc i) f)
+
+at : (n i : ℕ) (f : ℕ → ℕ) (j : ℕ) → j < n →
+    get_or (tabulate n i f) j 0 ≡ f (i + j)
+at zero i f j h = absurd omega
+at (suc n) i f zero h = grind_qf
+at (suc n) i f (suc j) h = grind_qf (at n (suc i) f j omega)
+
+extend : (xs ys : List ℕ) (j v : ℕ) → j < length xs → j < length ys →
+    take j xs ≡ take j ys → v ≡ get_or ys j 0 →
+    take (suc j) (set xs j v) ≡ take (suc j) ys
+extend [] ys j v hx hy e ev = absurd omega
+extend (x ∷ xs) [] j v hx hy e ev = absurd omega
+extend (x ∷ xs) (y ∷ ys) zero v hx hy e ev = grind_qf
+extend (x ∷ xs) (y ∷ ys) (suc j) v hx hy e ev =
+    grind_qf (extend xs ys j v omega omega grind_qf ev)
+
+pub full-loop-j-preserved {𝓁} : needs.full-loop-j-preserved-goal {𝓁}
+full-loop-j-preserved g k =
+    let xs = k.args.xs in
+    let j = k.loop-j.j in
+    let f : ℕ → ℕ = λ i. nonlinear (length xs) k.args.r i (get_or xs i 0) in
+    let len = size (length xs) 0 f in
+    let here = at (length xs) 0 f j omega in
+    let read = get_elem?-eq-get_or xs 0 {n = j} omega in
+    let e = extend k.loop-j.out (tabulate (length xs) 0 f) j k.fifth-out.result
+        omega omega k.loop-j.invariant grind_qf in
+    grind_qf
+
+pub adjust-loop-j-preserved {𝓁} : needs.adjust-loop-j-preserved-goal {𝓁}
+adjust-loop-j-preserved g k =
+    let xs = k.args.xs in
+    let j = k.loop-j.j in
+    let f : ℕ → ℕ = λ i. plus (get_or xs i 0) (coefficient (table g.T) (keys g.T + i)) in
+    let len = size g.T 0 f in
+    let here = at g.T 0 f j omega in
+    let read = get_elem?-eq-get_or xs 0 {n = j} omega in
+    let e = extend k.loop-j.out (tabulate g.T 0 f) j k.add-out.result
+        omega omega k.loop-j.invariant grind_qf in
+    grind_qf
+
+pub powers-loop-j-preserved {𝓁} : needs.powers-loop-j-preserved-goal {𝓁}
+powers-loop-j-preserved g k =
+    let xs = k.args.xs in
+    let j = k.loop-j.j in
+    let f : ℕ → ℕ = λ i. fifth (get_or xs i 0) in
+    let len = size g.T 0 f in
+    let here = at g.T 0 f j omega in
+    let read = get_elem?-eq-get_or xs 0 {n = j} omega in
+    let e = extend k.loop-j.out (tabulate g.T 0 f) j k.fifth-out.result
+        omega omega k.loop-j.invariant grind_qf in
+    grind_qf
+
+pub powers-returns {𝓁} : needs.powers-returns-goal {𝓁}
+powers-returns g k =
+    let f : ℕ → ℕ = λ i. fifth (get_or k.args.xs i 0) in
+    let len = size g.T 0 f in
+    sym (take_of_length-le k.loop-j.out {i = k.loop-j.j} omega)
+    ∙ k.loop-j.invariant
+    ∙ take_of_length-le (tabulate g.T 0 f) omega
+
+pub sparse-loop-r-init {𝓁} : needs.sparse-loop-r-init-goal {𝓁}
+unfolding rounds
+sparse-loop-r-init g k = refl
+
+round_step : (r : ℕ) (xs : List ℕ) → rounds (suc r) xs ≡ dense_round r (rounds r xs)
+unfolding rounds
+round_step r xs = refl
+
+pub sparse-loop-r-preserved {𝓁} : needs.sparse-loop-r-preserved-goal {𝓁}
+sparse-loop-r-preserved g k = grind_qf (round_step k.loop-r.r k.args.state)
+
+pub sparse-loop-r-2-preserved {𝓁} : needs.sparse-loop-r-2-preserved-goal {𝓁}
+sparse-loop-r-2-preserved g k = grind_qf (round_step k.loop-r-2.r k.args.state)
+
+-- For these widths the next dense layer takes fifth powers on every
+-- lane. Its input offsets are precisely those present at block exit.
+resume : (t : ℕ) (xs : List ℕ) → 2 ≤ t → t ≤ 5 →
+    powers t (finish_input t xs) ≡
+    tabulate t 0 (λ i. nonlinear t (4 + partials t) i (get_or xs i 0))
+resume zero xs lo hi = absurd omega
+resume (suc zero) xs lo hi = absurd omega
+resume (suc (suc zero)) xs lo hi = refl
+resume (suc (suc (suc zero))) xs lo hi = refl
+resume (suc (suc (suc (suc zero)))) xs lo hi = refl
+resume (suc (suc (suc (suc (suc zero))))) xs lo hi = refl
+resume (suc (suc (suc (suc (suc (suc k)))))) xs lo hi = absurd omega
+
+round_size : (n : ℕ) (xs : List ℕ) → length (rounds n xs) ≡ length xs
+unfolding rounds
+round_size zero xs = refl
+round_size (suc n) xs =
+    let before = rounds n xs in
+    let t = length before in
+    let ws = table t in
+    let base = (8 + partials t) * t in
+    let v = layer n before in
+    let u = length v in
+    size u 0 (λ i. dot v ws (base + i * u) u)
+    ∙ size t 0 (λ j. nonlinear t n j (get_or before j 0))
+    ∙ round_size n xs
+
+pub sparse-loop-r-2-init {𝓁} : needs.sparse-loop-r-2-init-goal {𝓁}
+sparse-loop-r-2-init g k =
+    let t = g.T in
+    let xs = k.args.state in
+    let r = 4 + partials t in
+    let ys = rounds r xs in
+    let len = round_size r xs ∙ k.ranges.state-length in
+    let e = bridge t xs k.requires.0 k.requires.1 k.ranges.state-length in
+    let start : k.mix-input.result ≡ mix (adjusted t (layer 3 (rounds 3 xs))) (table t) (keys t + t + partials t) = grind_qf in
+    let end : k.block-partial.result ≡ finish_input t ys =
+        k.block-partial.ensures.value ∙ ap (steps t (partials t)) start ∙ e in
+    let h : powers t (finish_input t ys) ≡ layer r ys =
+        resume t ys k.requires.0 k.requires.1
+        ∙ ap (λ u. tabulate u 0 (λ i. nonlinear u r i (get_or ys i 0))) (sym len) in
+    grind_qf (round_step r xs)

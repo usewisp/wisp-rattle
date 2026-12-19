@@ -1,0 +1,15 @@
+finish_input t (rounds (4 + partials t) xs) -> finish_input t (rounds (5 + partials t) xs)
+error: as printed, the two types differ only where one has `5` (expected), right after `… (suc m)) (rounds (4 + partials (suc m)) xs) ≡ finish_input (suc m) (rounds (`, and the other has `4` (found)
+   --> optimized/specs/Lemmas/Simulation.antt:285:8
+    |
+285 |     ∙ (edges (rounds (4 + n) xs) (round_size (4 + n) xs ∙ len)).1
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      what the two types compute to is not shown, because neither could be computed (expected: computing it took more than 200000 steps; found: computing it took more than 200000 steps)
+      `rounds` does not unfold here: if the body needs it, name it on an `unfolding` line under this declaration's signature (in a `mutual` block: first inside the block; a definition unfolds by itself only if it is marked `abbrev` and unfolds nothing itself; a line can name it in its own module and those below it, and everywhere if it is marked `unfoldable`)
+      `◌+◌` (of `Prim.Native.Nat`) does not unfold here: write `simp unary_clauses at h` to rewrite the type of a term `h`, or `simp unary_clauses t` to rewrite the goal for `t` to prove, with `from native.Numerals use unary_clauses`. A native operation computes only at literals. That set serves `a + suc n`. For `0 + n` and `suc a + n` put `zero-add` and `suc-add` of `native.Nat` beside it,
+        `simp (unary_clauses, zero-add, suc-add) t`, or rewrite by an equation that `omega` proves
+      expected type `basis (transform w m) m (partials (suc m)) (rounds (4 + partials (suc m)) xs) ≡ finish_input (suc m) (rounds (5 + partials (suc m)) xs)`
+      but this has type `basis (transform w m) m (partials (suc m)) (rounds (4 + partials (suc m)) xs) ≡ finish_input (suc m) (rounds (4 + partials (suc m)) xs)`
+      compared part by part, the two types first differ at a computation that waits for `rounds`, which does not unfold here
+
+found 1 error

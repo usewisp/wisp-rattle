@@ -1,0 +1,12 @@
+basis d m n (rounds (4 + n) xs) -> basis d m n (rounds (5 + n) xs)
+error: as printed, the two types differ only where one has `basis d m 0 (rounds (5 + 0) xs)` (expected), right after `steps (suc m) 0 (basis d m 0 (rounds 4 xs)) ≡`
+  --> optimized/specs/Lemmas/Simulation.antt:94:43
+   |
+94 | simulate_block d m zero xs compat h len = refl
+   |                                           ^^^^
+      and the other has `steps (suc m) 0 (basis d m 0 (rounds 4 xs))` (found)
+      what the two types compute to is not shown, because neither could be computed (expected: computing it took more than 200000 steps; found: computing it took more than 200000 steps)
+      expected type `steps (suc m) 0 (basis d m 0 (rounds 4 xs)) ≡ basis d m 0 (rounds (5 + 0) xs)`
+      but this has type `steps (suc m) 0 (basis d m 0 (rounds 4 xs)) ≡ steps (suc m) 0 (basis d m 0 (rounds 4 xs))`
+
+found 1 error

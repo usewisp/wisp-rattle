@@ -1,7 +1,6 @@
 load("@rattle//bazel:rules.bzl", "rattle_library")
 
-# Open proof of equivalence to the dense permutation.
 rattle_library(
     name = "sparse",
-    deps = ["//field", "//poseidon", "@rattle//library/std"],
+    deps = ["//field", "//poseidon", "//optimized", "@rattle//library/std"],
 )

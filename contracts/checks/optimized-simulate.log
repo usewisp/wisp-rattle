@@ -1,0 +1,11 @@
+step (suc m) r (basis -> step (suc m) (suc r) (basis
+error: as printed, the two types first differ where one has `step` (expected), at the start, and the other has `tabulate` (found)
+  --> optimized/specs/Lemmas/Simulation.antt:71:5
+   |
+71 |     replace_head t r (f 0) (plus z (key t r)) t 0 (d r ys)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      what the two types compute to is not shown, because neither could be computed (expected: computing it took more than 200000 steps; found: computing it took more than 200000 steps)
+      expected type `step (suc m) (suc r) (basis d m r xs) ≡ basis d m (suc r) (dense_round (4 + r) xs)`
+      but this has type `tabulate (suc m) 0 (lane (suc m) r (shifted (suc m) r xs 0 ∷ d r (tabulate m 1 (shifted (suc m) r xs))) (plus (fifth (shifted (suc m) r xs 0)) (key (suc m) r))) ≡ basis d m (suc r) (mix (layer (4 + r) xs) (table (length xs)) ((8 + partials (length xs)) * length xs))`
+
+found 1 error

@@ -1,0 +1,294 @@
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌*◌, ◌≤◌, ◌<◌
+from native.List use length, get_or, take, set, take_of_length-le
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌, ap, refl, sym, ◌∙◌
+from Rattle.optimized.specs.Definitions use step, steps, lane, key
+from Rattle.poseidon.specs use tabulate, fifth, partials, table, coefficient, dense_round, mix, nonlinear, layer, rounds, dot
+from Rattle.field.specs use plus, times
+from Rattle.optimized.specs.Lemmas.Witness use w2, w3, w4, w5
+from Rattle.optimized.specs.Lemmas.Affine use Expr, num, var, sum, scale, matches, sound
+from Rattle.optimized.specs.Definitions use row, keys, adjusted, finish_input
+from native.Bool use eqb, all_below, of_all_below
+from std.Bool use Bool, true, cond
+from Prim.Native.Nat use ◌-◌
+size : (n i : ℕ) (f : ℕ → ℕ) → length (tabulate n i f) ≡ n
+size zero i f = refl
+size (suc n) i f = ap suc (size n (suc i) f)
+
+-- At the entrance to partial round r the first coordinate already has
+-- its dense round constant. D r acts on the remaining shifted coordinates.
+
+abbrev Transform : Type 0
+Transform = ℕ → List ℕ → List ℕ
+
+abbrev shifted : ℕ → ℕ → List ℕ → ℕ → ℕ
+shifted t r xs j = plus (get_or xs j 0) (coefficient (table t) ((4 + r) * t + j))
+
+abbrev basis : Transform → ℕ → ℕ → List ℕ → List ℕ
+basis d m r xs =
+    let f = shifted (suc m) r xs in
+    f 0 ∷ d r (tabulate m 1 f)
+
+-- The matrix identity has a free scalar z and arbitrary tail ys.
+-- There is no power map or round iteration in this condition.
+abbrev Compatible : Transform → ℕ → Type 0
+Compatible d m = (r z : ℕ) (ys : List ℕ) → r < partials (suc m) → length ys ≡ m →
+    let t = suc m in
+    tabulate t 0 (lane t r (0 ∷ d r ys) (plus z (key t r))) ≡
+    basis d m (suc r) (mix (z ∷ ys) (table t) ((8 + partials t) * t))
+
+tail_layer : (t r n i : ℕ) (xs : List ℕ) → r < partials t → 0 < i →
+    tabulate n i (λ j. nonlinear t (4 + r) j (get_or xs j 0)) ≡
+    tabulate n i (shifted t r xs)
+tail_layer t r zero i xs h hi = refl
+tail_layer t r (suc n) i xs h hi =
+    let a : nonlinear t (4 + r) i (get_or xs i 0) ≡ shifted t r xs i = grind_qf in
+    let b = tail_layer t r n (suc i) xs h omega in
+    grind_qf
+
+ignore_head : (t r x a j : ℕ) (ys : List ℕ) →
+    lane t r (x ∷ ys) a j ≡ lane t r (0 ∷ ys) a j
+ignore_head t r x a zero ys = refl
+ignore_head t r x a (suc j) ys = grind_qf
+
+replace_head : (t r x a n i : ℕ) (ys : List ℕ) →
+    tabulate n i (lane t r (x ∷ ys) a) ≡ tabulate n i (lane t r (0 ∷ ys) a)
+replace_head t r x a zero i ys = refl
+replace_head t r x a (suc n) i ys =
+    grind_qf (ignore_head t r x a i ys, replace_head t r x a n (suc i) ys)
+
+pub simulate : (d : Transform) (m r : ℕ) (xs : List ℕ) →
+    Compatible d m → r < partials (suc m) → length xs ≡ suc m →
+    step (suc m) r (basis d m r xs) ≡ basis d m (suc r) (dense_round (4 + r) xs)
+simulate d m r xs compat h len =
+    let t = suc m in
+    let f = shifted t r xs in
+    let ys = tabulate m 1 f in
+    let z = fifth (f 0) in
+    let e : layer (4 + r) xs ≡ z ∷ ys =
+        ap (λ u. tabulate u 0 (λ j. nonlinear u (4 + r) j (get_or xs j 0))) len
+        ∙ ap (λ tail. z ∷ tail) (tail_layer t r m 1 xs h omega) in
+    replace_head t r (f 0) (plus z (key t r)) t 0 (d r ys)
+    ∙ compat r z ys h (size m 1 f)
+    ∙ ap (basis d m (suc r)) (sym (ap (λ v. mix v (table t) ((8 + partials t) * t)) e)
+        ∙ ap (λ u. mix (layer (4 + r) xs) (table u) ((8 + partials u) * u)) (sym len))
+
+round_size : (n : ℕ) (xs : List ℕ) → length (rounds n xs) ≡ length xs
+unfolding rounds
+round_size zero xs = refl
+round_size (suc n) xs =
+    let before = rounds n xs in
+    let t = length before in
+    let ws = table t in
+    let base = (8 + partials t) * t in
+    let v = layer n before in
+    let u = length v in
+    size u 0 (λ i. dot v ws (base + i * u) u)
+    ∙ size t 0 (λ j. nonlinear t n j (get_or before j 0))
+    ∙ round_size n xs
+
+pub simulate_block : (d : Transform) (m n : ℕ) (xs : List ℕ) →
+    Compatible d m → n ≤ partials (suc m) → length xs ≡ suc m →
+    steps (suc m) n (basis d m 0 (rounds 4 xs)) ≡ basis d m n (rounds (4 + n) xs)
+unfolding rounds steps
+simulate_block d m zero xs compat h len = refl
+simulate_block d m (suc n) xs compat h len =
+    let eq : suc (4 + n) ≡ 4 + suc n = omega in
+    ap (step (suc m) n) (simulate_block d m n xs compat omega len)
+    ∙ simulate d m n (rounds (4 + n) xs) compat omega (round_size (4 + n) xs ∙ len)
+    ∙ ap (λ i. basis d m (suc n) (rounds i xs)) eq
+
+-- Each witness row encodes an affine map of the tail. Its offset
+-- occupies column zero, followed by one coefficient per input.
+abbrev entry : List ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+entry w m r i j = get_or w ((r * m + i) * suc m + j) 0
+
+abbrev apply_row : (ℕ → ℕ) → List ℕ → ℕ → ℕ
+apply_row a xs zero = a 0
+apply_row a xs (suc n) = plus (apply_row a xs n) (times (get_or xs n 0) (a (suc n)))
+
+abbrev transform : List ℕ → ℕ → Transform
+transform w m r xs = tabulate m 0 (λ i. apply_row (entry w m r i) xs m)
+
+abbrev vector : ℕ → ℕ → (ℕ → Expr) → List Expr
+vector zero i f = []
+vector (suc n) i f = f i ∷ vector n (suc i) f
+
+abbrev affine : (ℕ → ℕ) → (ℕ → Expr) → ℕ → Expr
+affine a f zero = num (a 0)
+affine a f (suc n) = sum (affine a f n) (scale (f n) (a (suc n)))
+
+abbrev linear : ℕ → ℕ → (ℕ → Expr) → ℕ → Expr
+linear t base f zero = num 0
+linear t base f (suc n) =
+    sum (linear t base f n) (scale (f n) (coefficient (table t) (base + n)))
+
+abbrev left : List ℕ → ℕ → ℕ → List Expr
+left w m r =
+    let t = suc m in
+    let a = sum (var 0) (num (key t r)) in
+    let tail : ℕ → Expr = λ i. affine (entry w m r i) (λ j. var (suc j)) m in
+    let s = row t r in
+    linear t s (λ i. cond (eqb i 0) a (tail (i - 1))) t ∷
+    vector m 1 (λ i. sum (tail (i - 1)) (scale a (coefficient (table t) (s + t + i - 1))))
+
+abbrev right : List ℕ → ℕ → ℕ → List Expr
+right w m r =
+    let t = suc m in
+    let f : ℕ → Expr = λ i. sum (linear t ((8 + partials t) * t + i * t) var t)
+        (num (coefficient (table t) ((4 + suc r) * t + i))) in
+    f 0 ∷ vector m 0 (λ i. affine (entry w m (suc r) i) (λ j. f (suc j)) m)
+
+abbrev test : List ℕ → ℕ → ℕ → Bool
+test w m r = matches (suc m) (left w m r) (right w m r)
+
+checked2 : all_below 56 (test w2 1) ≡ true
+checked2 = refl
+
+pub compatible2 : Compatible (transform w2 1) 1
+compatible2 r z [] h l = absurd omega
+compatible2 r z (x ∷ []) h l =
+    sound (z ∷ x ∷ []) (left w2 1 r) (right w2 1 r) (of_all_below 56 (test w2 1) checked2 r h)
+compatible2 r z (x ∷ y ∷ ys) h l = absurd omega
+
+checked3 : all_below 57 (test w3 2) ≡ true
+checked3 = refl
+
+pub compatible3 : Compatible (transform w3 2) 2
+compatible3 r z [] h l = absurd omega
+compatible3 r z (a ∷ []) h l = absurd omega
+compatible3 r z (a ∷ b ∷ []) h l =
+    sound (z ∷ a ∷ b ∷ []) (left w3 2 r) (right w3 2 r) (of_all_below 57 (test w3 2) checked3 r h)
+compatible3 r z (a ∷ b ∷ c ∷ ys) h l = absurd omega
+
+checked4 : all_below 56 (test w4 3) ≡ true
+checked4 = refl
+
+pub compatible4 : Compatible (transform w4 3) 3
+compatible4 r z [] h l = absurd omega
+compatible4 r z (a ∷ []) h l = absurd omega
+compatible4 r z (a ∷ b ∷ []) h l = absurd omega
+compatible4 r z (a ∷ b ∷ c ∷ []) h l =
+    sound (z ∷ a ∷ b ∷ c ∷ []) (left w4 3 r) (right w4 3 r) (of_all_below 56 (test w4 3) checked4 r h)
+compatible4 r z (a ∷ b ∷ c ∷ d ∷ ys) h l = absurd omega
+
+checked5 : all_below 60 (test w5 4) ≡ true
+checked5 = refl
+
+pub compatible5 : Compatible (transform w5 4) 4
+compatible5 r z [] h l = absurd omega
+compatible5 r z (a ∷ []) h l = absurd omega
+compatible5 r z (a ∷ b ∷ []) h l = absurd omega
+compatible5 r z (a ∷ b ∷ c ∷ []) h l = absurd omega
+compatible5 r z (a ∷ b ∷ c ∷ d ∷ []) h l =
+    sound (z ∷ a ∷ b ∷ c ∷ d ∷ []) (left w5 4 r) (right w5 4 r) (of_all_below 60 (test w5 4) checked5 r h)
+compatible5 r z (a ∷ b ∷ c ∷ d ∷ e ∷ ys) h l = absurd omega
+
+abbrev before : ℕ → List Expr
+before t =
+    let pre = keys t + t + partials t in
+    let f : ℕ → Expr = λ j. sum (var j) (num (coefficient (table t) (keys t + j))) in
+    vector t 0 (λ i. linear t (pre + i * t) f t)
+
+abbrev initial : List ℕ → ℕ → List Expr
+initial w m =
+    let t = suc m in
+    let f : ℕ → Expr = λ i. sum (linear t ((8 + partials t) * t + i * t) var t)
+        (num (coefficient (table t) (4 * t + i))) in
+    f 0 ∷ vector m 0 (λ i. affine (entry w m 0 i) (λ j. f (suc j)) m)
+
+abbrev final_lane : ℕ → ℕ → Expr
+final_lane t i = sum (var i) (num (coefficient (table t) ((4 + partials t) * t + i)))
+
+abbrev last : List ℕ → ℕ → List Expr
+last w m =
+    let t = suc m in
+    let f = final_lane t in
+    f 0 ∷ vector m 0 (λ i. affine (entry w m (partials t) i) (λ j. f (suc j)) m)
+
+abbrev boundaries : List ℕ → ℕ → List ℕ → Type 0
+boundaries w m xs =
+    let t = suc m in
+    let pre = keys t + t + partials t in
+    let d = transform w m in
+    (mix (adjusted t xs) (table t) pre ≡ basis d m 0 (mix xs (table t) ((8 + partials t) * t))) ×
+    (basis d m (partials t) xs ≡ finish_input t xs)
+
+edges2 : (xs : List ℕ) → length xs ≡ 2 → boundaries w2 1 xs
+edges2 [] l = absurd omega
+edges2 (a ∷ []) l = absurd omega
+edges2 (a ∷ b ∷ []) l =
+    let xs = a ∷ b ∷ [] in
+    (sound xs (before 2) (initial w2 1) refl,
+     sound xs (last w2 1) (vector 2 0 (final_lane 2)) refl)
+edges2 (a ∷ b ∷ c ∷ ys) l = absurd omega
+
+edges3 : (xs : List ℕ) → length xs ≡ 3 → boundaries w3 2 xs
+edges3 [] l = absurd omega
+edges3 (a ∷ []) l = absurd omega
+edges3 (a ∷ b ∷ []) l = absurd omega
+edges3 (a ∷ b ∷ c ∷ []) l =
+    let xs = a ∷ b ∷ c ∷ [] in
+    (sound xs (before 3) (initial w3 2) refl,
+     sound xs (last w3 2) (vector 3 0 (final_lane 3)) refl)
+edges3 (a ∷ b ∷ c ∷ d ∷ ys) l = absurd omega
+
+edges4 : (xs : List ℕ) → length xs ≡ 4 → boundaries w4 3 xs
+edges4 [] l = absurd omega
+edges4 (a ∷ []) l = absurd omega
+edges4 (a ∷ b ∷ []) l = absurd omega
+edges4 (a ∷ b ∷ c ∷ []) l = absurd omega
+edges4 (a ∷ b ∷ c ∷ d ∷ []) l =
+    let xs = a ∷ b ∷ c ∷ d ∷ [] in
+    (sound xs (before 4) (initial w4 3) refl,
+     sound xs (last w4 3) (vector 4 0 (final_lane 4)) refl)
+edges4 (a ∷ b ∷ c ∷ d ∷ e ∷ ys) l = absurd omega
+
+edges5 : (xs : List ℕ) → length xs ≡ 5 → boundaries w5 4 xs
+edges5 [] l = absurd omega
+edges5 (a ∷ []) l = absurd omega
+edges5 (a ∷ b ∷ []) l = absurd omega
+edges5 (a ∷ b ∷ c ∷ []) l = absurd omega
+edges5 (a ∷ b ∷ c ∷ d ∷ []) l = absurd omega
+edges5 (a ∷ b ∷ c ∷ d ∷ e ∷ []) l =
+    let xs = a ∷ b ∷ c ∷ d ∷ e ∷ [] in
+    (sound xs (before 5) (initial w5 4) refl,
+     sound xs (last w5 4) (vector 5 0 (final_lane 5)) refl)
+edges5 (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ ys) l = absurd omega
+
+abbrev Bridge : ℕ → List ℕ → Type 0
+Bridge t xs =
+    let y = layer 3 (rounds 3 xs) in
+    steps t (partials t) (mix (adjusted t y) (table t) (keys t + t + partials t)) ≡
+    finish_input t (rounds (4 + partials t) xs)
+
+fourth : (t : ℕ) (xs : List ℕ) → length xs ≡ t →
+    mix (layer 3 (rounds 3 xs)) (table t) ((8 + partials t) * t) ≡ rounds 4 xs
+unfolding rounds
+fourth t xs len = ap (λ u. mix (layer 3 (rounds 3 xs)) (table u) ((8 + partials u) * u))
+    (sym (round_size 3 xs ∙ len))
+
+bridge_at : (w : List ℕ) (m : ℕ) (xs : List ℕ) → length xs ≡ suc m →
+    Compatible (transform w m) m →
+    ((ys : List ℕ) → length ys ≡ suc m → boundaries w m ys) →
+    Bridge (suc m) xs
+bridge_at w m xs len compat edges =
+    let t = suc m in
+    let n = partials t in
+    let u = rounds 3 xs in
+    let v = layer 3 u in
+    let l = length u in
+    let vl = size l 0 (λ j. nonlinear l 3 j (get_or u j 0)) ∙ round_size 3 xs ∙ len in
+    let d = transform w m in
+    ap (steps t n) ((edges v vl).0 ∙ ap (basis d m 0) (fourth t xs len))
+    ∙ simulate_block d m n xs compat omega len
+    ∙ (edges (rounds (4 + n) xs) (round_size (4 + n) xs ∙ len)).1
+
+pub bridge : (t : ℕ) (xs : List ℕ) → 2 ≤ t → t ≤ 5 → length xs ≡ t → Bridge t xs
+bridge zero xs lo hi len = absurd omega
+bridge (suc zero) xs lo hi len = absurd omega
+bridge (suc (suc zero)) xs lo hi len = bridge_at w2 1 xs len compatible2 edges2
+bridge (suc (suc (suc zero))) xs lo hi len = bridge_at w3 2 xs len compatible3 edges3
+bridge (suc (suc (suc (suc zero)))) xs lo hi len = bridge_at w4 3 xs len compatible4 edges4
+bridge (suc (suc (suc (suc (suc zero))))) xs lo hi len = bridge_at w5 4 xs len compatible5 edges5
+bridge (suc (suc (suc (suc (suc (suc k)))))) xs lo hi len = absurd omega

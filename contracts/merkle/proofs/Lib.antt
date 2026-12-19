@@ -1,0 +1,28 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+use Rattle.merkle.crate.needs as needs
+from Rattle.merkle.specs use fold, parent
+from Prim.Native.Nat use ℕ, suc
+from native.List use get_or, get_elem?-eq-get_or
+from std.List use List
+from std.Bool use Bool, false
+from std.Path use ◌≡◌, refl
+
+pub root-loop-i-init {𝓁} : needs.root-loop-i-init-goal {𝓁}
+unfolding fold
+root-loop-i-init k = refl
+
+next : (i leaf : ℕ) (xs : List ℕ) (bs : List Bool) →
+    fold (suc i) leaf xs bs ≡ parent (fold i leaf xs bs) (get_or xs i 0) (get_or bs i false)
+unfolding fold
+next i leaf xs bs = refl
+
+pub root-loop-i-preserved {𝓁} : needs.root-loop-i-preserved-goal {𝓁}
+root-loop-i-preserved k =
+    let i = k.loop-i.i in
+    let path = k.args.path.now in
+    let bit = get_elem?-eq-get_or path.bits false {n = i} omega in
+    let sibling = get_elem?-eq-get_or path.siblings 0 {n = i} omega in
+    grind_qf (next i k.args.leaf path.siblings path.bits)

@@ -1,0 +1,30 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.sparse.crate.given use full-given, adjust-given, powers-given, sparse-given
+from Rattle.poseidon.specs use layer, rounds
+from Rattle.sparse.specs use adjusted, powers as fifths
+from native.List use take
+from std.Path use ◌≡◌
+from Prim.Native.Nat use ◌≤◌
+
+abbrev pub full {𝓁} : (g : _) → full-given {𝓁, _} g
+full g = record {
+    loop-j = λ s. take s.j s.out ≡ take s.j (layer s.args.r s.args.xs);
+}
+
+abbrev pub adjust {𝓁} : (g : _) → adjust-given {𝓁, _} g
+adjust g = record {
+    loop-j = λ s. take s.j s.out ≡ take s.j (adjusted g.T s.args.xs);
+}
+
+abbrev pub powers {𝓁} : (g : _) → powers-given {𝓁, _} g
+powers g = record {
+    loop-j = λ s. take s.j s.out ≡ take s.j (fifths g.T s.args.xs);
+}
+
+abbrev pub sparse {𝓁} : (g : _) → sparse-given {𝓁, _} g
+sparse g = record {
+    loop-r = λ s. s.state ≡ rounds s.r s.args.state;
+    loop-r-2 = λ s. (s.r ≤ s.r-end) × (s.state ≡ rounds s.r s.args.state);
+}

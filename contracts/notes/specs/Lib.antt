@@ -1,0 +1,11 @@
+from Prim.Native.Nat use ℕ
+from Rattle.poseidon.specs use hash
+from std.List use [], ◌∷◌
+
+abbrev pub commitment : ℕ → ℕ → ℕ → ℕ → ℕ
+commitment amount public blinding mint = hash (amount ∷ public ∷ blinding ∷ mint ∷ [])
+
+abbrev pub nullifier : ℕ → ℕ → ℕ → ℕ
+nullifier private digest index =
+    let signature = hash (private ∷ digest ∷ index ∷ []) in
+    hash (digest ∷ index ∷ signature ∷ [])

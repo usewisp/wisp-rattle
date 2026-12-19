@@ -1,1 +1,9 @@
-pub from Rattle.poseidon.specs use plain
+from Prim.Native.Nat use ℕ
+pub from Rattle.poseidon.specs use plain, layer, partials
+pub from Rattle.optimized.specs use adjusted
+from Rattle.poseidon.specs use tabulate, fifth
+from native.List use get_or
+from std.List use List
+
+abbrev pub powers : ℕ → List ℕ → List ℕ
+powers t xs = tabulate t 0 (λ j. fifth (get_or xs j 0))

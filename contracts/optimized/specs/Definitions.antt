@@ -1,0 +1,38 @@
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌*◌, ◌-◌
+from Rattle.field.specs use plus, times
+pub from Rattle.poseidon.specs use partials
+from Rattle.poseidon.specs use table, coefficient, dot, fifth, tabulate
+from native.List use get_or, set
+from native.Bool use eqb
+from std.Bool use cond
+from std.List use List
+
+abbrev pub keys : ℕ → ℕ
+keys t = (8 + partials t) * t + t * t
+
+abbrev pub row : ℕ → ℕ → ℕ
+row t r = keys t + t + partials t + t * t + r * (2 * t - 1)
+
+abbrev pub key : ℕ → ℕ → ℕ
+key t r = coefficient (table t) (keys t + t + r)
+
+abbrev pub lane : ℕ → ℕ → List ℕ → ℕ → ℕ → ℕ
+lane t r xs a j =
+    let ws = table t in
+    let s = row t r in
+    cond (eqb j 0) (dot (set xs 0 a) ws s t)
+        (plus (get_or xs j 0) (times a (coefficient ws (s + t + j - 1))))
+
+abbrev pub step : ℕ → ℕ → List ℕ → List ℕ
+step t r xs = tabulate t 0 (lane t r xs (plus (fifth (get_or xs 0 0)) (key t r)))
+
+unfoldable pub steps : ℕ → ℕ → List ℕ → List ℕ
+steps t zero xs = xs
+steps t (suc r) xs = step t r (steps t r xs)
+
+abbrev pub adjusted : ℕ → List ℕ → List ℕ
+adjusted t xs = tabulate t 0 (λ j. plus (get_or xs j 0) (coefficient (table t) (keys t + j)))
+
+abbrev pub finish_input : ℕ → List ℕ → List ℕ
+finish_input t xs = tabulate t 0 (λ j. plus (get_or xs j 0)
+    (coefficient (table t) ((4 + partials t) * t + j)))

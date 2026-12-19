@@ -1,6 +1,6 @@
 # Checked contracts
 
-A focused trial checks the named function against the contracts of its callees. Each proved row passed its focused check and the full build. Linking the proved binary adds whole-program checks. See the [verification record](RESULT.md) for artifacts and limitations.
+A focused trial checks the named function against the contracts of its callees. The proved Rattle functions passed their focused checks and full builds. Supporting AnTT theorems are checked as part of their library. Linking the proved binary adds whole-program checks. See the [verification record](RESULT.md) for artifacts and limitations.
 
 ## Field
 
@@ -54,7 +54,6 @@ Here B = 2^64, R = B^4 and p is the BN254 scalar modulus in field/specs/Lib.antt
 | `hash2` | Lane zero after permuting [0, a, b] | proved | `CRATE=poseidon tools/trial hash2` | [Rejected](checks/poseidon-hash2.log) `a, b] -> b, a]` |
 | `hash3` | Lane zero after permuting [0, a, b, c] | proved | `CRATE=poseidon tools/trial hash3` | [Rejected](checks/poseidon-hash3.log) `a, b, c] -> a, c, b]` |
 | `hash4` | Lane zero after permuting [0, a, b, c, d] | proved | `CRATE=poseidon tools/trial hash4` | [Rejected](checks/poseidon-hash4.log) `a, b, c, d] -> a, b, c, c]` |
-| `sparse` | Every lane agrees with the same dense rounds | open | `tools/check-bazel run //sparse:sparse.dev -- --only sparse` | [Open return goal](checks/sparse-open.log) |
 
 [Loop invariants](poseidon/proofs/Invariants.antt) track the partial dot product, completed rows, round count and partially transformed state. [Lib.antt](poseidon/proofs/Lib.antt) supplies the table certificate, coefficient bound, row and round proofs. The default tactic checks the other goals including the four hashes. All 11 dense functions are checked against the [specification](poseidon/specs/Lib.antt).
 
@@ -79,3 +78,56 @@ Here B = 2^64, R = B^4 and p is the BN254 scalar modulus in field/specs/Lib.antt
 The program calls all three buyback functions. The [buyback proof](buyback/proofs/Lib.antt) splits the threshold branch explicitly. The other buyback goals and main use the default tactic.
 
 Each mutation link gives the exact local substitution followed by the checker diagnostic. Rejected means the false variant failed proof checking. Some tactics leave an open goal without producing a counterexample. [Building and rerunning checks](BUILDING.md) describes the trial commands.
+
+## Sparse permutation
+
+`tools/check-bazel build //sparse:sparse` passed with the unchanged width bounds and all-lanes specification.
+
+| Function | Contract | Status | Command | Mutation |
+|---|---|---|---|---|
+| `optimized::step` | For widths 2–5 and a valid partial round, apply the fifth power and folded key on lane zero, then the compressed row and column to every lane | proved | `CRATE=optimized tools/trial step` | [Rejected](checks/optimized-step.log) previous column coefficient |
+| `optimized::block` | Iterate that step for every partial round in order | proved | `CRATE=optimized tools/trial block` | [Rejected](checks/optimized-block.log) repeat round zero |
+| `full` | Add dense round constants and take fifth powers for a full round | proved | `CRATE=sparse tools/trial full` | [Rejected](checks/sparse-full.log) repeat first constant |
+| `adjust` | Add the corresponding folded offset to each lane | proved | `CRATE=sparse tools/trial adjust` | [Rejected](checks/sparse-adjust.log) reuse first offset |
+| `powers` | Raise each lane to its fifth power | proved | `CRATE=sparse tools/trial powers` | [Rejected](checks/sparse-powers.log) apply fifth twice |
+| `sparse` | Every output lane equals dense plain for every state of width 2–5 | proved | `CRATE=sparse tools/trial sparse` | [Rejected](checks/sparse-sparse.log) repeat round 2 instead of round 3 |
+
+### Supporting theorems
+
+| Function | Contract | Status | Command | Mutation |
+|---|---|---|---|---|
+| `sound` | Matching slopes and constant terms certify equal affine outputs for all coordinates | proved | `tools/check-bazel build //optimized` | [Rejected](checks/optimized-sound.log) zero the first variable’s slope |
+| `simulate` (AnTT lemma) | One sparse step takes the transformed dense state to the next transformed dense state if the affine identity `Compatible` holds | conditional theorem only | `tools/check-bazel build //optimized` | [Rejected](checks/optimized-simulate.log) advance sparse round index |
+| `simulate_block` (AnTT lemma) | Under the same identity, any prefix of n partial steps corresponds to dense rounds through 4+n | conditional theorem only | `tools/check-bazel build //optimized` | [Rejected](checks/optimized-simulate_block.log) 5+n |
+| `compatible2` | Actual matrix and offset identity at width 2, all partial rounds | proved | `tools/check-bazel build //optimized` | [Rejected](checks/optimized-compatible2.log) zero first offset |
+| `compatible3` | Actual matrix and offset identity at width 3, all partial rounds | proved | `tools/check-bazel build //optimized` | [Rejected](checks/optimized-compatible3.log) zero first offset |
+| `compatible4` | Actual matrix and offset identity at width 4, all partial rounds | proved | `tools/check-bazel build //optimized` | [Rejected](checks/optimized-compatible4.log) zero first offset |
+| `compatible5` | Actual matrix and offset identity at width 5, all partial rounds | proved | `tools/check-bazel build //optimized` | [Rejected](checks/optimized-compatible5.log) zero first offset |
+| `bridge` | From the fourth nonlinear layer, applying folded offsets, the entry matrix and all sparse steps yields the dense state plus the next full round constants | proved | `tools/check-bazel build //optimized` | [Rejected](checks/optimized-bridge.log) shift output one round later |
+
+The [simulation proof](optimized/specs/Lemmas/Simulation.antt) discharges the conditional lemmas' premises for the actual tables. Run `tools/check-lemmas` to replay the supporting theorem mutations.
+
+## Notes
+
+H denotes the dense hash with a zero capacity lane. `tools/check-bazel build //notes` passed.
+
+| Function | Contract | Status | Command | Mutation |
+|---|---|---|---|---|
+| `commitment` | H(amount, public, blinding, mint) | proved | `CRATE=notes tools/trial commitment` | [Rejected](checks/notes-commitment.log) swap amount and public |
+| `nullifier` | H(digest, index, H(private, digest, index)) | proved | `CRATE=notes tools/trial nullifier` | [Rejected](checks/notes-nullifier.log) swap inner private and digest |
+| `note_nullifier` | Same with digest = H(amount, H(private), blinding, mint) | proved | `CRATE=notes tools/trial note_nullifier` | [Rejected](checks/notes-note_nullifier.log) derive public from mint |
+
+## Merkle paths
+
+`tools/check-bazel build //merkle` passed.
+
+| Function | Contract | Status | Command | Mutation |
+|---|---|---|---|---|
+| `root` | Fold H over 26 siblings from the leaf up, sibling first for a set bit | proved | `CRATE=merkle tools/trial root` | [Rejected](checks/merkle-root.log) put sibling last on a set bit |
+| `verify` | True exactly when that fold equals the supplied root | proved | `CRATE=merkle tools/trial verify` | [Rejected](checks/merkle-verify.log) compare against leaf |
+
+## Linked path example
+
+| Function | Contract | Status | Command | Mutation |
+|---|---|---|---|---|
+| `transfer::main` | Exit with the low byte of the depth-26 fold from H(11,22,33,44), all siblings 7, position 33 | proved | `tools/check-bazel build //transfer` | [Rejected](checks/transfer-main.log) move bit 5 to bit 4 |

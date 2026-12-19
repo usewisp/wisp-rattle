@@ -1,0 +1,6 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "optimized",
+    deps = ["//field", "//poseidon", "@rattle//library/std"],
+)

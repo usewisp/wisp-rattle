@@ -1,0 +1,14 @@
+#!/bin/bash
+# Recheck each recorded false lemma in isolation after preparing optimized.dev.
+set -eu
+dir=optimized/specs/Lemmas
+sim=$dir/Simulation.antt
+python3 -B tools/mutate-lemma.py sound "$dir/Affine.antt" 'slope (var zero) = 1' 'slope (var zero) = 0'
+python3 -B tools/mutate-lemma.py simulate "$sim" 'step (suc m) r (basis' 'step (suc m) (suc r) (basis'
+python3 -B tools/mutate-lemma.py simulate_block "$sim" 'basis d m n (rounds (4 + n) xs)' 'basis d m n (rounds (5 + n) xs)'
+for t in 2 3 4 5; do
+    v=$(grep -A1 "^w$t =" "$dir/Witness.antt" | tail -1 | awk '{print $1}')
+    python3 -B tools/mutate-lemma.py "compatible$t" "$dir/Witness.antt" "$v" 0
+done
+python3 -B tools/mutate-lemma.py bridge "$sim" 'finish_input t (rounds (4 + partials t) xs)' 'finish_input t (rounds (5 + partials t) xs)'
+CRATE=optimized tools/trial

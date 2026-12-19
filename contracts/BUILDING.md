@@ -16,10 +16,24 @@ tools/check-bazel build //buyback:buyback
 tools/check-bazel build //field:field
 tools/check-bazel build //poseidon:poseidon
 tools/check-bazel build //example:example
+tools/check-bazel build //sparse:sparse //optimized //notes //merkle //transfer
 python3 -B tools/check-example.py
+python3 -B tools/check-transfer.py
+python3 -B tools/check-sparse.py
 ```
 
 The example's exit status carries a byte of the hash. The test computes the byte separately from the static constants and compares it with the process status. The direct executable returns 151 on success for this input.
+
+The transfer program returns 168 for a fixed path at position 33. The Python check reads the parameter words and uses integer dense hashes for the four-input commitment and all 26 parent hashes. The Python sparse check independently recomputes the witnesses and checks their matrix and offset coefficients. The library proof checks those same witnesses in AnTT.
+
+## Random differential check
+
+Use Cargo with Rust 2024 support. These commands keep Cargo output in this folder. The test compiles the sibling library as a path dependency, starts the linked Rattle executable and compares complete field outputs and booleans on 1,024 reproducible cases. The Rattle driver also compares all dense and sparse lanes for widths 2 through 5. Only synthetic values pass through the pipe.
+
+```bash
+tools/check-bazel build //differential
+cargo run --manifest-path tools/differential/Cargo.toml --target-dir .build/diff --offline --locked --release -- bazel-bin/differential/differential
+```
 
 ## Focused checks
 
@@ -30,8 +44,10 @@ tools/check-bazel run //field:field.dev -- --only add
 tools/check-bazel run //poseidon:poseidon.dev -- --only plain
 tools/check-bazel run //buyback:buyback.dev -- --only buy_size
 tools/check-bazel run //example:example.dev -- --only main
+tools/check-bazel build //sparse:sparse.dev //optimized:optimized.dev //notes:notes.dev //merkle:merkle.dev //transfer:transfer.dev
 tools/trial mul
 CRATE=poseidon tools/trial hash4
+CRATE=sparse tools/trial sparse
 ```
 
 The shortcut runs Bazel's own development script in its runfiles. A trial can also check callees. Always use a build for the final verdict.
@@ -41,39 +57,15 @@ To replay a mutation, use the two strings on the first line of its log. The scri
 ```bash
 python3 tools/mutate.py step 'v3, d3' 'v3, d2'
 CRATE=poseidon python3 tools/mutate.py plain 'r < 4' 'r < 3'
+CRATE=sparse python3 -B tools/mutate.py sparse 'full(state, 3)' 'full(state, 2)'
+tools/check-lemmas
 ```
 
-The independent optimized implementation moved to `sparse::sparse`. Its contract remains open. Reproduce that failure with `tools/check-bazel run //sparse:sparse.dev -- --only sparse`. A wildcard build includes this open target.
+The optimized partial rounds and affine proofs live in `//optimized`. The caller in `//sparse` proves the complete permutation. The lemma script runs eight substitutions in the affine proof, simulation and witnesses and then checks the restored source. Run mutation commands one at a time with no other builds running.
 
-## Unproved O3 binaries
+## Historical benchmarks
 
-The following are historical benchmark notes. Only buyback_bench is present as a benchmark target in this folder. Each binary sets `proved = False` and `o3 = True`. Rattle's Bazel rule invokes `build --unproved -O3` for that combination. These builds provide no safety or correctness guarantee.
-
-```bash
-bazel build //buyback:buyback_bench && bazel-bin/buyback/buyback_bench 1000
-bazel-bin/buyback/buyback_bench 10000000
-bazel build //bench:field_bench && bazel-bin/bench/field_bench
-bazel build //bench:poseidon_bench && bazel-bin/bench/poseidon_bench
-```
-
-For the explicit compiler command, the script builds the seven standard library interfaces with Bazel, locates them under the external repository in `bazel-bin`, then passes the source roots to `build --unproved -O3`.
-
-```bash
-bash tools/unproved.sh buyback && out/buyback_bench 10000000
-bash tools/unproved.sh field && out/field_bench
-bash tools/unproved.sh poseidon && out/poseidon_bench
-```
-
-Expect one JSON line with numeric `n`, string `checksum` and numeric `ns_per_iteration`. These checksum predictions come from Python. No timing has been measured.
-
-| Driver | Iterations | Expected checksum |
-|---|---:|---:|
-| buyback_bench | 1,000 | 740330646306677129 |
-| buyback_bench | 10,000,000 (default) | 12912906802303933703 |
-| field_bench | 100,000 | 9631797186971656690 |
-| poseidon_bench | 1,000 | 12245689821922308028 |
-
-Buyback reproduces the supplied xorshift workload. Field iterates `17*(x+17)^2+17` in Fr starting at 3. Poseidon compares all three lanes for one dense and sparse permutation of `[0,1,2]`, then times repeated sparse permutations from that state. The last two drivers print the low canonical limb of the field result or first lane.
+This lane contains the earlier buyback benchmark only. Benchmark builds are outside the proof and unnecessary for the checks above.
 
 ## Independent checks
 
@@ -81,4 +73,4 @@ Buyback reproduces the supplied xorshift workload. Field iterates `17*(x+17)^2+1
 python3 -B tools/check.py
 ```
 
-This reads the sibling vectors, checks the constants, recomputes the parameter file in memory and compares Python arithmetic with the expected values. To refresh the checked-in tables after changing the sibling constants, run `python3 -B tools/parameters.py` and repeat the checks. The generator writes only `poseidon/src/params.rt`.
+This reads the sibling vectors, checks the constants, recomputes the parameter file in memory and compares Python arithmetic with the expected values. To refresh the checked-in tables after changing the sibling constants, run `python3 -B tools/parameters.py` and repeat the checks. The parameter generator writes only `poseidon/src/params.rt`. To recompute the affine witnesses, run `python3 -B tools/check-sparse.py --write` and rebuild `//sparse:sparse`. The checker verifies every witness against the original dense and compressed tables.

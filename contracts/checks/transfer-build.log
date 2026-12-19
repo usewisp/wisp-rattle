@@ -1,0 +1,8 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+INFO: Analyzed target //transfer:transfer (178 packages loaded, 8322 targets configured).
+INFO: Found 1 target...
+Target //transfer:transfer up-to-date:
+  bazel-bin/transfer/transfer
+INFO: Elapsed time: 12.005s, Critical Path: 7.33s
+INFO: 10 processes: 73 action cache hit, 5 internal, 5 linux-sandbox.
+INFO: Build completed successfully, 10 total actions

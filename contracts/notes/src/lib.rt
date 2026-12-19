@@ -1,0 +1,30 @@
+#![total]
+
+use field::{Fr, from_u64};
+use poseidon::{hash1, hash3, hash4};
+ghost { from Rattle.poseidon.specs use hash };
+
+pub fn commitment(amount: Fr, public: Fr, blinding: Fr, mint: Fr) -> Fr
+    ensures { result ≡ specs.commitment amount public blinding mint }
+{
+    hash4(amount, public, blinding, mint)
+}
+
+pub fn nullifier(private: Fr, digest: Fr, index: u32) -> Fr
+    ensures { result ≡ specs.nullifier private digest index }
+{
+    let position = from_u64(index as u64);
+    let signature = hash3(private, digest, position);
+    hash3(digest, position, signature)
+}
+
+// The pool's Utxo::nullifier also derives the public input and commitment.
+pub fn note_nullifier(amount: Fr, private: Fr, blinding: Fr, mint: Fr, index: u32) -> Fr
+    ensures {
+        result ≡ specs.nullifier private
+            (specs.commitment amount (hash (private ∷ [])) blinding mint) index
+    }
+{
+    let digest = commitment(amount, hash1(private), blinding, mint);
+    nullifier(private, digest, index)
+}

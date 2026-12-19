@@ -1,0 +1,14 @@
+from Prim.Native.Nat use ℕ, zero, suc
+from Rattle.poseidon.specs use hash
+from native.List use get_or
+from std.List use List, [], ◌∷◌
+from std.Bool use Bool, cond, false
+
+abbrev pub parent : ℕ → ℕ → Bool → ℕ
+parent node sibling right =
+    cond right (hash (sibling ∷ node ∷ [])) (hash (node ∷ sibling ∷ []))
+
+unfoldable pub fold : ℕ → ℕ → List ℕ → List Bool → ℕ
+fold zero leaf siblings bits = leaf
+fold (suc i) leaf siblings bits =
+    parent (fold i leaf siblings bits) (get_or siblings i 0) (get_or bits i false)

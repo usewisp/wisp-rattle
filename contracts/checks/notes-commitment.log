@@ -1,0 +1,20 @@
+hash4(amount, public -> hash4(public, amount
+error: `commitment` has goals that its tactic doesn't prove
+ --> notes/src/lib.rt:7:1
+  |
+7 | pub fn commitment(amount: Fr, public: Fr, blinding: Fr, mint: Fr) -> Fr
+  | ^
+      this-call : ThisCall
+      args : { amount : Fr-Value; public : Fr-Value; blinding : Fr-Value; mint : Fr-Value; }
+      hash4 : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.hash (a ∷ b ∷ c ∷ d ∷ [])⟧ where a = args.public, b = args.amount, c = args.blinding, d = args.mint, result = hash4.result; }; }
+    goal returns, line 10 : ⟦result ≡ specs.commitment amount public blinding mint⟧ where amount = args.amount, public = args.public, blinding = args.blinding, mint = args.mint, result = hash4.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.notes.crate.needs use commitment-returns-goal
+      pub commitment-returns {𝓁} : commitment-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      commitment-returns known = grind_qf
+
+found 1 error

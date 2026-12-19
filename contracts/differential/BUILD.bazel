@@ -1,0 +1,6 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "differential",
+    deps = ["//notes", "//merkle", "//field", "//poseidon", "//sparse", "@rattle//library/std"],
+)

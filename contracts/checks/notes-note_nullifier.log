@@ -1,0 +1,23 @@
+hash1(private) -> hash1(mint)
+error: `note_nullifier` has goals that its tactic doesn't prove
+  --> notes/src/lib.rt:22:1
+   |
+22 | pub fn note_nullifier(amount: Fr, private: Fr, blinding: Fr, mint: Fr, index: u32) -> Fr
+   | ^
+      this-call : ThisCall
+      args : { amount : Fr-Value; private : Fr-Value; blinding : Fr-Value; mint : Fr-Value; index : ℕ; }
+      ranges : { index : args.index < (2 ^ 32); }
+      hash1 : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.hash (a ∷ [])⟧ where a = args.mint, result = hash1.result; }; }
+      commitment-digest : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.commitment amount public blinding mint⟧ where amount = args.amount, public = hash1.result, blinding = args.blinding, mint = args.mint, result = commitment-digest.result; }; }
+      nullifier : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.nullifier private digest index⟧ where private = args.private, digest = commitment-digest.result, index = args.index, result = nullifier.result; }; }
+    goal returns, line 29 : ⟦result ≡ specs.nullifier private (specs.commitment amount (hash (private ∷ [])) blinding mint) index⟧ where amount = args.amount, private = args.private, blinding = args.blinding, mint = args.mint, index = args.index, result = nullifier.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.notes.crate.needs use note_nullifier-returns-goal
+      pub note_nullifier-returns {𝓁} : note_nullifier-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      note_nullifier-returns known = grind_qf
+
+found 1 error

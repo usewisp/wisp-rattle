@@ -1,0 +1,28 @@
+#![total]
+
+use field::{Fr, equal};
+use poseidon::hash2;
+
+// Leaf first. A set bit places the running value on the right.
+#[derive(Clone, Copy)]
+pub struct Path {
+    pub siblings: [Fr; 26],
+    pub bits: [bool; 26],
+}
+
+pub fn root(leaf: Fr, path: &Path) -> Fr
+    ensures { result ≡ specs.fold 26 leaf path.now.siblings path.now.bits }
+{
+    let mut node = leaf;
+    for i in 0..26 {
+        let sibling = path.siblings[i];
+        node = if path.bits[i] { hash2(sibling, node) } else { hash2(node, sibling) };
+    }
+    node
+}
+
+pub fn verify(expected: Fr, leaf: Fr, path: &Path) -> bool
+    ensures { result ≡ eqb (specs.fold 26 leaf path.now.siblings path.now.bits) expected }
+{
+    equal(root(leaf, path), expected)
+}

@@ -1,0 +1,17 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.optimized.crate.given use step-given, block-given
+from Rattle.optimized.specs use step as update, steps
+from native.List use take
+from std.Path use ◌≡◌
+
+abbrev pub step {𝓁} : (g : _) → step-given {𝓁, _} g
+step g = record {
+  loop-j = λ now. take now.j now.out ≡ take now.j (update g.T now.r now.args.state);
+}
+
+abbrev pub block {𝓁} : (g : _) → block-given {𝓁, _} g
+block g = record {
+  loop-r = λ now. now.state ≡ steps g.T now.r now.args.state;
+}

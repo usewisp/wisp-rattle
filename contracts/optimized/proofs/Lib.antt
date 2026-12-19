@@ -1,0 +1,82 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+use Rattle.optimized.crate.needs as needs
+
+from native.List use get_elem?-eq-get_or
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌*◌, ◌≤◌, ◌<◌
+from native.List use length, get_or, take, set, take_of_length-le
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌, ap, refl, sym, ◌∙◌
+from Rattle.optimized.specs use step, steps, lane, key
+from Rattle.poseidon.specs use tabulate, fifth, partials, table, coefficient, dense_round, mix, nonlinear, layer, rounds, dot
+from Rattle.field.specs use plus
+size : (n i : ℕ) (f : ℕ → ℕ) → length (tabulate n i f) ≡ n
+size zero i f = refl
+size (suc n) i f = ap suc (size n (suc i) f)
+
+at : (n i : ℕ) (f : ℕ → ℕ) (j : ℕ) → j < n →
+    get_or (tabulate n i f) j 0 ≡ f (i + j)
+at zero i f j h = absurd omega
+at (suc n) i f zero h = grind_qf
+at (suc n) i f (suc j) h = grind_qf (at n (suc i) f j omega)
+
+extend : (xs ys : List ℕ) (j v : ℕ) → j < length xs → j < length ys →
+    take j xs ≡ take j ys → v ≡ get_or ys j 0 →
+    take (suc j) (set xs j v) ≡ take (suc j) ys
+extend [] ys j v hx hy e ev = absurd omega
+extend (x ∷ xs) [] j v hx hy e ev = absurd omega
+extend (x ∷ xs) (y ∷ ys) zero v hx hy e ev = grind_qf
+extend (x ∷ xs) (y ∷ ys) (suc j) v hx hy e ev =
+    grind_qf (extend xs ys j v omega omega grind_qf ev)
+
+abbrev outputs : ℕ → ℕ → List ℕ → ℕ → ℕ
+outputs t r xs = lane t r xs (plus (fifth (get_or xs 0 0)) (key t r))
+
+changed : (xs : List ℕ) (a : ℕ) → length (set xs 0 a) ≡ length xs
+changed [] a = refl
+changed (x ∷ xs) a = refl
+
+pub step-loop-j-init {𝓁} : needs.step-loop-j-init-goal {𝓁}
+step-loop-j-init g k =
+    let xs = k.args.state in
+    let f = outputs g.T k.args.r xs in
+    let len = size g.T 0 f in
+    let here = at g.T 0 f 0 omega in
+    let read = get_elem?-eq-get_or xs 0 {n = 0} omega in
+    let change = changed xs k.add-a.result in
+    extend (set xs 0 k.add-a.result) (tabulate g.T 0 f) 0 k.dot-out.result
+        omega omega refl grind_qf
+
+pub step-loop-j-preserved {𝓁} : needs.step-loop-j-preserved-goal {𝓁}
+step-loop-j-preserved g k =
+    let xs = k.args.state in
+    let j = k.loop-j.j in
+    let f = outputs g.T k.args.r xs in
+    let len = size g.T 0 f in
+    let here = at g.T 0 f j omega in
+    let read = get_elem?-eq-get_or xs 0 {n = 0} omega in
+    let readj = get_elem?-eq-get_or xs 0 {n = j} omega in
+    let e = extend k.loop-j.out (tabulate g.T 0 f) j k.add-out.result
+        omega omega k.loop-j.invariant grind_qf in
+    grind_qf
+
+pub step-returns {𝓁} : needs.step-returns-goal {𝓁}
+step-returns g k =
+    let f = outputs g.T k.args.r k.args.state in
+    let len = size g.T 0 f in
+    sym (take_of_length-le k.loop-j.out {i = k.loop-j.j} omega)
+    ∙ k.loop-j.invariant
+    ∙ take_of_length-le (tabulate g.T 0 f) omega
+
+pub block-loop-r-init {𝓁} : needs.block-loop-r-init-goal {𝓁}
+unfolding steps
+block-loop-r-init g k = refl
+
+next : (t r : ℕ) (xs : List ℕ) → steps t (suc r) xs ≡ step t r (steps t r xs)
+unfolding steps
+next t r xs = refl
+
+pub block-loop-r-preserved {𝓁} : needs.block-loop-r-preserved-goal {𝓁}
+block-loop-r-preserved g k = grind_qf (next g.T k.loop-r.r k.args.state)

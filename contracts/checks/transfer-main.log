@@ -1,0 +1,33 @@
+bits[5] -> bits[4]
+error: `main` has goals that its tactic doesn't prove
+  --> transfer/src/main.rt:11:1
+   |
+11 | fn main() -> u8
+   | ^
+      this-call : ThisCall
+      lock_limit : main-lock_limit ≤ this-call.lock_limit
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      from_u64 : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 11, result = from_u64.result; }; }
+      from_u64-2 : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 22, result = from_u64-2.result; }; }
+      from_u64-3 : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 33, result = from_u64-3.result; }; }
+      from_u64-4 : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 44, result = from_u64-4.result; }; }
+      commitment-leaf : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.commitment amount public blinding mint⟧ where amount = from_u64.result, public = from_u64-2.result, blinding = from_u64-3.result, mint = from_u64-4.result, result = commitment-leaf.result; }; }
+      element-bits : { value : Bool; is : get_elem? (replicate 26 false) 0 ≡ Some element-bits.value; }
+      element-bits-2 : { value : Bool; is : get_elem? (set (replicate 26 false) 0 true) 4 ≡ Some element-bits-2.value; }
+      from_u64-5 : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 7, result = from_u64-5.result; }; }
+      root-root : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.fold 26 leaf path.now.siblings path.now.bits⟧ where leaf = commitment-leaf.result, path = { now = { siblings = replicate 26 from_u64-5.result; bits = set (set (replicate 26 false) 0 true) 4 true; }; }, result = root-root.result; }; }
+      to_words : { result : Words-Value; ensures : { value : ⟦(result ≡ a) × (result < specs.p)⟧ where a = root-root.result, result = to_words.result; }; }
+      fields_of-value : { field-0 : ℕ; field-1 : ℕ; field-2 : ℕ; field-3 : ℕ; is : to_words.result ≡ Words-make-Words fields_of-value.field-0 fields_of-value.field-1 fields_of-value.field-2 fields_of-value.field-3; }
+      ranges-fields_of-value : { value-field-0 : fields_of-value.field-0 < (2 ^ 64); value-field-1 : fields_of-value.field-1 < (2 ^ 64); value-field-2 : fields_of-value.field-2 < (2 ^ 64); value-field-3 : fields_of-value.field-3 < (2 ^ 64); }
+    goal returns, line 23 : ⟦result ≡ fold 26 (commitment 11 22 33 44) (replicate 26 7) (set (set (replicate 26 false) 0 true) 5 true) % 256⟧ where result = fields_of-value.field-0 % 256
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.transfer.crate.needs use main-returns-goal
+      pub main-returns {𝓁} : main-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      main-returns known = grind_qf
+
+found 1 error
