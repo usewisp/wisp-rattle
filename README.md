@@ -6,6 +6,8 @@
 
 X [@WiSPzk](https://x.com/WiSPzk)
 
+**Try it yourself: [usewisp.trade/rattle](https://usewisp.trade/rattle)** races today's prover against the new one in your browser.
+
 WiSP's zero-knowledge code is being rewritten for [Rattle](https://github.com/anthropics/rattle), the verified, Rust-like language
 Anthropic released on 17 December 2026. This repository is that work, in the open, as it happens.
 
@@ -18,7 +20,7 @@ first to make it faster and lighter, then to prove it correct with Rattle's cont
 | Folder | What it is | State |
 |---|---|---|
 | [`groth16/`](groth16) | A Groth16 prover over BN254 that reads snarkjs proving keys and witnesses. Multi-threaded, with a WebAssembly build. No dependencies, no `unsafe`. | Proofs for WiSP's live circuit verify with snarkjs and match it byte for byte when the randomness is fixed. |
-| [`race/`](race) and [`page/`](page) | The prover race: today's prover against the new one, in your browser, on WiSP's live circuit. | Live at [usewisp.trade/rattle](https://usewisp.trade/rattle/) once deployed; every proof on both sides is checked by snarkjs. In real Chromium the new prover is 2.1x faster at 2, 4 and default worker counts. |
+| [`race/`](race) and [`page/`](page) | The prover race: today's prover against the new one, in your browser, on WiSP's live circuit. | Live at [usewisp.trade/rattle](https://usewisp.trade/rattle/); every proof on both sides is checked by snarkjs. In real Chromium the new prover is 2.1x faster at 2, 4 and default worker counts. |
 | [`contracts/`](contracts) | The Rattle side: `.rt` sources with `requires`/`ensures` contracts and AnTT specifications for the buyback rules, the BN254 field and Poseidon. | Written, **not yet checked**: our Rattle toolchain is still bootstrapping. 33 contracts, 7 proofs with open holes, listed in the folder. |
 | [`e2e/`](e2e) | The whole wait for a private transfer, from pressing the button to the bytes the chain needs: circuit and key loading, witness, proving, encoding. One browser entry point, `prove(inputs)`, and a compact proving-key format. | In Chromium, every proof verified by snarkjs: 2.0x faster cold and 3.1x warm at browser defaults; 2.2x and 2.6x with 4 workers a side. |
 | [`scan/`](scan) | Finding your own notes among the pool's encrypted outputs, and rebuilding them: the wait before a private balance appears. No dependencies, no `unsafe`, WebAssembly build with a four-worker scanner. | Matches the reference SDK output for output on synthetic pools of 10,000 and 100,000, with no false positives. In Chromium: 100,000 outputs scanned in 33 ms against 4,105 ms today. |
@@ -86,6 +88,7 @@ folder's README has the exact commands and the raw samples.
 - **19 Dec, 15:30 UTC.** The race page: both provers in a real browser, 2.1x. Contracts drafted for the Rattle compiler.
 - **19 Dec, 16:10 UTC.** Note scanning: 100,000 pool outputs in 33 ms in the browser, against 4.1 s today.
 - **19 Dec, 16:25 UTC.** Button to proof: the whole wait measured stage by stage, 2.0x to 3.1x end to end.
+- **19 Dec, 16:27 UTC.** The race is live at usewisp.trade/rattle.
 - **In progress.** A faster browser prover with tables precomputed from the proving key; a Merkle tree the wallet keeps itself.
 - **In progress.** Hardening: constant-time arithmetic where secrets are involved, fuzzing, a panic-freedom inventory.
 - **In progress.** The whole "press the button to proof in hand" path, with a compact proving key.
