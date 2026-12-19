@@ -1,0 +1,6 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "tower",
+    deps = ["//fq", "//g1", "//scalar_mul", "@rattle//library/std"],
+)

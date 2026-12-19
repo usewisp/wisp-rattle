@@ -1,0 +1,18 @@
+mul12(acc,x) -> mul12(acc,acc)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> pairing/proofs/Lib.antt:71:5
+   |
+71 |     grind_qf (step i (exponent / (2 ^ j)) k.args.x)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`,
+        `record {if : record {is : Equal {𝓁} Bool k.element-value.value true}; mul12-acc : record {result : Twelve-Value; ensures : record {value : mul12-ensures-as-written {𝓁} record {} k.this-call k.square12-acc.result k.square12-acc.result result}}; acc-is : Equal {𝓁} Twelve-Value k.if.acc mul12-acc.result}`
+      and more: 1. By the other facts alone, the goal fails, where it asks for `k.if.acc.lo.a.r ≡ (binary ((i + 1) % address_space k.target) k.args.x (exponent / 2 ^ (2790 - (i + 1) % address_space k.target))).lo.a.r`
+      at `(binary ((k.loop-i.i + 1) % 256 ^ word_bytes k.target) k.args.x (5524842336132240963126171267831731470973821037629576541888827343141969108399075412139745027615406298170096085486546803436277011538294467478109073732568415510062016396777261399460291999684125988048823917022730190836532720475663165843655…`
+      = `0`, `k.if.acc.lo.a.r` = `1`, `k.target.pointer_size` = `bits32`, `word_bytes k.target` = `4`, `256 ^ word_bytes k.target` = `4294967296`, `(k.loop-i.i + 1) % 256 ^ word_bytes k.target` = `1`, `2790 - (k.loop-i.i + 1) % 256 ^ word_bytes k.target` = `2789`, `k.loop-i.i` = `0`, `2789 - k.loop-i.i` = `2789`,
+        `552484233613224096312617126783173147097382103762957654188882734314196910839907541213974502761540629817009608548654680343627701153829446747810907373256841551006201639677726139946029199968412598804882391702273019083653272047566316584365559776493027495458238373902875937659943504873220554161550525926302…`
+      = `1`, `552484233613224096312617126783173147097382103762957654188882734314196910839907541213974502761540629817009608548654680343627701153829446747810907373256841551006201639677726139946029199968412598804882391702273019083653272047566316584365559776493027495458238373902875937659943504873220554161550525926302…`
+      = `1`, `eqb (exponent / 2 ^ j % 2) 0` = `false`, and 33 more terms
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Rattle.tower.contracts use Twelve-Value, mul12-ensures-as-written; from RattleLanguage.Target use Target, address_space, bits32, word_bytes; from RattleTyping.Proofs.Citations use Equal)
+
+found 1 error

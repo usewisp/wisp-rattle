@@ -1,0 +1,13 @@
+mul2(y,cube) -> mul2(y,hh)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> tower/proofs/Lib.antt:73:18
+   |
+73 | join-returns k = grind_qf
+   |                  ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for
+        `k.sub2-4.result.r ≡ (s2 (m2 k.args.r (s2 (m2 k.args.u (m2 k.args.h k.args.h)) (s2 (s2 (s2 (m2 k.args.r k.args.r) (m2 k.args.h (m2 k.args.h k.args.h))) (m2 k.args.u (m2 k.args.h k.args.h))) (m2 k.args.u (m2 k.args.h k.args.h))))) (m2 k.args.y (m2 k.args.h (m2 k.args.h k.args.h)))).r`
+      at `(s2 (m2 k.args.r (s2 (m2 k.args.u (m2 k.args.h k.args.h)) (s2 (s2 (s2 (m2 k.args.r k.args.r) (m2 k.args.h (m2 k.args.h k.args.h))) (m2 k.args.u (m2 k.args.h k.args.h))) (m2 k.args.u (m2 k.args.h k.args.h))))) (m2 k.args.y (m2 k.args.h (m2 k.args.h k.args.h)))).r`
+      = `0`, `k.sub2-4.result.r` = `1`
+      (to paste this, add: from RattleLanguage.Target use Target)
+
+found 1 error

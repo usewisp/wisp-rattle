@@ -1,0 +1,70 @@
+#![total]
+mod constants;
+use scalar_mul::{Ext, G2};
+use g1::Affine;
+use tower::{Twelve, Six, Point, square12, mul12, mul2, tangent, chord, step};
+use fq::{zero, one, neg, from_words_mod_order as load};
+use std::marker::Model;
+
+fn unit() -> Twelve
+    ensures { result ≡ specs.one }
+{
+    let z = Ext(zero(),zero());
+    Twelve(Six(Ext(one(),zero()),z,z),Six(z,z,z))
+}
+
+fn psi(q: G2) -> G2
+    ensures { result ≡ specs.psi q }
+{
+    let c2 = Ext(load(constants::C2R),load(constants::C2I));
+    let c3 = Ext(load(constants::C3R),load(constants::C3I));
+    G2 { x: mul2(Ext(q.x.0,neg(q.x.1)),c2), y: mul2(Ext(q.y.0,neg(q.y.1)),c3) }
+}
+
+#[derive(Clone,Copy)]
+struct State(Point,Twelve);
+
+impl Model for State {
+    ghost Value = { specs.State };
+    ghost State = { specs.state };
+}
+
+fn extra(a: State, p: Affine, q: G2) -> State
+    ensures { result ≡ specs.extra a p q }
+{
+    let (t,l) = chord(a.0,q);
+    State(t, step(a.1,l,p.x,p.y))
+}
+
+fn advance(a: State, p: Affine, q: G2, bit: bool) -> State
+    ensures { result ≡ specs.advance a p q bit }
+{
+    let (t,l) = tangent(a.0);
+    let b = State(t,step(square12(a.1),l,p.x,p.y));
+    if bit { extra(b,p,q) } else { b }
+}
+
+pub fn miller(p: Affine, q: G2) -> Twelve
+    ensures { result ≡ specs.miller p q }
+{
+    if g1::is_identity(p) { return unit(); }
+    let mut a = State(Point(q.x,q.y,Ext(one(),zero())), unit());
+    for i in 0..64 {
+        a = advance(a,p,q,constants::ATE[i]);
+    }
+    let u = psi(q);
+    let v = psi(u);
+    let minus = G2 { x: v.x, y: Ext(neg(v.y.0),neg(v.y.1)) };
+    extra(extra(a,p,u),p,minus).1
+}
+
+pub fn final_power(x: Twelve) -> Twelve
+    ensures { (result ≡ specs.binary 2790 x specs.exponent) × specs.Exact }
+{
+    let mut acc = unit();
+    for i in 0..2790 {
+        acc = square12(acc);
+        if constants::EXP[i] { acc = mul12(acc,x); }
+    }
+    acc
+}

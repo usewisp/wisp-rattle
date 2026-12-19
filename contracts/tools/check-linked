@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eu
+CRATE=sample python3 -B tools/mutate.py main 'inv[2]' 'inv[1]'
+export CRATE=exercise
+# The IO code has no functional contract. These changes violate call domains.
+python3 -B tools/mutate.py windows 'packed::signed(n,bit,width)' 'packed::signed(n,bit,14)'
+python3 -B tools/mutate.py transforms b11509c6e306460b b11509c6e3064600
+python3 -B tools/mutate.py equation a1f0fac9f8000001 a1f0fac9f8000000

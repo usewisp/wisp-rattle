@@ -7,8 +7,13 @@ name = "compare-prover"
 version = "0.1.0"
 dependencies = [
  "wisp_groth16",
+ "wisp_verify",
 ]
 
 [[package]]
 name = "wisp_groth16"
+version = "0.1.0"
+
+[[package]]
+name = "wisp_verify"
 version = "0.1.0"

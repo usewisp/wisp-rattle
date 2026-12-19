@@ -1,0 +1,15 @@
+m6 x y ≡ m6 y x -> m6 x y ≡ m6 y y
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> tower/proofs/Lib.antt:60:13
+   |
+60 | comm6 x y = grind_qf (comm2 x.a y.a, comm2 x.a y.b, comm2 x.a y.c,
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `plus (a2 (m2 x.a y.c) (m2 x.c y.a)).i (m2 x.b y.b).i ≡ plus (a2 (m2 y.a y.c) (m2 y.c y.a)).i (m2 y.b y.b).i`
+      at `(((m2 x.a y.c).i + (m2 x.c y.a).i) % 21888242871839275222246405745257275088696311157297823662689037894645226208583 + (m2 x.b y.b).i) % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `1`, `(((m2 y.a y.c).i + (m2 y.c y.a).i) % 21888242871839275222246405745257275088696311157297823662689037894645226208583 + (m2 y.b y.b).i) % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `0`, `((m2 x.a y.c).i + (m2 x.c y.a).i) % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+      `((m2 y.a y.c).i + (m2 y.c y.a).i) % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`, `(m2 x.b y.b).i` = `1`, `(m2 x.a y.c).i` = `0`, `(m2 x.c y.a).i` = `0`
+      `(m2 y.a y.c).i` = `0`, `(m2 y.c y.a).i` = `0`, `(m2 y.b y.b).i` = `0`, `(m2 x.a y.a).r` = `0`, `(m2 x.b y.c).r` = `0`, and 76 more terms
+      (to paste this, add: from Prim.Native.Nat use ◌%◌; from Rattle.fq.specs use plus; from RattleLanguage.Target use Target)
+
+found 1 error

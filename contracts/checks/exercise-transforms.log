@@ -1,0 +1,38 @@
+b11509c6e306460b -> b11509c6e3064600
+error: `transforms` has goals that its tactic doesn't prove
+  --> exercise/src/main.rt:58:1
+   |
+58 | fn transforms() {
+   | ^
+    given loop-i : transforms-loop-i → Type κ
+    given loop-i-2 : transforms-loop-i-2 → Type κ
+      -- transforms-loop-i is { this-call : ThisCall; args : { }; v : List Fr-Value; v-initial : List Fr-Value; i : ℕ; i-initial : ℕ; i-end : ℕ; target : Target; }
+      -- transforms-loop-i-2 is { this-call : ThisCall; args : { }; v : List Fr-Value; scale : Fr-Value; f : List Fr-Value; b : List Fr-Value; i : ℕ; i-initial : ℕ; i-end : ℕ; target : Target; }
+      -- each loop's invariant is ⊤ until Invariants.antt gives these
+      this-call : ThisCall
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      zero : { result : Fr-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      loop-i : { v : List Fr-Value; i : ℕ; is-between : loop-i.i ≤ 16; invariant : ⊤; }
+      ranges-loop-i : { v-length : length loop-i.v ≡ 16; i : loop-i.i < (address_space target); }
+      loop-i-test : { is : 16 ≤ loop-i.i; }
+      from_words_mod_order-w : { result : Fr-Value; ensures : { value : ⟦result ≡ words % specs.p⟧ where words = Words-make-Words 12760115869041182208 11055769604441701272 2048662040769024140 2380201477744082766, result = from_words_mod_order-w.result; }; }
+      from_words_mod_order-iw : { result : Fr-Value; ensures : { value : ⟦result ≡ words % specs.p⟧ where words = Words-make-Words 13284055284465281246 8400705551414080382 3169555482934510263 208306529119852224, result = from_words_mod_order-iw.result; }; }
+      from_words_mod_order-scale : { result : Fr-Value; ensures : { value : ⟦result ≡ words % specs.p⟧ where words = Words-make-Words 3432822888552464385 6174621748170709384 2074823912858403543 3269060875127784999, result = from_words_mod_order-scale.result; }; }
+    goal inplace-f-requires, line 70 : ⟦specs.Domain k N w × (k ≤ 28)⟧ where k = 4, w = from_words_mod_order-w.result
+    give those in proofs/Invariants.antt, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod invariants ⦃this_target : ThisTarget⦄ where
+      from Rattle.exercise.crate.given use transforms-given
+      abbrev pub transforms {𝓁} : transforms-given {𝓁, _}
+      transforms = record { loop-i = ..; loop-i-2 = ..; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.exercise.crate.needs use transforms-inplace-f-requires-goal
+      pub transforms-inplace-f-requires {𝓁} : transforms-inplace-f-requires-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      transforms-inplace-f-requires known = grind_qf
+
+found 1 error

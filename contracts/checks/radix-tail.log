@@ -1,0 +1,9 @@
+blocks m h s t a x ≡ a x -> blocks m h s t a x ≡ a h
+error: expected type `blocks 0 h s t a x ≡ a h`, but this has type `blocks 0 h s t a x ≡ blocks 0 h s t a x`
+  --> radix/proofs/Iter.antt:71:26
+   |
+71 | tail zero h s t a x ge = refl
+   |                          ^^^^
+      computed as far as they go, the two types are `Path ℕ (a x) (a h)` (expected) and `Path ℕ (a x) (a x)` (found)
+
+found 1 error

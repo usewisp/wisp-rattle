@@ -1,0 +1,15 @@
+bit / 64 -> bit / 63
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> packed/proofs/Lib.antt:39:5
+   |
+39 |     grind_qf (div-div-eq-div-mul n (2 ^ i) (2 ^ s), pow-add 2 i s)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `digit-ensures-as-written {𝓁} record {} k.this-call n b w (k.chunk-pair.result / (1 * 2 ^ (k.args.bit % 64) % 2 ^ 128) % (1 * 2 ^ k.args.width % 2 ^ 128))`
+      at `k.chunk-pair.result / (1 * 2 ^ (k.args.bit % 64) % 340282366920938463463374607431768211456) % (1 * 2 ^ k.args.width % 340282366920938463463374607431768211456)` = `2`
+      `k.args.n / 2 ^ k.args.bit % 2 ^ k.args.width` = `0`, `k.chunk-pair.result / (1 * 2 ^ (k.args.bit % 64) % 340282366920938463463374607431768211456)` = `2`
+      `1 * 2 ^ (k.args.bit % 64) % 340282366920938463463374607431768211456` = `9223372036854775808`, `k.args.n / 2 ^ k.args.bit` = `36893488147419103232`
+      `1 * 2 ^ k.args.width % 340282366920938463463374607431768211456` = `8192`, `2 ^ (k.args.bit % 64)` = `9223372036854775808`, `k.args.bit % 64` = `63`, `2 ^ k.args.width` = `8192`, `2 ^ k.args.bit`
+      = `9223372036854775808`, `k.args.n` = `340282366920938463463374607431768211456`, `k.args.bit` = `63`, and 48 more terms
+      (to paste this, add: from Rattle.packed.contracts use digit-ensures-as-written)
+
+found 1 error

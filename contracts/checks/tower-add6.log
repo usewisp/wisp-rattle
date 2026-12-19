@@ -1,0 +1,24 @@
+x.2,y.2 -> x.1,y.2
+error: `add6` has goals that its tactic doesn't prove
+  --> tower/src/lib.rt:58:1
+   |
+58 | fn add6(x: Six, y: Six) -> Six
+   | ^
+      this-call : ThisCall
+      args : { x : Six-Value; y : Six-Value; }
+      fields_of-x : { field-0 : Ext-Value; field-1 : Ext-Value; field-2 : Ext-Value; is : args.x ≡ Six-make-Six fields_of-x.field-0 fields_of-x.field-1 fields_of-x.field-2; }
+      fields_of-y : { field-0 : Ext-Value; field-1 : Ext-Value; field-2 : Ext-Value; is : args.y ≡ Six-make-Six fields_of-y.field-0 fields_of-y.field-1 fields_of-y.field-2; }
+      add2 : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.a2 x y⟧ where x = fields_of-x.field-0, y = fields_of-y.field-0, result = add2.result; }; }
+      add2-2 : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.a2 x y⟧ where x = fields_of-x.field-1, y = fields_of-y.field-1, result = add2-2.result; }; }
+      add2-3 : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.a2 x y⟧ where x = fields_of-x.field-1, y = fields_of-y.field-2, result = add2-3.result; }; }
+    goal returns, line 61 : ⟦result ≡ specs.a6 x y⟧ where x = args.x, y = args.y, result = Six-make-Six add2.result add2-2.result add2-3.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.tower.crate.needs use add6-returns-goal
+      pub add6-returns {𝓁} : add6-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      add6-returns known = grind_qf
+
+found 1 error

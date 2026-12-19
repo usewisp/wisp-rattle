@@ -1,0 +1,21 @@
+x.0,x.1 -> x.1,x.0
+error: `shift` has goals that its tactic doesn't prove
+  --> tower/src/lib.rt:64:1
+   |
+64 | fn shift(x: Six) -> Six
+   | ^
+      this-call : ThisCall
+      args : { x : Six-Value; }
+      fields_of-x : { field-0 : Ext-Value; field-1 : Ext-Value; field-2 : Ext-Value; is : args.x ≡ Six-make-Six fields_of-x.field-0 fields_of-x.field-1 fields_of-x.field-2; }
+      xi : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.xi x⟧ where x = fields_of-x.field-2, result = xi.result; }; }
+    goal returns, line 67 : ⟦result ≡ specs.v x⟧ where x = args.x, result = Six-make-Six xi.result fields_of-x.field-1 fields_of-x.field-0
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.tower.crate.needs use shift-returns-goal
+      pub shift-returns {𝓁} : shift-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      shift-returns known = grind_qf
+
+found 1 error

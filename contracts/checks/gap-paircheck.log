@@ -1,0 +1,8 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+INFO: Analyzed target //paircheck:paircheck (180 packages loaded, 8345 targets configured).
+INFO: Found 1 target...
+Target //paircheck:paircheck up-to-date:
+  bazel-bin/paircheck/paircheck
+INFO: Elapsed time: 12.460s, Critical Path: 8.04s
+INFO: 10 processes: 85 action cache hit, 5 internal, 5 linux-sandbox.
+INFO: Build completed successfully, 10 total actions

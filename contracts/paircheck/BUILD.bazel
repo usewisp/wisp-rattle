@@ -1,0 +1,6 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "paircheck",
+    deps = ["//pairing", "//tower", "//scalar_mul", "//fq", "//g1", "@rattle//library/std"],
+)

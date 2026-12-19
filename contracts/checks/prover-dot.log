@@ -1,0 +1,33 @@
+mul(a[i], x[i]) -> mul(a[i], x[0])
+error: `dot` has goals that its tactic doesn't prove
+ --> prover/src/lib.rt:7:1
+  |
+7 | fn dot<const N: usize>(a: &[Fr; N], x: &[Fr; N]) -> Fr
+  | ^
+    given loop-i : (dot-loop-i generics) → Type κ
+      -- dot-loop-i generics is { this-call : ThisCall; args : { a : RefValue (List Fr-Value); x : RefValue (List Fr-Value); }; a : RefValue (List Fr-Value); x : RefValue (List Fr-Value); acc : Fr-Value; acc-initial : Fr-Value; i : ℕ; i-initial : ℕ; i-end : ℕ; target : Target; }
+      this-call : ThisCall
+      args : { a : RefValue (List Fr-Value); x : RefValue (List Fr-Value); }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { generics-N : generics.N < (address_space target); a-length : length args.a.now ≡ generics.N; x-length : length args.x.now ≡ generics.N; }
+      zero-acc : { result : Fr-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-acc.result; }; }
+      loop-i : { acc : Fr-Value; i : ℕ; is-between : loop-i.i ≤ generics.N; invariant : (dot generics).loop-i { this-call = this-call; args = args; a = args.a; x = args.x; acc = loop-i.acc; i = loop-i.i; i-end = generics.N; acc-initial = zero-acc.result; i-initial = 0; target = target; }; }
+      ranges-loop-i : { i : loop-i.i < (address_space target); }
+      loop-i-test : { is : loop-i.i < generics.N; }
+      element-a : { value : Fr-Value; is : get_elem? args.a.now loop-i.i ≡ Some element-a.value; }
+      element-x : { value : Fr-Value; is : get_elem? args.x.now 0 ≡ Some element-x.value; }
+      mul : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = element-a.value, b = element-x.value, result = mul.result; }; }
+      add-acc : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.plus a b⟧ where a = loop-i.acc, b = mul.result, result = add-acc.result; }; }
+    goal loop-i-preserved, line 11 : (dot generics).loop-i { this-call = this-call; args = args; a = args.a; x = args.x; acc = add-acc.result; i = (loop-i.i + 1) % (address_space target); i-end = generics.N; acc-initial = zero-acc.result; i-initial = 0; target = target; }
+      -- a `usize` may have 32 bits here, unless the crate has #![targets("x86_64-linux")]
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.prover.crate.needs use dot-loop-i-preserved-goal
+      pub dot-loop-i-preserved {𝓁} : dot-loop-i-preserved-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      dot-loop-i-preserved generics known = grind_qf
+
+found 1 error

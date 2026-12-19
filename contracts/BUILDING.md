@@ -124,3 +124,32 @@ tools/check-bazel build //scalar_mul //compare
 cargo run --manifest-path tools/prover/Cargo.toml --target-dir .build/prover --offline --locked --release --example windows
 cargo run --manifest-path tools/prover/Cargo.toml --target-dir .build/prover --offline --locked --release -- bazel-bin/compare/compare
 ```
+
+## Prover and verifier extensions
+
+Run from the module root. Each line below runs to completion before the next one starts. The first command builds the original 17 targets and all eight additions in one invocation, checks the theorem files and binary verdicts and runs the four independent exit checks.
+
+```bash
+tools/check-all-gaps
+cargo run --offline --locked --release --manifest-path tools/prover/Cargo.toml --target-dir .build/prover --example gaps -- bazel-bin/exercise/exercise 1026
+cargo run --offline --locked --release --manifest-path tools/prover/Cargo.toml --target-dir .build/prover --example gaps -- bazel-bin/buckets/buckets 1026 buckets
+cargo run --offline --locked --release --manifest-path tools/prover/Cargo.toml --target-dir .build/prover --example gaps -- bazel-bin/paircheck/paircheck 1026 pair
+```
+
+The Cargo example reads only synthetic inputs. It uses both Cargo libraries and compiles the sibling sources inside test modules to expose private digit extraction, lines and the raw Miller loop. Keep the siblings in the layout shown in [Cargo.toml](tools/prover/Cargo.toml). The optional count defaults to 1,024. The recorded runs use 1,026 to include two fixed patterns in addition to 1,024 random scalars. The linked sample runs separately with `python3 -B tools/check-sample.py`.
+
+To refresh only the public pairing constants, run `python3 -B tools/pairing-constants.py`. It writes the scan bits and the two ψ multipliers in pairing/. The proof checks the scan bits and exact integer bounds. The multiplier values belong to the specification.
+
+To replay mutations, first prepare all development targets. The scripts run sequentially and restore the files after each substitution. Run the builds again after restoring. The norm script includes the batch script.
+
+```bash
+tools/check-bazel build //g1:g1.dev //radix:radix.dev //packed:packed.dev //prover:prover.dev //tower:tower.dev //pairing:pairing.dev //exercise:exercise.dev //sample:sample.dev
+tools/check-norm
+tools/check-packed
+tools/check-iter
+tools/check-path
+tools/check-tower
+tools/check-pairing
+tools/check-linked
+tools/check-all-gaps
+```

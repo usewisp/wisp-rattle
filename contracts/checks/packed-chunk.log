@@ -1,0 +1,70 @@
+b * d -> b * c
+error: `chunk` has goals that its tactic doesn't prove
+ --> packed/src/lib.rt:4:1
+  |
+4 | fn chunk(n: Words, i: u32) -> u128
+  | ^
+      this-call : ThisCall
+      args : { n : Words-Value; i : ℕ; }
+      requires : ⟦i ≤ 4⟧ where i = args.i
+      ranges : { i : args.i < (2 ^ 32); }
+      fields_of-n : { field-0 : ℕ; field-1 : ℕ; field-2 : ℕ; field-3 : ℕ; is : args.n ≡ Words-make-Words fields_of-n.field-0 fields_of-n.field-1 fields_of-n.field-2 fields_of-n.field-3; }
+      ranges-fields_of-n : { n-field-0 : fields_of-n.field-0 < (2 ^ 64); n-field-1 : fields_of-n.field-1 < (2 ^ 64); n-field-2 : fields_of-n.field-2 < (2 ^ 64); n-field-3 : fields_of-n.field-3 < (2 ^ 64); }
+      if-i-eq0 : { is : args.i ≡ 0; }
+      -- no longer known: if-i-eq0
+      if-i-eq0 : { is : ¬ (args.i ≡ 0); }
+      if-i-eq1 : { is : args.i ≡ 1; }
+      -- no longer known: if-i-eq1
+      if-i-eq1 : { is : ¬ (args.i ≡ 1); }
+      if-i-eq2 : { is : args.i ≡ 2; }
+      -- no longer known: if-i-eq2
+      if-i-eq2 : { is : ¬ (args.i ≡ 2); }
+      if-i-eq3 : { is : args.i ≡ 3; }
+      -- no longer known: if-i-eq0, if-i-eq1, if-i-eq2, if-i-eq3
+      if-i-eq0 : { value : ℕ; branch :
+      | inl way
+        if-i-eq0 : { is : args.i ≡ 0; }
+        value-is : if-i-eq0.value ≡ fields_of-n.field-0 + (18446744073709551616 * fields_of-n.field-1)
+      | inr way
+        if-i-eq0 : { is : ¬ (args.i ≡ 0); }
+        if-i-eq1 : { value : ℕ; branch :
+        | inl way
+          if-i-eq1 : { is : args.i ≡ 1; }
+          value-is : if-i-eq1.value ≡ fields_of-n.field-1 + (18446744073709551616 * fields_of-n.field-1)
+        | inr way
+          if-i-eq1 : { is : ¬ (args.i ≡ 1); }
+          if-i-eq2 : { value : ℕ; branch :
+          | inl way
+            if-i-eq2 : { is : args.i ≡ 2; }
+            value-is : if-i-eq2.value ≡ fields_of-n.field-2 + (18446744073709551616 * fields_of-n.field-3)
+          | inr way
+            if-i-eq2 : { is : ¬ (args.i ≡ 2); }
+            if-i-eq3 : { value : ℕ; branch :
+            | inl way
+              if-i-eq3 : { is : args.i ≡ 3; }
+              value-is : if-i-eq3.value ≡ fields_of-n.field-3
+            | inr way
+              if-i-eq3 : { is : ¬ (args.i ≡ 3); }
+              value-is : if-i-eq3.value ≡ 0
+            }
+            ranges-if-i-eq3 : { value : if-i-eq3.value < (2 ^ 128); }
+            value-is : if-i-eq2.value ≡ if-i-eq3.value
+          }
+          ranges-if-i-eq2 : { value : if-i-eq2.value < (2 ^ 128); }
+          value-is : if-i-eq1.value ≡ if-i-eq2.value
+        }
+        ranges-if-i-eq1 : { value : if-i-eq1.value < (2 ^ 128); }
+        value-is : if-i-eq0.value ≡ if-i-eq1.value
+      }
+      ranges-if-i-eq0 : { value : if-i-eq0.value < (2 ^ 128); }
+    goal returns, line 14 : ⟦result ≡ (n / (2 ^ (64 * i))) % (2 ^ 128)⟧ where n = args.n, i = args.i, result = if-i-eq0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.packed.crate.needs use chunk-returns-goal
+      pub chunk-returns {𝓁} : chunk-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      chunk-returns known = grind_qf
+
+found 1 error

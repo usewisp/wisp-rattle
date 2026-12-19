@@ -1,0 +1,9 @@
+row m o h s t a x ≡ a x -> row m o h s t a x ≡ a o
+error: expected type `row 0 o h s t a x ≡ a o`, but this has type `row 0 o h s t a x ≡ row 0 o h s t a x`
+  --> radix/proofs/Iter.antt:54:40
+   |
+54 | frame zero o h s t a x bound outside = refl
+   |                                        ^^^^
+      computed as far as they go, the two types are `Path ℕ (a x) (a o)` (expected) and `Path ℕ (a x) (a x)` (found)
+
+found 1 error

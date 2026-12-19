@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+export CRATE=g1
+file=g1/proofs/Curve.antt
+python3 -B tools/mutate.py norm2 'square(y)' 'square(x)'
+python3 -B tools/mutate-lemma.py contradict "$file" 'x ^ (p - 1) % p ≡ 1' 'x ^ (p - 1) % p ≡ 2'
+python3 -B tools/mutate-lemma.py no_root "$file" 'times x x ≡ p - 1' 'times x x ≡ 1'
+python3 -B tools/mutate-lemma.py norm_zero "$file" '(x * x + y * y) % p ≡ 0' '(x * x + y * y) % p ≡ 1'
+tools/check-batch

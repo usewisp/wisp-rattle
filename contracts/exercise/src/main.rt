@@ -1,0 +1,134 @@
+#![dialect(Rust)]
+// Outside the functional proofs. Read only synthetic cases from the pipe.
+use std::io::{self, Read, Write};
+use g1::Affine;
+use fq::Fq;
+use field::Fr;
+
+fn read32() -> [u8; 32] {
+    let mut bytes = [0u8; 32];
+    io::stdin().read_exact(&mut bytes).unwrap();
+    bytes
+}
+
+fn base() -> Fq {
+    fq::from_le_bytes(read32()).unwrap()
+}
+
+fn scalar() -> Fr {
+    field::from_le_bytes(read32()).unwrap()
+}
+
+use scalar_mul::{Ext,G2};
+use tower::{Point,Six,Twelve};
+
+fn e() -> Ext { Ext(base(),base()) }
+fn six() -> Six { Six(e(),e(),e()) }
+fn twelve() -> Twelve { Twelve(six(),six()) }
+fn point() -> Point { Point(e(),e(),e()) }
+fn affine() -> Affine { Affine { x: base(), y: base() } }
+fn twist() -> G2 { G2 { x: e(), y: e() } }
+fn emit(x: Fq) { io::stdout().write_all(&fq::to_le_bytes(x)).unwrap(); }
+fn emit2(x: Ext) { emit(x.0); emit(x.1); }
+fn emit6(x: Six) { emit2(x.0); emit2(x.1); emit2(x.2); }
+fn emit12(x: Twelve) { emit6(x.0); emit6(x.1); }
+fn xyz(t: Point) { emit2(t.0); emit2(t.1); emit2(t.2); }
+
+fn windows() {
+    let mut limbs = [0u64;4];
+    for i in 0..4 {
+        let mut bytes = [0u8;8];
+        io::stdin().read_exact(&mut bytes).unwrap();
+        limbs[i] = u64::from_le_bytes(bytes);
+    }
+    let n = field::Words(limbs[0],limbs[1],limbs[2],limbs[3]);
+    for width in 1u32..14 {
+        let mut bit = 0u32;
+        while bit <= 256 {
+            assert!(width > 0 && width <= 13);
+            let (d,negative) = packed::signed(n,bit,width);
+            let raw = packed::digit(n,bit,width);
+            let word = (d as u32) + ((negative as u32) << 15) + ((raw as u32) << 16);
+            io::stdout().write_all(&word.to_le_bytes()).unwrap();
+            bit += width;
+        }
+    }
+}
+
+fn transforms() {
+    let mut v = [field::zero();16];
+    for i in 0..16 { v[i] = scalar(); }
+    let w = field::from_words_mod_order(field::Words(
+        0xb11509c6e306460b, 0x996dfbe1174efb98,
+        0x1c6e4f4594dd508c, 0x21082ca216cbbf4e));
+    let iw = field::from_words_mod_order(field::Words(
+        0xb85a71e6373428de, 0x74954d30aeb0337e,
+        0x2bfc85eb303402b7, 0x2e40daf409556c0));
+    let scale = field::from_words_mod_order(field::Words(
+        0x2fa3d63ab1000001, 0x55b0a9c3f21dd988,
+        0x1ccb415b196942d7, 0x2d5e098bb31e8627));
+    let f = radix::inplace(v,4,w);
+    let b = radix::inplace(v,4,iw);
+    for i in 0..16 {
+        io::stdout().write_all(&field::to_le_bytes(f[i])).unwrap();
+        io::stdout().write_all(&field::to_le_bytes(field::mul(b[i],scale))).unwrap();
+    }
+}
+
+fn equation() {
+    let l = [[scalar(),scalar()],[scalar(),scalar()]];
+    let r = [[scalar(),scalar()],[scalar(),scalar()]];
+    let x = [field::one(),scalar()];
+    let a = affine();
+    let b = affine();
+    let q = twist();
+    let g = twist();
+    let w = field::neg(field::one());
+    let inc = field::square(ntt::root8());
+    let half = field::from_words_mod_order(field::Words(
+        0xa1f0fac9f8000001,0x9419f4243cdcb848,0xdc2822db40c0ac2e,0x183227397098d014));
+    let (pa,pb,pc) = prover::prove(&l,&r,&x,&[a,b],&[b,a],&[q,g],&[b],&[a,b],
+        b,a,g,a,q,scalar(),scalar(),1,w,w,half,inc);
+    emit(pa.x); emit(pa.y); emit2(pb.x); emit2(pb.y); emit(pc.x); emit(pc.y);
+}
+
+fn extension() {
+    let x = twelve();
+    let y = twelve();
+    emit2(tower::add2(x.0.0,y.0.0));
+    emit2(tower::sub2(x.0.0,y.0.0));
+    emit2(tower::mul2(x.0.0,y.0.0));
+    emit2(tower::square2(x.0.0));
+    emit6(tower::mul6(x.0,y.0));
+    emit6(tower::square6(x.0));
+    emit12(tower::mul12(x,y));
+    emit12(tower::square12(x));
+    let t = point();
+    let u = point();
+    let q = twist();
+    let a = affine();
+    xyz(tower::double(t));
+    xyz(tower::sum(t,u));
+    let (d,l) = tower::tangent(t);
+    let (s,m) = tower::chord(t,q);
+    xyz(d); emit6(l);
+    xyz(s); emit6(m);
+    emit12(tower::line(l,a.x,a.y));
+    emit12(tower::step(x,m,a.x,a.y));
+}
+
+fn main() {
+    let mut count = [0u8;4];
+    io::stdin().read_exact(&mut count).unwrap();
+    for _ in 0..u32::from_le_bytes(count) {
+        let mut ds = [fq::zero();128];
+        for i in 0..128 { ds[i] = base(); }
+        let out = g1::batch(&ds);
+        for i in 0..128 { emit(out[i]); }
+        windows();
+        transforms();
+        equation();
+        extension();
+    }
+    io::stdout().flush().unwrap();
+}

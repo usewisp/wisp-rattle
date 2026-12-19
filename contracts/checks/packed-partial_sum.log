@@ -1,0 +1,12 @@
+n + weighted false n w i -> n + weighted true n w i
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> packed/proofs/Lib.antt:85:5
+   |
+85 |     grind_qf
+   |     ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `n + weighted true n w (suc i) ≡ weighted true n w (suc i) + 2 ^ (w * suc i) * (n / 2 ^ (w * suc i) + incoming n (w * suc i))`
+      at `2 ^ (w * suc i) * (n / 2 ^ (w * suc i) + incoming n (w * suc i))` = `0`, `2 ^ b * column true n b w` = `1`, `column true n b w` = `1`, `2 ^ (w * suc i)` = `4`, `incoming n (w * suc i)` = `0`
+      `n` = `1`, `w` = `2`, `2 ^ b` = `1`, `2 ^ w` = `4`, `n / 2 ^ b` = `1`, `compare b 0` = `eq`, `eqb b 0` = `true`, and 61 more terms
+      (to paste this, add: from Prim.Native.Nat use compare, eq; from RattleGenerated.Prelude use eqb)
+
+found 1 error

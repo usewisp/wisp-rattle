@@ -1,0 +1,17 @@
+mat[i] -> mat[0]
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> prover/proofs/Lib.antt:27:34
+   |
+27 |         omega k.loop-i.invariant grind_qf j grind_qf
+   |                                  ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `(evaluate {𝓁} g).loop-i record {this-call = k.this-call; args = k.args; mat = k.args.mat; x = k.args.x; out = k.loop-i.out; out-initial = replicate g.H k.zero.result; i = k.loop-i.i; i-initial = 0; i-end = g.H; target = k.target}`
+      `EachItem {𝓁, 0} (ListOf Fr-Value) (λ item. Equal {𝓁} (Natural {𝓁}) (length {A = Fr-Value} item) g.N) k.args.mat.now`.
+      By the other facts alone, the goal fails, where it asks for `k.dot-out.result ≡ rows k.args.mat.now k.args.x.now k.loop-i.i`, at `rows k.args.mat.now k.args.x.now i` = `0`, `k.dot-out.result`
+      = `1`, `k.loop-i.i` = `1`, `length k.args.x.now` = `0`, `get_elem? k.args.mat.now i` = `some (get_or k.args.mat.now i [])`, `k.target.pointer_size` = `bits32`, `word_bytes k.target` = `4`, `256 ^ word_bytes k.target` = `4294967296`, `(k.loop-i.i + 1) % 256 ^ word_bytes k.target` = `2`, `get_elem? k.loop-i.out k.loop-i.i` = `some k.element-out.value`, `get_elem? k.args.mat.now 0` =
+        `some k.element-mat.value`, `g.H` = `2`, and 12 more terms
+      `omega` is an argument here, so it takes nothing after it: if `k.loop-i.invariant` was meant for it, write `(omega k.loop-i.invariant)`
+      these don't unfold here, and an `unfolding` line may name them: `native.List.replicate`, `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Prim.Native.Nat use ◌%◌, ◌^◌; from Rattle.field.contracts use Fr-Value; from Rattle.prover.crate.invariants use evaluate; from RattleChecker.Goals.EachItem use EachItem; from RattleGenerated.Logic.Types.Values use ListOf; from RattleLanguage.Target use Target, bits32, word_bytes; from RattleTyping.Proofs.Citations use Equal, Natural; from native.List use
+        get_elem?, replicate; from std.Option use some)
+
+found 1 error

@@ -1,0 +1,46 @@
+&& -> ||
+error: `is_zero` has goals that its tactic doesn't prove
+   --> tower/src/lib.rt:122:1
+    |
+122 | fn is_zero(a: Ext) -> bool
+    | ^
+      this-call : ThisCall
+      args : { a : Ext-Value; }
+      fields_of-a : { field-0 : Fq-Value; field-1 : Fq-Value; is : args.a ≡ Ext-make-Ext fields_of-a.field-0 fields_of-a.field-1; }
+      zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.field-0, b = zero.result, result = equal.result; }; }
+      after-if-equal : { value : Bool; branch :
+      | inl way
+        after-if-equal-2 : { branch :
+        | inl way
+          if-equal : { is : equal.result ≡ true; }
+        | inr way
+          if-equal : { is : equal.result ≡ false; }
+          zero-else-equal : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-else-equal.result; }; }
+          equal-else-equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.field-1, b = zero-else-equal.result, result = equal-else-equal.result; }; }
+          if-equal-else-equal : { is : equal-else-equal.result ≡ true; }
+        }
+        value-is : after-if-equal.value ≡ true
+      | inr way
+        if-equal : { is : equal.result ≡ false; }
+        zero-else-equal : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-else-equal.result; }; }
+        equal-else-equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.field-1, b = zero-else-equal.result, result = equal-else-equal.result; }; }
+        if-equal-else-equal : { is : equal-else-equal.result ≡ false; }
+        value-is : after-if-equal.value ≡ false
+      }
+    goal returns, line 125 : ⟦result ≡ specs.eq a specs.z⟧ where a = args.a, result = after-if-equal.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.tower.crate.contracts.is_zero-ensures-as-written {𝓁} record {} known.this-call known.args.a known.after-if-equal.value`
+      -- at `Rattle.scalar_mul.specs.eq known.args.a Rattle.scalar_mul.specs.z` = `std.Bool.false`, `known.after-if-equal.value` = `std.Bool.true`, `known.args.a.i` = `5`
+      -- `Prim.Native.Nat.compare known.args.a.r 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.a.r (Rattle.scalar_mul.specs.z).r` = `std.Bool.true`, `native.Bool.eqb known.args.a.i (Rattle.scalar_mul.specs.z).i` = `std.Bool.false`, `known.args.a.r` = `0`, `known.equal.result` = `std.Bool.true`, `Prim.Native.Nat.compare known.fields_of-a.field-0 known.zero.result`
+      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb known.fields_of-a.field-0 known.zero.result` = `std.Bool.true`, `known.fields_of-a.field-0` = `0`, `known.zero.result` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.tower.crate.needs use is_zero-returns-goal
+      pub is_zero-returns {𝓁} : is_zero-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_zero-returns known = grind_qf
+
+found 1 error

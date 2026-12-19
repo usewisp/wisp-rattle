@@ -1,0 +1,10 @@
+b ≡ f (n + i) -> b ≡ f n
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> pairing/proofs/Lib.antt:37:75
+   |
+37 |     let step = at_bit {bs = xs} {i = i} {b = b} hit f (suc n) grind_qf in grind_qf
+   |                                                                           ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `b ≡ f n`, at `f n` = `true`, `b` = `false`, `n` = `0`, `x` = `true`, `f (suc n)` = `false`, `cond x false true` = `false`, `cond (f n) x (cond x false true)` = `true`, `check (x ∷ xs) f n` = `true`, `get_elem? xs i` = `some false`, `check xs f (suc n)` = `true`
+      long terms are shown computed here, as a hole's goal is
+
+found 1 error

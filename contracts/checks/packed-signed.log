@@ -1,0 +1,49 @@
+raw >= half -> raw > half
+error: `signed` has goals that its tactic doesn't prove
+  --> packed/src/lib.rt:27:1
+   |
+27 | pub fn signed(n: Words, bit: u32, width: u32) -> (u128, bool)
+   | ^
+      this-call : ThisCall
+      args : { n : Words-Value; bit : ℕ; width : ℕ; }
+      requires : ⟦(bit ≤ 256) × (0 < width) × (width ≤ 13)⟧ where bit = args.bit, width = args.width
+      ranges : { bit : args.bit < (2 ^ 32); width : args.width < (2 ^ 32); }
+      half : { result : ℕ; is : half.result ≡ (1 * (2 ^ (args.width - 1))) % (2 ^ 128); range : half.result < (2 ^ 128); }
+      digit-raw : { result : ℕ; ensures : { value : ⟦result ≡ specs.raw n bit width⟧ where n = args.n, bit = args.bit, width = args.width, result = digit-raw.result; }; range : digit-raw.result < (2 ^ 128); }
+      if-bit-eq0 : { is : ¬ (args.bit ≡ 0); }
+      -- no longer known: if-bit-eq0
+      if-bit-eq0 : { c : ℕ; branch :
+      | inl way
+        if-bit-eq0 : { is : args.bit ≡ 0; }
+        c-is : if-bit-eq0.c ≡ 0
+      | inr way
+        if-bit-eq0 : { is : ¬ (args.bit ≡ 0); }
+        digit-c : { result : ℕ; ensures : { value : ⟦result ≡ specs.raw n bit width⟧ where n = args.n, bit = args.bit - 1, width = 1, result = digit-c.result; }; range : digit-c.result < (2 ^ 128); }
+        c-is : if-bit-eq0.c ≡ digit-c.result
+      }
+      ranges-if-bit-eq0 : { c : if-bit-eq0.c < (2 ^ 128); }
+      prove : signed-claim-0 args args.n args.bit args.width half.result digit-raw.result if-bit-eq0.c
+      if-raw-half : { is : half.result < digit-raw.result; }
+      -- no longer known: if-raw-half
+      if-raw-half : { is : digit-raw.result ≤ half.result; }
+      -- no longer known: if-raw-half
+      if-raw-half : { value : TupleOf (cons ℕ (cons Bool nil)); branch :
+      | inl way
+        if-raw-half : { is : half.result < digit-raw.result; }
+        value-is : if-raw-half.value ≡ (((2 * half.result) - digit-raw.result) - if-bit-eq0.c, true)
+      | inr way
+        if-raw-half : { is : digit-raw.result ≤ half.result; }
+        value-is : if-raw-half.value ≡ (digit-raw.result + if-bit-eq0.c, false)
+      }
+      ranges-if-raw-half : { value-field-0 : if-raw-half.value.0 < (2 ^ 128); }
+    goal returns, line 37 : ⟦(result.0 ≡ specs.magnitude n bit width) × (result.1 ≡ cond (specs.sign n bit width) false true) × (result.0 ≤ 2 ^ (width - 1))⟧ where n = args.n, bit = args.bit, width = args.width, result = if-raw-half.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.packed.crate.needs use signed-returns-goal
+      pub signed-returns {𝓁} : signed-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      signed-returns known = grind_qf
+
+found 1 error

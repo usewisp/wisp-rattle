@@ -1,0 +1,11 @@
+column false n b w -> column true n b w
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> packed/proofs/Lib.antt:74:5
+   |
+74 |     grind_qf (pow-add 2 b (w - 1), pow-add 2 b w)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `x + incoming n b + column true n b w ≡ column true n b w + 2 ^ w * (n / 2 ^ (b + w) + incoming n (b + w))`
+      at `2 ^ w * (n / 2 ^ (b + w) + incoming n (b + w))` = `0`, `2 ^ (b + w)` = `4`, `column true n b w` = `1`, `incoming n (b + w)` = `0`, `n` = `1`, `b` = `4`, `w` = `2`, `w - 1` = `1`, `2 ^ b` = `1`, `h` = `2`, `2 ^ w` = `4`, `x` = `1`, and 46 more terms
+      (to paste this, add: from RattleLanguage.Target use Target)
+
+found 1 error

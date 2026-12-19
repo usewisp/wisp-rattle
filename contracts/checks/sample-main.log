@@ -1,0 +1,61 @@
+inv[2] -> inv[1]
+error: `main` has goals that its tactic doesn't prove
+ --> sample/src/main.rt:7:1
+  |
+7 | fn main() -> u8
+  | ^
+      this-call : ThisCall
+      lock_limit : main-lock_limit ≤ this-call.lock_limit
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      from_u64 : { result : Fq-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 2, result = from_u64.result; }; }
+      zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      from_u64-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 3, result = from_u64-2.result; }; }
+      batch-inv : { result : List Fq-Value; ensures : { value : ⟦specs.Done ds.now result 0 N⟧ where ds = { now = from_u64.result ∷ (zero.result ∷ (from_u64-2.result ∷ [])); }, result = batch-inv.result; }; range-length : length batch-inv.result ≡ 3; }
+      signed-d : { result : TupleOf (cons ℕ (cons Bool nil)); ensures : { value : ⟦(result.0 ≡ specs.magnitude n bit width) × (result.1 ≡ cond (specs.sign n bit width) false true) × (result.0 ≤ 2 ^ (width - 1))⟧ where n = Words-make-Words ((1 * (2 ^ 63)) % (2 ^ 64)) 1 0 0, bit = 62, width = 3, result = signed-d.result; }; range-field-0 : signed-d.result.0 < (2 ^ 128); }
+      root8 : { result : Fr-Value; ensures : { value : ⟦(result ≡ specs.w8) × (result ^ 4 % specs.modulus ≡ specs.modulus - 1) × (result ^ 8 % specs.modulus ≡ 1)⟧ where result = root8.result; }; }
+      square-w : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = root8.result, result = square-w.result; }; }
+      from_u64-3 : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 3, result = from_u64-3.result; }; }
+      from_u64-4 : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 5, result = from_u64-4.result; }; }
+      from_u64-5 : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 7, result = from_u64-5.result; }; }
+      from_u64-6 : { result : Fr-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 11, result = from_u64-6.result; }; }
+      inplace-v : { result : List Fr-Value; ensures : { value : ⟦specs.Prefix result (specs.values a k 0 1 w) N⟧ where a = from_u64-3.result ∷ (from_u64-4.result ∷ (from_u64-5.result ∷ (from_u64-6.result ∷ []))), k = 2, w = square-w.result, result = inplace-v.result; }; range-length; }
+      one : { result : Fq-Value; ensures : { value : ⟦result ≡ 1⟧ where result = one.result; }; }
+      from_u64-7 : { result : Fq-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 2, result = from_u64-7.result; }; }
+      from_u64-8 : { result : Fq-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 3, result = from_u64-8.result; }; }
+      from_u64-9 : { result : Fq-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 4, result = from_u64-9.result; }; }
+      one-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ 1⟧ where result = one-2.result; }; }
+      zero-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-2.result; }; }
+      tangent-l : { result : TupleOf (cons Point-Value (cons Six-Value nil)); ensures : { value : ⟦(result.0 ≡ specs.dbl t) × (result.1 ≡ specs.tangent t)⟧ where t = Point-make-Point (Ext-make-Ext one.result from_u64-7.result) (Ext-make-Ext from_u64-8.result from_u64-9.result) (Ext-make-Ext one-2.result zero-2.result), result = tangent-l.result; }; }
+      from_u64-10 : { result : Fq-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 5, result = from_u64-10.result; }; }
+      from_u64-11 : { result : Fq-Value; ensures : { value : ⟦result ≡ x % specs.p⟧ where x = 7, result = from_u64-11.result; }; }
+      line-f : { result : Twelve-Value; ensures : { value : ⟦result ≡ specs.line l x y⟧ where l = tangent-l.result.1, x = from_u64-10.result, y = from_u64-11.result, result = line-f.result; }; }
+      square12-x : { result : Twelve-Value; ensures : { value : ⟦result ≡ specs.m12 x x⟧ where x = line-f.result, result = square12-x.result; }; }
+      fields_of-value : { field-0 : Six-Value; field-1 : Six-Value; is : square12-x.result ≡ Twelve-make-Twelve fields_of-value.field-0 fields_of-value.field-1; }
+      fields_of-value-field-0 : { field-0 : Ext-Value; field-1 : Ext-Value; field-2 : Ext-Value; is : fields_of-value.field-0 ≡ Six-make-Six fields_of-value-field-0.field-0 fields_of-value-field-0.field-1 fields_of-value-field-0.field-2; }
+      fields_of-value-field-0-field-0 : { field-0 : Fq-Value; field-1 : Fq-Value; is : fields_of-value-field-0.field-0 ≡ Ext-make-Ext fields_of-value-field-0-field-0.field-0 fields_of-value-field-0-field-0.field-1; }
+      element-inv : { value : Fq-Value; is : get_elem? batch-inv.result 1 ≡ Some element-inv.value; }
+      to_words : { result : Words-Value; ensures : { value : ⟦(result ≡ a) × (result < specs.p)⟧ where a = element-inv.value, result = to_words.result; }; }
+      fields_of-value-2 : { field-0 : ℕ; field-1 : ℕ; field-2 : ℕ; field-3 : ℕ; is : to_words.result ≡ Words-make-Words fields_of-value-2.field-0 fields_of-value-2.field-1 fields_of-value-2.field-2 fields_of-value-2.field-3; }
+      ranges-fields_of-value : { value-field-0 : fields_of-value-2.field-0 < (2 ^ 64); value-field-1 : fields_of-value-2.field-1 < (2 ^ 64); value-field-2 : fields_of-value-2.field-2 < (2 ^ 64); value-field-3 : fields_of-value-2.field-3 < (2 ^ 64); }
+      a : { result : ℕ; is : a.result ≡ fields_of-value-2.field-0 % 256; range : a.result < (2 ^ 64); }
+      to_words-2 : { result : Words-Value; ensures : { value : ⟦(result ≡ a) × (result < specs.p)⟧ where a = fields_of-value-field-0-field-0.field-0, result = to_words-2.result; }; }
+      fields_of-value-3 : { field-0 : ℕ; field-1 : ℕ; field-2 : ℕ; field-3 : ℕ; is : to_words-2.result ≡ Words-make-Words fields_of-value-3.field-0 fields_of-value-3.field-1 fields_of-value-3.field-2 fields_of-value-3.field-3; }
+      ranges-fields_of-value-2 : { value-field-0; value-field-1; value-field-2; value-field-3; }
+      b : { result : ℕ; is : b.result ≡ fields_of-value-3.field-0 % 256; range : b.result < (2 ^ 64); }
+      element-v : { value : Fr-Value; is : get_elem? inplace-v.result 1 ≡ Some element-v.value; }
+      to_words-3 : { result : Words-Value; ensures : { value : ⟦(result ≡ a) × (result < specs.p)⟧ where a = element-v.value, result = to_words-3.result; }; }
+      fields_of-value-4 : { field-0 : ℕ; field-1 : ℕ; field-2 : ℕ; field-3 : ℕ; is : to_words-3.result ≡ Words-make-Words fields_of-value-4.field-0 fields_of-value-4.field-1 fields_of-value-4.field-2 fields_of-value-4.field-3; }
+      ranges-fields_of-value-3 : { value-field-0; value-field-1; value-field-2; value-field-3; }
+      c : { result : ℕ; is : c.result ≡ fields_of-value-4.field-0 % 256; range : c.result < (2 ^ 64); }
+    goal returns, line 21 : ⟦result ≡ specs.exit⟧ where result = (((a.result + b.result) + c.result) + signed-d.result.0) % 256
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.sample.crate.needs use main-returns-goal
+      pub main-returns {𝓁} : main-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      main-returns known = grind_qf
+
+found 1 error

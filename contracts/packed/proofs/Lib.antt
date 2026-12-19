@@ -1,0 +1,96 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from std.Bool use true, false
+from Rattle.packed.specs use weighted, column, incoming
+use Rattle.packed.crate.needs as needs
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌%◌, ◌^◌, ◌≤◌, ◌<◌
+from native.Nat use add-mul-div_left, add-mul-mod_self_left, pow-add, pow-le-pow_right, one-le-pow, mod-add-div, div-div-eq-div-mul, mod-lt, div-eq_of_lt, div-eq_of_lt-le
+from std.Path use ◌≡◌, ap, sym, ◌∙◌, refl
+from Rattle.packed.specs use raw
+
+pub digit-prove {𝓁} : needs.digit-prove-goal {𝓁}
+digit-prove k =
+    let bound : (i : ℕ) → i ≤ 64 → 2 ^ i ≤ 2 ^ 64 = λ i h. pow-le-pow_right omega h in
+    grind_qf (bound (k.args.bit % 64) omega, bound k.args.width omega,
+        one-le-pow (k.args.bit % 64) 2 omega, one-le-pow k.args.width 2 omega)
+
+trim : (n d m r : ℕ) → 0 < d → d * (m * r) ≡ 2 ^ 128 →
+    n % (2 ^ 128) / d % m ≡ n / d % m
+trim n d m r pos split =
+    let v = n % (2 ^ 128) in
+    let z = r * (n / (2 ^ 128)) in
+    let e : v + d * (m * z) ≡ n =
+        omega (ap (λ a. a * (n / (2 ^ 128))) split, mod-add-div n (2 ^ 128)) in
+    sym (add-mul-mod_self_left (v / d) m z)
+    ∙ ap (λ x. x % m) (sym (add-mul-div_left v (m * z) pos) ∙ ap (λ x. x / d) e)
+
+pub digit-returns {𝓁} : needs.digit-returns-goal {𝓁}
+digit-returns k =
+    let n = k.args.n in
+    let w = k.args.width in
+    let b = k.args.bit in
+    let i = 64 * (b / 64) in
+    let s = b % 64 in
+    let t = 128 - s - w in
+    let split : 2 ^ s * (2 ^ w * 2 ^ t) ≡ 2 ^ 128 =
+        grind_qf (pow-add 2 s (w + t), pow-add 2 w t) in
+    let h = trim (n / (2 ^ i)) (2 ^ s) (2 ^ w) (2 ^ t) omega split in
+    grind_qf (div-div-eq-div-mul n (2 ^ i) (2 ^ s), pow-add 2 i s)
+
+pub signed-prove {𝓁} : needs.signed-prove-goal {𝓁}
+signed-prove k =
+    let w = k.args.width in
+    let h = w - 1 in
+    let bound : 2 ^ h ≤ 2 ^ 12 = pow-le-pow_right {n = 2} omega {i = h} {j = 12} omega in
+    let r = mod-lt (k.args.n / (2 ^ k.args.bit)) {m = 2 ^ w} (one-le-pow w 2 omega) in
+    grind_qf (pow-add 2 h 1)
+
+-- The high bit discarded by this division is exactly the next incoming bit.
+high : (x h : ℕ) → 0 < h →
+    ((x % (2 * h) < h → x / h % 2 ≡ 0) × (h ≤ x % (2 * h) → x / h % 2 ≡ 1))
+high x h pos =
+    let r = x % (2 * h) in
+    let q = x / (2 * h) in
+    let e : r + h * (2 * q) ≡ x = omega (mod-add-div x (2 * h)) in
+    let a = add-mul-div_left r (2 * q) pos in
+    let b = mod-lt x {m = 2 * h} omega in
+    (λ lt. grind_qf (div-eq_of_lt lt), λ ge.
+        let u : r / h ≡ 1 = div-eq_of_lt-le h omega omega in grind_qf)
+
+balance : (n b w : ℕ) → 0 < w →
+    n / (2 ^ b) + incoming n b + column false n b w ≡
+    column true n b w + 2 ^ w * (n / (2 ^ (b + w)) + incoming n (b + w))
+balance n b w pos =
+    let x = n / (2 ^ b) in
+    let h = 2 ^ (w - 1) in
+    let r : 2 ^ w ≡ 2 * h = grind_qf (pow-add 2 (w - 1) 1) in
+    let d = div-div-eq-div-mul n (2 ^ b) h in
+    let s = div-div-eq-div-mul n (2 ^ b) (2 ^ w) in
+    let t = high x h (one-le-pow (w - 1) 2 omega) in
+    let m = mod-lt x {m = 2 ^ w} (one-le-pow w 2 omega) in
+    let c : incoming n b ≤ 1 = grind_qf in
+    let e = mod-add-div x (2 ^ w) in
+    grind_qf (pow-add 2 b (w - 1), pow-add 2 b w)
+
+partial_sum : (n w i : ℕ) → 0 < w →
+    n + weighted false n w i ≡ weighted true n w i +
+    2 ^ (w * i) * (n / (2 ^ (w * i)) + incoming n (w * i))
+partial_sum n w zero pos = grind_qf
+partial_sum n w (suc i) pos =
+    let b = w * i in
+    let prev = partial_sum n w i pos in
+    let step = ap (λ v. 2 ^ b * v) (balance n b w pos) in
+    let shift = pow-add 2 b w in
+    grind_qf
+
+pub recompose : (n w : ℕ) → n < 2 ^ 256 → 0 < w →
+    let count = 256 / w + 1 in
+    n + weighted false n w count ≡ weighted true n w count
+recompose n w lt pos =
+    let i = 256 / w + 1 in
+    let b = w * i in
+    let end : 256 < b = omega (mod-add-div 256 w, mod-lt 256 pos) in
+    let big : (j : ℕ) → 256 ≤ j → n / (2 ^ j) ≡ 0 = λ j bound.
+        div-eq_of_lt {n = n} {m = 2 ^ j} (omega (pow-le-pow_right {n = 2} omega bound)) in
+    grind_qf (partial_sum n w i pos, big b omega, big (b - 1) omega)

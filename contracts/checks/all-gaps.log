@@ -1,0 +1,20 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+INFO: Analyzed 25 targets (198 packages loaded, 8441 targets configured).
+INFO: Found 25 targets...
+INFO: Elapsed time: 20.753s, Critical Path: 16.12s
+INFO: 49 processes: 224 action cache hit, 1 internal, 48 linux-sandbox.
+INFO: Build completed successfully, 49 total actions
+25 nonempty theorem files
+example matches its verdict
+transfer matches its verdict
+differential matches its verdict
+arithmetic matches its verdict
+compare matches its verdict
+buckets matches its verdict
+sample matches its verdict
+exercise matches its verdict
+paircheck matches its verdict
+expected 151, process returned 151
+expected 168, process returned 168
+expected 145, process returned 145
+expected 89, process returned 89

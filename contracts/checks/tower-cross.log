@@ -1,0 +1,18 @@
+a),b) -> b),b)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> tower/proofs/Lib.antt:50:5
+   |
+50 |     grind_qf (mul-mod r u p, mul-mod r v p, mul-mod i u p, mul-mod i v p)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `k.sub2-2.result.i ≡ plus (m2 k.args.x k.args.v).i (m2 k.args.y k.args.u).i`
+      at `((k.args.x.r * k.args.v.i % 21888242871839275222246405745257275088696311157297823662689037894645226208583 + k.args.x.i * k.args.v.r % 21888242871839275222246405745257275088696311157297823662689037894645226208583) % 21888242871839275222246405745257275088696311157297823662689037894645226208583 + (k.ar…`
+      = `0`, `(k.args.x.r * k.args.v.i % 21888242871839275222246405745257275088696311157297823662689037894645226208583 + k.args.x.i * k.args.v.r % 21888242871839275222246405745257275088696311157297823662689037894645226208583) % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `0`, `(k.args.y.r * k.args.u.i % 21888242871839275222246405745257275088696311157297823662689037894645226208583 + k.args.y.i * k.args.u.r % 21888242871839275222246405745257275088696311157297823662689037894645226208583) % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `0`, `k.args.x.r * k.args.v.i % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+      `k.args.x.i * k.args.v.r % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+      `k.args.y.r * k.args.u.i % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+      `k.args.y.i * k.args.u.r % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`, `k.args.x.r * k.args.v.i` = `0`, `k.args.x.i * k.args.v.r` = `0`
+      `k.args.y.r * k.args.u.i` = `0`, `k.args.y.i * k.args.u.r` = `0`, `k.args.u.r` = `1`, and 152 more terms
+      (to paste this, add: from Rattle.fq.specs use plus; from RattleLanguage.Target use Target)
+
+found 1 error

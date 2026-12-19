@@ -1,0 +1,30 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattle.prover.crate.given use dot-given, evaluate-given, products-given, residual-given, private-given
+use Rattle.prover.specs as S
+from std.Path use ◌≡◌
+
+abbrev pub dot {𝓁} : (g : _) → dot-given {𝓁, _} g
+dot g = record {
+    loop-i = λ now. let a = now.args in now.acc ≡ S.dot a.a.now a.x.now now.i;
+}
+
+abbrev pub evaluate {𝓁} : (g : _) → evaluate-given {𝓁, _} g
+evaluate g = record {
+    loop-i = λ now. let a = now.args in S.Prefix now.out (S.rows a.mat.now a.x.now) now.i;
+}
+
+abbrev pub products {𝓁} : (g : _) → products-given {𝓁, _} g
+products g = record {
+    loop-i = λ now. let a = now.args in S.Prefix now.out (S.prod a.a.now a.b.now) now.i;
+}
+
+abbrev pub residual {𝓁} : (g : _) → residual-given {𝓁, _} g
+residual g = record {
+    loop-i = λ now. let a = now.args in S.Prefix now.out (S.residual a.a.now a.b.now a.c.now) now.i;
+}
+
+abbrev pub private {𝓁} : (g : _) → private-given {𝓁, _} g
+private g = record {
+    loop-i = λ now. let a = now.args in S.Prefix now.out (S.private a.x.now g.M) now.i;
+}

@@ -1,3 +1,7 @@
+from Rattle.g1.crate.proofs.Order use compute, go
+from native.Nat use eq-zero-or-pos, pow-suc, pow-zero, mul-mod
+from Prim.Native.Nat use ◌-◌, ◌/◌, ◌^◌
+from std.Logic use inl, inr
 from Rattle.g1.crate.proofs.Certificate use fq
 from Rattle.g1.crate.proofs.Order use pow
 from Rattle.g1.specs use power, inf, Valid
@@ -141,3 +145,41 @@ tangent_valid a h = (grind_qf, grind_qf, double_curve a h.0 h.1 h.2)
 
 pub sum_valid : (a b : XY) → Valid a → Valid b → Valid (sum a b)
 sum_valid a b h k = (grind_qf, grind_qf, addition_curve a b h.0 h.1 k.0 k.1 h.2 k.2)
+
+-- A square root of -1 would have (p-1)st power -1 since p = 3 mod 4.
+contradict : (x : ℕ) → x ^ 2 % p ≡ p - 1 → x ^ (p - 1) % p ≡ 1 → ⊥
+unfolding pow
+contradict x sqx u =
+    let e = go p x 2 omega ((p - 1) / 2) in
+    let h = ap (λ a. pow p a ((p - 1) / 2)) sqx in
+    let neg : pow p (p - 1) ((p - 1) / 2) ≡ p - 1 = compute 254 p (p - 1) ((p - 1) / 2) omega omega in
+    let bad : p - 1 ≡ 1 = sym neg ∙ sym h ∙ e ∙ u in
+    absurd (omega only (bad))
+
+no_root : (x : ℕ) → x < p → times x x ≡ p - 1 → ⊥
+unfolding power
+no_root x lt eq =
+    let pos : 0 < x = grind_qf in
+    let e = inverse x pos lt in
+    let u : x ^ (p - 1) % p ≡ 1 =
+        grind_qf (pow-suc x (p - 2), mul-mod-mod x (x ^ (p - 2)) p) in
+    let sqx : x ^ 2 % p ≡ p - 1 = grind_qf (pow-zero x, pow-suc x 0, pow-suc x 1) in
+    absurd (contradict x sqx u)
+
+pub norm_zero : (x y : ℕ) → x < p → y < p →
+    (x * x + y * y) % p ≡ 0 → (x ≡ 0) × (y ≡ 0)
+norm_zero x y hx hy eq =
+    elim (eq-zero-or-pos y) [
+        inl z ↦
+            elim (eq-zero-or-pos x) [
+                inl a ↦ (a,z)
+              | inr b ↦ absurd (grind_qf (product x x b hx b hx))
+            ]
+      | inr pos ↦
+            let d = inv y in
+            let unit = inverse y pos hy in
+            let h = lift (x * x + y * y) 0 (d * d) eq in
+            let u = mul-mod (y * d) (y * d) p in
+            let v = mul-mod (x * d) (x * d) p in
+            absurd (no_root (times x d) omega grind_qf)
+    ]

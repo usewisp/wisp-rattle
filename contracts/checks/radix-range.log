@@ -1,0 +1,9 @@
+rev k i < 2 ^ k -> rev k i < 2 ^ k - 1
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails: it has no unknown, and computes to `1 ≤ 2 ^ 0 - 1`. It read 0 hypotheses about numbers. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> radix/proofs/Iter.antt:15:16
+   |
+15 | range zero i = omega
+   |                ^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

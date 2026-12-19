@@ -1,0 +1,19 @@
+c[i] -> c[0]
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> prover/proofs/Lib.antt:46:34
+   |
+46 |         omega k.loop-i.invariant grind_qf j grind_qf
+   |                                  ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`,
+        `(Rattle.prover.crate.invariants.residual {𝓁} g).loop-i record {this-call = k.this-call; args = k.args; a = k.args.a; b = k.args.b; c = k.args.c; out = k.loop-i.out; out-initial = replicate g.H k.zero.result; i = k.loop-i.i; i-initial = 0; i-end = g.H; target = k.target}`.
+      By the other facts alone, the goal fails, where it asks for `k.sub-out.result ≡ diff k.args.a.now k.args.b.now k.args.c.now k.loop-i.i`
+      at `(get_or k.args.a.now i 0 * get_or k.args.b.now i 0 % 21888242871839275222246405745257275088548364400416034343698204186575808495617 + 21888242871839275222246405745257275088548364400416034343698204186575808495617 - get_or k.args.c.now i 0) % 218882428718392752222464057452572750885483644004160343436982…`
+      = `0`, `get_or k.args.a.now i 0 * get_or k.args.b.now i 0 % 21888242871839275222246405745257275088548364400416034343698204186575808495617 + 21888242871839275222246405745257275088548364400416034343698204186575808495617 - get_or k.args.c.now i 0`
+      = `0`, `get_or k.args.a.now i 0 * get_or k.args.b.now i 0 % 21888242871839275222246405745257275088548364400416034343698204186575808495617` = `0`, `get_or k.args.a.now i 0 * get_or k.args.b.now i 0`
+      = `0`, `get_or k.args.c.now i 0` = `21888242871839275222246405745257275088548364400416034343698204186575808495617`, `k.sub-out.result` = `1`, `k.loop-i.i` = `1`, `k.target.pointer_size` = `bits32`
+      `word_bytes k.target` = `4`, `256 ^ word_bytes k.target` = `4294967296`, `get_elem? k.loop-i.out k.loop-i.i` = `some k.element-out.value`, `get_elem? k.args.c.now 0` = `some k.element-c.value`, and 28 more terms
+      `omega` is an argument here, so it takes nothing after it: if `k.loop-i.invariant` was meant for it, write `(omega k.loop-i.invariant)`
+      these don't unfold here, and an `unfolding` line may name them: `native.List.replicate`, `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Prim.Native.Nat use ◌%◌, ◌*◌, ◌^◌; from RattleLanguage.Target use Target, bits32, word_bytes; from native.List use get_elem?, replicate; from std.Option use some)
+
+found 1 error

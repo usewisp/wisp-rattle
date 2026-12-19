@@ -1,6 +1,12 @@
+pub mod Iter
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+from Rattle.radix.crate.proofs.Iter use powers, permutation, butterfly_at
+from native.Nat use pow-le-pow_right
+from std.Bool use cond
+from native.Bool use ltb
+from Rattle.radix.specs use Mem, tab, rev, swaps, passes, iterative, row, blocks, store
 use Rattle.radix.crate.needs as needs
 from Rattle.radix.specs use Domain, Pairs, Prefix, values, coefficient, shift
 from Rattle.ntt.specs use eval
@@ -189,3 +195,126 @@ odd_coset-returns k =
         let first = k.inverse-coeff.ensures.value.1 0 omega in
         let small = reduced_eval c a.k (times a.inc x) omega in
         grind_qf (pow-zero a.inc, pow-suc a.inc 0, mod-mul-mod a.inc x p))
+
+layout : (m r w : ℕ) (a : List ℕ) (t buf : Mem) →
+    Domain m (2 ^ m) w →
+    ((i : ℕ) → t (i * 2 ^ r) ≡ w ^ i % p) →
+    ((x : ℕ) → x < 2 ^ (m + r) → buf x ≡ get_or a (rev (m + r) x) 0) →
+    (b j : ℕ) → b < 2 ^ r → j < 2 ^ m →
+    passes m r t buf (b * 2 ^ m + j) ≡ values a m (rev r b) (2 ^ r) w j
+layout zero r w a t buf dom tw perm b j hb hj = grind_qf (perm b grind_qf)
+layout (suc m) r w a t buf dom tw perm b j hb hj =
+    let h = 2 ^ m in
+    let s = 2 ^ r in
+    let even_size = two-pow-succ m in
+    let stride = two-pow-succ r in
+    let root : w ^ h % p ≡ p - 1 = grind_qf (dom.1 omega) in
+    let sub : Domain m h (times w w) = (refl, λ pos.
+        let size = even m h pos refl in
+        grind_qf (square_pow w (h / 2))) in
+    let smaller = layout m (suc r) (times w w) a t buf sub
+        (λ i. let e = ap (λ x. i * x) stride in grind_qf (tw (i + i), square_pow w i))
+        (λ x lt. grind_qf (perm x omega)) in
+    let both : (i : ℕ) → i < h →
+            (passes (suc m) r t buf (b * 2 ^ suc m + i) ≡ values a (suc m) (rev r b) s w i) ×
+            (passes (suc m) r t buf (b * 2 ^ suc m + (h + i)) ≡ values a (suc m) (rev r b) s w (h + i)) =
+        λ i lt.
+        let e = smaller (2 * b) i omega lt in
+        let o = smaller (2 * b + 1) i omega lt in
+        let start = ap (λ x. b * x) even_size in
+        let at = butterfly_at h s t (passes m (suc r) t buf) b i hb lt in
+        let v = pair a m (rev r b) s w h i root in
+        grind_qf (tw i) in
+    elim (eq-zero-or-pos (h - j)) [
+        inl high ↦ grind_qf (both (j - h) omega)
+      | inr low ↦ (both j omega).0
+    ]
+
+pub iterative_fft : (a : List ℕ) (k w : ℕ) → Domain k (length a) w →
+    (j : ℕ) → j < length a → iterative k w a j ≡ values a k 0 1 w j
+iterative_fft a k w dom j lt =
+    let mem : Mem = λ i. get_or a i 0 in
+    let eq = layout k 0 w a (tab w) (swaps (2 ^ k) k mem)
+        (refl, λ pos. grind_qf (dom.1 pos)) (λ i. grind_qf (powers w i))
+        (λ x hx. grind_qf (permutation (2 ^ k) k mem x omega omega)) 0 j omega omega in
+    grind_qf
+
+pub reverse-prove {𝓁} : needs.reverse-prove-goal {𝓁}
+reverse-prove k =
+    let j = k.args.k in
+    grind_qf (two-pow-succ (j - 1), pow-le-pow_right {n = 2} omega k.requires)
+
+pub inplace-prove {𝓁} : needs.inplace-prove-goal {𝓁}
+inplace-prove g k =
+    let m = k.loop-m.m in
+    let r = k.args.k - 1 - m in
+    let e = pow-add 2 (suc m) r in
+    let f = ap (λ v. v * 2 ^ r) (two-pow-succ m) in
+    let z = mul-le-mul_left (2 * k.loop-m.h) (one-le-pow r 2 omega) in
+    grind_qf (one-le-pow m 2 omega)
+
+pub inplace-loop-l-preserved {𝓁} : needs.inplace-loop-l-preserved-goal {𝓁}
+inplace-loop-l-preserved g k =
+    let l = k.loop-l.l in
+    let step = write_one k.loop-l.t (tab k.args.w) l k.loop-l.power omega
+        k.loop-l.invariant.1 k.loop-l.invariant.0 in
+    let e : tab k.args.w (suc l) ≡ times (tab k.args.w l) k.args.w = refl in
+    (grind_qf, λ i lt. step i grind_qf)
+
+-- Writing two saved values preserves pointwise agreement everywhere else.
+write_two : (xs : List ℕ) (f : Mem) (i j u v : ℕ) →
+    Prefix xs f (length xs) → i < length xs → j < length xs →
+    Prefix (set (set xs i u) j v) (store (store f i u) j v) (length xs)
+write_two xs f i j u v prev hi hj x lt =
+    let e = prev x lt in
+    let l = length-set xs i u in
+    grind (get_or-set_same, get_or-set-ne)
+
+pub inplace-loop-i-preserved {𝓁} : needs.inplace-loop-i-preserved-goal {𝓁}
+inplace-loop-i-preserved g k =
+    let i = k.loop-i.i in
+    let j = k.reverse-j.result in
+    let xs = k.loop-i.a in
+    let f = swaps i k.args.k (λ x. get_or k.args.a x 0) in
+    let prev = k.loop-i.invariant in
+    let a = get_elem?-eq-get_or xs 0 {n = i} omega in
+    let b = get_elem?-eq-get_or xs 0 {n = j} omega in
+    let step = write_two xs f i j (f j) (f i) (λ x lt. prev x omega) omega omega in
+    λ x lt.
+        let e : swaps (suc i) k.args.k (λ z. get_or k.args.a z 0) x ≡
+            cond (ltb i j) (store (store f i (f j)) j (f i) x) (f x) = grind_qf in
+        grind_qf (step x omega, prev x lt, prev i omega, prev j omega)
+
+pub inplace-loop-j-preserved {𝓁} : needs.inplace-loop-j-preserved-goal {𝓁}
+inplace-loop-j-preserved g k =
+    let m = k.loop-m.m in
+    let h = k.loop-m.h in
+    let s = k.s.result in
+    let o = k.start.result in
+    let b = k.loop-b.b in
+    let j = k.loop-j.j in
+    let t = tab k.args.w in
+    let buf = swaps g.N k.args.k (λ x. get_or k.args.a x 0) in
+    let bs = blocks b h s t (passes m (k.args.k - m) t buf) in
+    let f = row j o h s t bs in
+    let xs = k.loop-j.a in
+    let x = o + j in
+    let y = x + h in
+    let a = get_elem?-eq-get_or xs 0 {n = x} omega in
+    let c = get_elem?-eq-get_or xs 0 {n = y} omega in
+    let d = get_elem?-eq-get_or k.loop-l.t 0 {n = j * s} omega in
+    let u = k.loop-j.invariant x omega in
+    let v = k.loop-j.invariant y omega in
+    let w = k.loop-l.invariant.1 (j * s) omega in
+    let z = times (f y) (t (j * s)) in
+    let step = write_two xs f x y (plus (f x) z) (minus (f x) z)
+        (λ i lt. k.loop-j.invariant i omega) omega omega in
+    λ i lt.
+        let e : row (suc j) o h s t bs i ≡ store (store f x (plus (f x) z)) y (minus (f x) z) i = refl in
+        grind_qf (step i omega)
+
+pub inplace-returns {𝓁} : needs.inplace-returns-goal {𝓁}
+inplace-returns g k j lt =
+    let a = k.args in
+    let e = iterative_fft a.a a.k a.w (grind_qf, λ pos. grind_qf (k.requires.0.1 pos)) j omega in
+    grind_qf (k.loop-m.invariant.1 j lt)

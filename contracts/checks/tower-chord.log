@@ -1,0 +1,35 @@
+mul2(nz,q.y) -> mul2(nz,q.x)
+error: `chord` has goals that its tactic doesn't prove
+   --> tower/src/lib.rt:173:1
+    |
+173 | pub fn chord(t: Point, q: G2) -> (Point, Six)
+    | ^
+      this-call : ThisCall
+      args : { t : Point-Value; q : G2-Value; }
+      fields_of-t : { field-0 : Ext-Value; field-1 : Ext-Value; field-2 : Ext-Value; is : args.t ≡ Point-make-Point fields_of-t.field-0 fields_of-t.field-1 fields_of-t.field-2; }
+      square2-zz : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.m2 x x⟧ where x = fields_of-t.field-2, result = square2-zz.result; }; }
+      fields_of-q : { x : Ext-Value; y : Ext-Value; is : args.q ≡ G2-make-G2 fields_of-q.x fields_of-q.y; }
+      mul2 : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.m2 x y⟧ where x = fields_of-q.x, y = square2-zz.result, result = mul2.result; }; }
+      sub2-h : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.s2 x y⟧ where x = mul2.result, y = fields_of-t.field-0, result = sub2-h.result; }; }
+      mul2-2 : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.m2 x y⟧ where x = fields_of-q.y, y = square2-zz.result, result = mul2-2.result; }; }
+      mul2-3 : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.m2 x y⟧ where x = mul2-2.result, y = fields_of-t.field-2, result = mul2-3.result; }; }
+      sub2-r : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.s2 x y⟧ where x = mul2-3.result, y = fields_of-t.field-1, result = sub2-r.result; }; }
+      mul2-nz : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.m2 x y⟧ where x = sub2-h.result, y = fields_of-t.field-2, result = mul2-nz.result; }; }
+      join : { result : Point-Value; ensures : { value : ⟦result ≡ specs.join u y h r d⟧ where u = fields_of-t.field-0, y = fields_of-t.field-1, h = sub2-h.result, r = sub2-r.result, d = fields_of-t.field-2, result = join.result; }; }
+      zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      zero-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-2.result; }; }
+      sub2 : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.s2 x y⟧ where x = Ext-make-Ext zero.result zero-2.result, y = sub2-r.result, result = sub2.result; }; }
+      mul2-4 : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.m2 x y⟧ where x = sub2-r.result, y = fields_of-q.x, result = mul2-4.result; }; }
+      mul2-5 : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.m2 x y⟧ where x = mul2-nz.result, y = fields_of-q.x, result = mul2-5.result; }; }
+      sub2-2 : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.s2 x y⟧ where x = mul2-4.result, y = mul2-5.result, result = sub2-2.result; }; }
+    goal returns, line 183 : ⟦(result.0 ≡ specs.join t.x t.y (specs.dx t q) (specs.dy t q) t.zz) × (result.1 ≡ specs.chord t q)⟧ where t = args.t, q = args.q, result = (join.result, Six-make-Six mul2-nz.result sub2.result sub2-2.result)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.tower.crate.needs use chord-returns-goal
+      pub chord-returns {𝓁} : chord-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      chord-returns known = grind_qf
+
+found 1 error

@@ -1,0 +1,71 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from Rattle.pairing.crate.contracts use constants-ATE-value, constants-EXP-value
+from Prim.Native.Nat use ℕ, zero, suc, ◌+◌, ◌^◌, ◌-◌, ◌/◌, ◌%◌
+from native.Bool use eqb
+from std.Bool use true, false, cond, Bool, ◌&&◌
+from native.List use get_elem?
+from std.List use List, [], ◌∷◌
+from std.Option use some
+from std.Path use ◌≡◌, refl
+from Rattle.pairing.specs use exponent, ate, State
+from Rattle.g1.specs use XY
+from Rattle.scalar_mul.specs use G2
+from Rattle.tower.specs use Twelve, m12
+from native.Nat use div-div-eq-div-mul, pow-suc
+use Rattle.pairing.crate.needs as needs
+from Rattle.pairing.specs use extra, advance, loop, binary
+
+pub extra-returns {𝓁} : needs.extra-returns-goal {𝓁}
+unfolding extra
+extra-returns k = grind_qf
+
+pub advance-returns {𝓁} : needs.advance-returns-goal {𝓁}
+unfolding advance
+advance-returns k = grind_qf
+
+abbrev check : List Bool → (ℕ → Bool) → ℕ → Bool
+check [] f n = true
+check (b ∷ bs) f n = cond (f n) b (cond b false true) && check bs f (suc n)
+
+at_bit : {bs : List Bool} {i : ℕ} {b : Bool} →
+    get_elem? bs i ≡ some b → (f : ℕ → Bool) (n : ℕ) → check bs f n ≡ true → b ≡ f (n + i)
+at_bit {bs = []} {i} {b} hit f n ok = absurd grind_qf
+at_bit {bs = x ∷ xs} {i = zero} {b} hit f n ok = grind_qf
+at_bit {bs = x ∷ xs} {i = suc i} {b} hit f n ok =
+    let step = at_bit {bs = xs} {i = i} {b = b} hit f (suc n) grind_qf in grind_qf
+
+pub miller-loop-i-init {𝓁} : needs.miller-loop-i-init-goal {𝓁}
+unfolding loop
+miller-loop-i-init k = grind_qf
+
+next : (i : ℕ) (p : XY) (q : G2) →
+    loop (suc i) p q ≡ advance (loop i p q) p q (eqb (ate / (2 ^ (63 - i)) % 2) 1)
+unfolding loop
+next i p q = refl
+
+pub miller-loop-i-preserved {𝓁} : needs.miller-loop-i-preserved-goal {𝓁}
+miller-loop-i-preserved k =
+    let hit = at_bit {bs = constants-ATE-value {𝓁}} {i = k.loop-i.i} {b = k.element-value.value} k.element-value.is (λ i. eqb (ate / (2 ^ (63 - i)) % 2) 1) 0 refl in
+    grind_qf (next k.loop-i.i k.args.p k.args.q)
+
+pub final_power-loop-i-init {𝓁} : needs.final_power-loop-i-init-goal {𝓁}
+unfolding binary
+final_power-loop-i-init k = grind_qf
+
+step : (i n : ℕ) (x : Twelve) →
+    let a = binary i x (n / 2) in
+    let b = m12 a a in
+    binary (suc i) x n ≡ cond (eqb (n % 2) 0) b (m12 b x)
+unfolding binary
+step i n x = refl
+
+pub final_power-loop-i-preserved {𝓁} : needs.final_power-loop-i-preserved-goal {𝓁}
+final_power-loop-i-preserved k =
+    let hit = at_bit {bs = constants-EXP-value {𝓁}} {i = k.loop-i.i} {b = k.element-value.value} k.element-value.is (λ i. eqb (exponent / (2 ^ (2789 - i)) % 2) 1) 0 refl in
+    let i = k.loop-i.i in
+    let j = 2789 - i in
+    let e = div-div-eq-div-mul exponent (2 ^ j) 2 in
+    let s = pow-suc 2 j in
+    grind_qf (step i (exponent / (2 ^ j)) k.args.x)

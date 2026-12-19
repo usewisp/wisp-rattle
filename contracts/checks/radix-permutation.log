@@ -1,0 +1,12 @@
+swaps m k a x ≡ -> swaps m k a m ≡
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> radix/proofs/Iter.antt:40:35
+   |
+40 | permutation zero k a x hx bound = grind_qf
+   |                                   ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `swaps 0 k a 0 ≡ cond (ltb x 0) (a (rev k x)) (cond (ltb (rev k x) 0) (a (rev k x)) (a x))`
+      at `cond (ltb x 0) (a (rev k x)) (cond (ltb (rev k x) 0) (a (rev k x)) (a x))` = `0`, `a 0` = `1`, `k` = `2`, `x` = `2`, `compare (suc x) 0` = `gt`, `ltb x 0` = `false`, `rev k x` = `1`
+      `compare (suc (rev k x)) 0` = `gt`, `ltb (rev k x) 0` = `false`, `a x` = `0`, `cond (ltb (rev k x) 0) (a (rev k x)) (a x)` = `0`, `2 ^ k` = `4`
+      (to paste this, add: from Prim.Native.Nat use compare, gt; from std.Bool use false)
+
+found 1 error

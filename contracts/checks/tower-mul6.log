@@ -1,0 +1,11 @@
+xi(c) -> xi(b)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> tower/proofs/Lib.antt:46:18
+   |
+46 | mul6-returns k = grind_qf
+   |                  ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `k.add2-2.result.r ≡ (a2 (a2 (m2 k.args.x.a k.args.y.b) (m2 k.args.x.b k.args.y.a)) (xi (m2 k.args.x.c k.args.y.c))).r`
+      at `(a2 (a2 (m2 k.args.x.a k.args.y.b) (m2 k.args.x.b k.args.y.a)) (m2 record {r = 9; i = 1} (m2 k.args.x.c k.args.y.c))).r` = `0`, `k.add2-2.result.r` = `1`
+      (to paste this, add: from Rattle.tower.specs use xi; from RattleLanguage.Target use Target)
+
+found 1 error

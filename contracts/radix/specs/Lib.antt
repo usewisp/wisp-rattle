@@ -1,3 +1,7 @@
+from native.Bool use eqb, ltb
+from std.Bool use cond
+from Prim.Native.Nat use zero, suc, ◌*◌
+from Rattle.field.specs use plus, minus
 from Prim.Native.Nat use ℕ, ◌+◌, ◌^◌, ◌/◌, ◌-◌, ◌%◌, ◌<◌, ◌≤◌
 from Rattle.field.specs use p, times
 from Rattle.ntt.specs use eval
@@ -39,3 +43,50 @@ abbrev pub Coset : List ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ
 Coset a k w iw scale inc out =
     (coeff : List ℕ) × Inverse a k iw scale coeff × (length out ≡ length a) ×
     Prefix out (λ j. eval k coeff 0 1 (times inc (w ^ j % p))) (length a)
+
+-- Addresses in the data buffer. Low bit of the block selects even/odd.
+abbrev pub rev : ℕ → ℕ → ℕ
+rev zero i = 0
+rev (suc k) i = rev k (i / 2) + i % 2 * 2 ^ k
+
+abbrev pub Mem : Type 0
+Mem = ℕ → ℕ
+
+abbrev pub store : Mem → ℕ → ℕ → Mem
+store a i v x = cond (eqb x i) v (a x)
+
+abbrev pub swaps : ℕ → ℕ → Mem → Mem
+swaps zero k a = a
+swaps (suc i) k a =
+    let prev = swaps i k a in
+    let j = rev k i in
+    λ x. cond (ltb i j) (store (store prev i (prev j)) j (prev i) x) (prev x)
+
+-- A table built by repeated multiplication. Each row mutates the same
+-- buffer. The second write uses the two saved inputs of the first.
+abbrev pub tab : ℕ → Mem
+tab w zero = 1
+tab w (suc i) = times (tab w i) w
+
+abbrev pub row : ℕ → ℕ → ℕ → ℕ → Mem → Mem → Mem
+row zero start h s t a = a
+row (suc i) start h s t a =
+    let prev = row i start h s t a in
+    let x = start + i in
+    let u = prev x in
+    let v = times (prev (x + h)) (t (i * s)) in
+    store (store prev x (plus u v)) (x + h) (minus u v)
+
+abbrev pub blocks : ℕ → ℕ → ℕ → Mem → Mem → Mem
+blocks zero h s t a = a
+blocks (suc b) h s t a = row h (b * (h + h)) h s t (blocks b h s t a)
+
+-- Pass m applies halves 1,2,...,2^(m-1), using global table stride
+-- 2^r in its last stage. Earlier stages have twice that stride.
+abbrev pub passes : ℕ → ℕ → Mem → Mem → Mem
+passes zero r t a = a
+passes (suc m) r t a = blocks (2 ^ r) (2 ^ m) (2 ^ r) t (passes m (suc r) t a)
+
+abbrev pub iterative : ℕ → ℕ → List ℕ → Mem
+iterative k w a = passes k 0 (tab w) (swaps (2 ^ k) k (λ i. get_or a i 0))
+

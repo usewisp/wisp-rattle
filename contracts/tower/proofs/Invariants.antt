@@ -1,0 +1,10 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattle.tower.crate.given use batch2-given
+from Rattle.tower.specs use Norms, Inverses
+
+abbrev pub batch2 {𝓁} : (g : _) → batch2-given {𝓁, _} g
+batch2 g = record {
+    loop-i = λ now. Norms now.args.xs.now now.ns now.i;
+    loop-j = λ now. Inverses now.args.xs.now now.out now.j;
+}

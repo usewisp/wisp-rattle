@@ -1,0 +1,45 @@
+#![dialect(Rust)]
+use std::io::{self, Read, Write};
+use g1::{Affine, Jacobian, Point};
+
+fn point() -> Affine {
+    let mut b = [0u8;32];
+    io::stdin().read_exact(&mut b).unwrap();
+    let x = fq::from_le_bytes(b).unwrap();
+    io::stdin().read_exact(&mut b).unwrap();
+    let y = fq::from_le_bytes(b).unwrap();
+    Affine { x, y }
+}
+
+// Each round delivers one signed entry per bucket, in list-pop order.
+fn main() {
+    let mut count = [0u8;4];
+    io::stdin().read_exact(&mut count).unwrap();
+    for _ in 0..u32::from_le_bytes(count) {
+        let p = point();
+        let q = point();
+        let z = Affine { x: fq::zero(), y: fq::zero() };
+        let mut sums = [z;512];
+        for _ in 0..8 {
+            let mut choices = [0u8;512];
+            io::stdin().read_exact(&mut choices).unwrap();
+            let mut terms = [z;512];
+            for i in 0..512 {
+                let mut t = if choices[i] & 1 == 0 { p } else { q };
+                if choices[i] & 2 != 0 { t.y = fq::neg(t.y); }
+                terms[i] = t;
+            }
+            sums = g1::batch_add(&sums,&terms);
+        }
+        let mut suffix = Jacobian { x: z.x, y: fq::one(), z: z.y };
+        let mut acc = suffix;
+        for i in 0..512 {
+            suffix = g1::fast_mixed(suffix,sums[511-i]);
+            acc = g1::fast_add(acc,suffix);
+        }
+        let result = g1::to_affine(Point { x: acc.x, y: acc.y, z: acc.z });
+        io::stdout().write_all(&fq::to_le_bytes(result.x)).unwrap();
+        io::stdout().write_all(&fq::to_le_bytes(result.y)).unwrap();
+    }
+    io::stdout().flush().unwrap();
+}

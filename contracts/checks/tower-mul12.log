@@ -1,0 +1,28 @@
+x.0,y.1 -> x.1,y.1
+error: `mul12` has goals that its tactic doesn't prove
+   --> tower/src/lib.rt:100:1
+    |
+100 | pub fn mul12(x: Twelve, y: Twelve) -> Twelve
+    | ^
+      this-call : ThisCall
+      args : { x : Twelve-Value; y : Twelve-Value; }
+      fields_of-x : { field-0 : Six-Value; field-1 : Six-Value; is : args.x ≡ Twelve-make-Twelve fields_of-x.field-0 fields_of-x.field-1; }
+      fields_of-y : { field-0 : Six-Value; field-1 : Six-Value; is : args.y ≡ Twelve-make-Twelve fields_of-y.field-0 fields_of-y.field-1; }
+      mul6 : { result : Six-Value; ensures : { value : ⟦result ≡ specs.m6 x y⟧ where x = fields_of-x.field-0, y = fields_of-y.field-0, result = mul6.result; }; }
+      mul6-2 : { result : Six-Value; ensures : { value : ⟦result ≡ specs.m6 x y⟧ where x = fields_of-x.field-1, y = fields_of-y.field-1, result = mul6-2.result; }; }
+      shift : { result : Six-Value; ensures : { value : ⟦result ≡ specs.v x⟧ where x = mul6-2.result, result = shift.result; }; }
+      add6 : { result : Six-Value; ensures : { value : ⟦result ≡ specs.a6 x y⟧ where x = mul6.result, y = shift.result, result = add6.result; }; }
+      mul6-3 : { result : Six-Value; ensures : { value : ⟦result ≡ specs.m6 x y⟧ where x = fields_of-x.field-1, y = fields_of-y.field-1, result = mul6-3.result; }; }
+      mul6-4 : { result : Six-Value; ensures : { value : ⟦result ≡ specs.m6 x y⟧ where x = fields_of-x.field-1, y = fields_of-y.field-0, result = mul6-4.result; }; }
+      add6-2 : { result : Six-Value; ensures : { value : ⟦result ≡ specs.a6 x y⟧ where x = mul6-3.result, y = mul6-4.result, result = add6-2.result; }; }
+    goal returns, line 104 : ⟦result ≡ specs.m12 x y⟧ where x = args.x, y = args.y, result = Twelve-make-Twelve add6.result add6-2.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.tower.crate.needs use mul12-returns-goal
+      pub mul12-returns {𝓁} : mul12-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      mul12-returns known = grind_qf
+
+found 1 error

@@ -1,0 +1,9 @@
+x / h % 2 ≡ 1 -> x / h % 2 ≡ 0
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> packed/proofs/Lib.antt:59:62
+   |
+59 |         let u : r / h ≡ 1 = div-eq_of_lt-le h omega omega in grind_qf)
+   |                                                              ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `x / h % 2 ≡ 0`, at `x / h % 2` = `1`, `x / h` = `1`, `x` = `1`, `h` = `1`, `r` = `1`, `r / h` = `1`, `h * (r / h)` = `1`, `(r + h * (2 * q)) / h` = `1`, `h * ((r + h * (2 * q)) / h)` = `1`, `h * (x / h)` = `1`, `r % h` = `0`, `q` = `0`, and 6 more terms
+
+found 1 error

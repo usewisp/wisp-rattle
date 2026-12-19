@@ -1,0 +1,41 @@
+a1f0fac9f8000001 -> a1f0fac9f8000000
+error: `equation` has goals that its tactic doesn't prove
+  --> exercise/src/main.rt:78:1
+   |
+78 | fn equation() {
+   | ^
+      this-call : ThisCall
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      scalar : { result : Fr-Value; }
+      scalar-2 : { result : Fr-Value; }
+      scalar-3 : { result : Fr-Value; }
+      scalar-4 : { result : Fr-Value; }
+      scalar-5 : { result : Fr-Value; }
+      scalar-6 : { result : Fr-Value; }
+      scalar-7 : { result : Fr-Value; }
+      scalar-8 : { result : Fr-Value; }
+      one : { result : Fr-Value; ensures : { value : ⟦result ≡ 1⟧ where result = one.result; }; }
+      scalar-9 : { result : Fr-Value; }
+      affine-a : { result : Affine-Value; }
+      affine-b : { result : Affine-Value; }
+      twist-q : { result : G2-Value; }
+      twist-g : { result : G2-Value; }
+      one-2 : { result : Fr-Value; ensures : { value : ⟦result ≡ 1⟧ where result = one-2.result; }; }
+      neg-w : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.minus 0 a⟧ where a = one-2.result, result = neg-w.result; }; }
+      root8 : { result : Fr-Value; ensures : { value : ⟦(result ≡ specs.w8) × (result ^ 4 % specs.modulus ≡ specs.modulus - 1) × (result ^ 8 % specs.modulus ≡ 1)⟧ where result = root8.result; }; }
+      square-inc : { result : Fr-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = root8.result, result = square-inc.result; }; }
+      from_words_mod_order-half : { result : Fr-Value; ensures : { value : ⟦result ≡ words % specs.p⟧ where words = Words-make-Words 11669102379873075200 10671829228508198984 15863968012492123182 1743499133401485332, result = from_words_mod_order-half.result; }; }
+      scalar-10 : { result : Fr-Value; }
+      scalar-11 : { result : Fr-Value; }
+    goal prove-pa-requires, line 90 : ⟦(M ≤ N) × specs.Plan k H w iw scale × specs.Offset k w inc⟧ where k = 1, w = neg-w.result, iw = neg-w.result, scale = from_words_mod_order-half.result, inc = square-inc.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.exercise.crate.needs use equation-prove-pa-requires-goal
+      pub equation-prove-pa-requires {𝓁} : equation-prove-pa-requires-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      equation-prove-pa-requires known = grind_qf
+
+found 1 error

@@ -1,0 +1,16 @@
+p.x,p.y -> p.y,p.x
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> pairing/proofs/Lib.antt:22:19
+   |
+22 | extra-returns k = grind_qf
+   |                   ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `k.step.result.lo.a.r ≡ (a2 (m6 k.args.a.f.lo (line (chord k.args.a.t k.args.q) k.args.p.x k.args.p.y).lo).a (v (m6 k.args.a.f.hi (line (chord k.args.a.t k.args.q) k.args.p.x k.args.p.y).hi)).a).r`
+      at `(a2 (m6 k.args.a.f.lo record {a = record {r = (m2 (s2 (m2 k.args.q.x (m2 k.args.a.t.zz k.args.a.t.zz)) k.args.a.t.x) k.args.a.t.zz).r * k.args.p.y % 21888242871839275222246405745257275088696311157297823662689037894645226208583; i = (m2 (s2 (m2 k.args.q.x (m2 k.args.a.t.zz k.args.a.t.zz)) k.args.a.t.…`
+      = `0`, `k.step.result.lo.a.r` = `1`, `k.chord-t.result.1.a.r * k.fields_of-p.x` = `1`, `k.chord-t.result.1.a.r * k.fields_of-p.x % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `1`, `k.chord-t.result.1.b.r * k.fields_of-p.y` = `1`, `k.chord-t.result.1.b.r * k.fields_of-p.y % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `1`
+      `k.fields_of-p.x * k.chord-t.result.1.a.r` = `1`, `k.fields_of-p.y * k.chord-t.result.1.b.r` = `1`, `k.chord-t.result.1.a.i * k.fields_of-p.x` = `0`, `k.chord-t.result.1.a.i * k.fields_of-p.x % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `0`, `k.chord-t.result.1.b.i * k.fields_of-p.y` = `0`, `k.chord-t.result.1.b.i * k.fields_of-p.y % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+      and 20 more terms
+      (to paste this, add: from Prim.Native.Nat use ◌*◌; from Rattle.tower.specs use a2, chord, line, m2, m6, s2, v; from RattleLanguage.Target use Target)
+
+found 1 error

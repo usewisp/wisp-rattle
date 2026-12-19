@@ -1,0 +1,16 @@
+#!/bin/bash
+set -eu
+export CRATE=pairing
+change() {
+    python3 -B tools/mutate.py "$@"
+}
+change unit 'Ext(one(),zero())' 'Ext(zero(),one())'
+change psi 'load(constants::C2R)' 'load(constants::C3R)'
+change extra 'p.x,p.y' 'p.y,p.x'
+change advance 'square12(a.1)' 'a.1'
+change miller 'constants::ATE[i]' '!constants::ATE[i]'
+change final_power 'mul12(acc,x)' 'mul12(acc,acc)'
+file=pairing/proofs/Lib.antt
+python3 -B tools/mutate-lemma.py at_bit "$file" 'b ≡ f (n + i)' 'b ≡ f n'
+python3 -B tools/mutate-lemma.py next "$file" '63 - i' '62 - i'
+python3 -B tools/mutate-lemma.py step "$file" 'binary i x (n / 2)' 'binary i x (n / 3)'

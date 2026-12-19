@@ -1,0 +1,13 @@
+constants::ATE[i] -> !constants::ATE[i]
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> pairing/proofs/Lib.antt:51:5
+   |
+51 |     grind_qf (next k.loop-i.i k.args.p k.args.q)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, and more: 1. By the other facts alone, the goal fails, where it asks for `k.advance-a.result.t.x.r ≡ (loop ((k.loop-i.i + 1) % address_space k.target) k.args.p k.args.q).t.x.r`
+      at `(loop ((k.loop-i.i + 1) % 256 ^ word_bytes k.target) k.args.p k.args.q).t.x.r` = `0`, `k.advance-a.result.t.x.r` = `1`, `k.loop-i.i` = `1`, `k.target.pointer_size` = `bits32`
+      `word_bytes k.target` = `4`, `256 ^ word_bytes k.target` = `4294967296`, `(k.loop-i.i + 1) % 256 ^ word_bytes k.target` = `2`, `63 - k.loop-i.i` = `62`, `2 ^ (63 - k.loop-i.i)` = `4611686018427387904`, `29793968203157093288 / 2 ^ (63 - k.loop-i.i)` = `6`, `compare (29793968203157093288 / 2 ^ (63 - k.loop-i.i) % 2) 1` = `lt`, `eqb (ate / 2 ^ (63 - k.loop-i.i) % 2) 1` = `false`, and 29 more terms
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Prim.Native.Nat use compare, lt; from RattleLanguage.Target use Target, address_space, bits32, word_bytes)
+
+found 1 error

@@ -1,0 +1,69 @@
+#![total]
+use field::{Fr, zero, sub, mul, add};
+use g1::Affine;
+use scalar_mul::{G2, reference};
+use radix::odd_coset;
+
+fn dot<const N: usize>(a: &[Fr; N], x: &[Fr; N]) -> Fr
+    ensures { result ≡ specs.dot a.now x.now N }
+{
+    let mut acc = zero();
+    for i in 0..N { acc = add(acc, mul(a[i], x[i])); }
+    acc
+}
+
+fn evaluate<const N: usize, const H: usize>(mat: &[[Fr; N]; H], x: &[Fr; N]) -> [Fr; H]
+    ensures { specs.Prefix result (specs.rows mat.now x.now) H }
+{
+    let mut out = [zero(); H];
+    for i in 0..H { out[i] = dot(&mat[i], x); }
+    out
+}
+
+fn products<const H: usize>(a: &[Fr; H], b: &[Fr; H]) -> [Fr; H]
+    ensures { specs.Prefix result (specs.prod a.now b.now) H }
+{
+    let mut out = [zero(); H];
+    for i in 0..H { out[i] = mul(a[i], b[i]); }
+    out
+}
+
+fn residual<const H: usize>(a: &[Fr], b: &[Fr], c: &[Fr]) -> [Fr; H]
+    requires { (length a.now ≡ H) × (length b.now ≡ H) × (length c.now ≡ H) }
+    ensures { specs.Prefix result (specs.residual a.now b.now c.now) H }
+{
+    let mut out = [zero(); H];
+    for i in 0..H { out[i] = sub(mul(a[i], b[i]), c[i]); }
+    out
+}
+
+fn private<const N: usize, const M: usize>(x: &[Fr; N]) -> [Fr; M]
+    requires { M ≤ N }
+    ensures { specs.Prefix result (specs.private x.now M) M }
+{
+    let mut out = [zero(); M];
+    for i in 0..M { out[i] = x[N - M + i]; }
+    out
+}
+
+pub fn prove<const N: usize, const M: usize, const H: usize>(
+    l: &[[Fr; N]; H], r: &[[Fr; N]; H], x: &[Fr; N],
+    qa: &[Affine; N], qb: &[Affine; N], qt: &[G2; N], qc: &[Affine; M], qh: &[Affine; H],
+    alpha: Affine, beta1: Affine, beta2: G2, delta1: Affine, delta2: G2,
+    u: Fr, v: Fr, k: usize, w: Fr, iw: Fr, scale: Fr, inc: Fr,
+) -> (Affine, G2, Affine)
+    requires { (M ≤ N) × specs.Plan k H w iw scale × specs.Offset k w inc }
+    ensures {
+        specs.Path N M H k w iw scale inc l.now r.now x.now qa.now qb.now qt.now qc.now qh.now
+            alpha beta1 beta2 delta1 delta2 u v result.0 result.1 result.2 }
+{
+    let a = evaluate(l, x);
+    let b = evaluate(r, x);
+    let c = products(&a, &b);
+    let ao = odd_coset(&a, k, w, iw, scale, inc);
+    let bo = odd_coset(&b, k, w, iw, scale, inc);
+    let co = odd_coset(&c, k, w, iw, scale, inc);
+    let hs = residual(&ao, &bo, &co);
+    let privs = private(x);
+    reference(qa, qb, qt, x, qc, &privs, qh, &hs, alpha, beta1, beta2, delta1, delta2, u, v)
+}

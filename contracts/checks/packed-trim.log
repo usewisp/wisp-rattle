@@ -1,0 +1,8 @@
+n / d % m -> n / d % r
+error: expected type `n % 2 ^ 128 / d % m ≡ n / d % r`, but this has type `n % 2 ^ 128 / d % m ≡ n / d % m` — `omega` may prove what is wanted; `omega h` also reads a term `h`
+  --> packed/proofs/Lib.antt:25:5
+   |
+25 |     sym (add-mul-mod_self_left (v / d) m z)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+found 1 error

@@ -101,7 +101,7 @@ unit m a h e =
     let d : m - 1 ≡ suc (m - 2) = omega in
     grind_qf (pow-suc a (m - 2), mul-mod-mod a (a ^ (m - 2)) m)
 
-go : (m a k : ℕ) → 1 < m → (i : ℕ) → pow m (pow m a k) i ≡ pow m a (k * i)
+pub go : (m a k : ℕ) → 1 < m → (i : ℕ) → pow m (pow m a k) i ≡ pow m a (k * i)
 unfolding pow
 go m a k h zero = grind_qf (pow-zero (a ^ k % m), pow-zero a)
 go m a k h (suc i) =

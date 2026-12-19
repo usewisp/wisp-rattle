@@ -1,0 +1,11 @@
+ab,ab -> ab,square6(x.1)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> tower/proofs/Lib.antt:65:22
+   |
+65 | square12-returns k = grind_qf (comm6 k.args.x.lo k.args.x.hi)
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `k.add6-2.result.a.r ≡ (a2 (m6 k.args.x.lo k.args.x.hi).a (m6 k.args.x.hi k.args.x.lo).a).r`
+      at `(a2 (m6 k.args.x.lo k.args.x.hi).a (m6 k.args.x.hi k.args.x.lo).a).r` = `0`, `k.add6-2.result.a.r` = `1`
+      (to paste this, add: from RattleLanguage.Target use Target)
+
+found 1 error

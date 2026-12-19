@@ -1,5 +1,9 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌-◌, ◌/◌, ◌*◌, ◌+◌
+from Rattle.radix.crate.given use inplace-given
+from Rattle.radix.specs use rev, tab, swaps, passes, blocks, row
+from native.List use get_or
 from Prim.Native.Nat use ℕ, ◌^◌, ◌%◌
 from Rattle.field.specs use p
 from Rattle.radix.specs use values, Pairs, Prefix, coefficient, shift
@@ -34,4 +38,28 @@ twist = record {
         let a = now.args in
         (length now.out ≡ length a.a.now) × (now.t ≡ a.inc ^ now.j % p) ×
         Prefix now.out (shift a.a.now a.inc) now.j;
+}
+
+abbrev pub reverse-size : ℕ → ℕ → ℕ
+reverse-size k _ = k
+
+abbrev pub inplace {𝓁} : (g : _) → inplace-given {𝓁, _} g
+inplace g = record {
+    loop-l = λ now. (now.power ≡ tab now.w now.l) × Prefix now.t (tab now.w) now.l;
+    loop-i = λ now. Prefix now.a (swaps now.i now.k (λ i. get_or now.args.a i 0)) g.N;
+    loop-m = λ now.
+        let a = now.args in
+        let buf = swaps g.N a.k (λ i. get_or a.a i 0) in
+        (now.h ≡ 2 ^ now.m) × Prefix now.a (passes now.m (a.k - now.m) (tab a.w) buf) g.N;
+    loop-b = λ now.
+        let a = now.args in
+        let buf = swaps g.N a.k (λ i. get_or a.a i 0) in
+        let prev = passes now.m (a.k - now.m) (tab a.w) buf in
+        Prefix now.a (blocks now.b now.h now.s (tab a.w) prev) g.N;
+    loop-j = λ now.
+        let a = now.args in
+        let buf = swaps g.N a.k (λ i. get_or a.a i 0) in
+        let prev = passes now.m (a.k - now.m) (tab a.w) buf in
+        let bs = blocks now.b now.h now.s (tab a.w) prev in
+        Prefix now.a (row now.j now.start now.h now.s (tab a.w) bs) g.N;
 }

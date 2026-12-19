@@ -1,0 +1,11 @@
+ac,ac -> ac,ab
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> tower/proofs/Lib.antt:56:5
+   |
+56 |     grind_qf (comm2 x.a x.b, comm2 x.a x.c, comm2 x.b x.c)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `k.add2-6.result.r ≡ (a2 (a2 (m2 k.args.x.a k.args.x.c) (m2 k.args.x.c k.args.x.a)) (m2 k.args.x.b k.args.x.b)).r`
+      at `(a2 (a2 (m2 k.args.x.a k.args.x.c) (m2 k.args.x.c k.args.x.a)) (m2 k.args.x.b k.args.x.b)).r` = `0`, `k.add2-6.result.r` = `1`
+      (to paste this, add: from RattleLanguage.Target use Target)
+
+found 1 error

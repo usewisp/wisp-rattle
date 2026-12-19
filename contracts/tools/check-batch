@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eu
+export CRATE=g1
+python3 -B tools/mutate.py batch 'mul(back, d)' 'mul(back, back)'
+python3 -B tools/mutate-lemma.py recover_inverse g1/proofs/Lib.antt 'times a b ≡ inv d' 'times a b ≡ inv a'
+python3 -B tools/mutate.py denominator 'plus(a.y,a.y)' 'plus(a.x,a.x)'
+python3 -B tools/mutate.py complete 'plus(plus(xx,xx),xx)' 'plus(xx,xx)'
+python3 -B tools/mutate.py batch_add 'qs[j],invs[j]' 'qs[j],invs[0]'

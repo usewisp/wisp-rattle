@@ -1,0 +1,14 @@
+binary i x (n / 2) -> binary i x (n / 3)
+error: as printed, the two types differ only where one has `cond (eqb (n % 2) 0) (m12 (binary i x (n / 3)) (binary i x (n / 3))) (m12 (m12 (binary i x (n / 3)) (binary i x (n / 3))) x)`
+  --> pairing/proofs/Lib.antt:62:14
+   |
+62 | step i n x = refl
+   |              ^^^^
+      (expected), right after `binary (suc i) x n ≡`, and the other has `binary (suc i) x n` (found)
+      computed as far as they go, the first 4096 bytes of the two types are identical
+      expected type `binary (suc i) x n ≡ cond (eqb (n % 2) 0) (m12 (binary i x (n / 3)) (binary i x (n / 3))) (m12 (m12 (binary i x (n / 3)) (binary i x (n / 3))) x)`
+      but this has type `binary (suc i) x n ≡ binary (suc i) x n`
+      `binary i x (n / 3)` computes no further: `binary` matches on `i`
+      (to paste this, add: from Prim.Native.Nat use compare)
+
+found 1 error

@@ -1,0 +1,16 @@
+qs[j],invs[j] -> qs[j],invs[0]
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> g1/proofs/Lib.antt:165:5
+    |
+165 |     grind_qf (k.loop-i.invariant j omega, k.batch-invs.ensures.value.0 j omega omega)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`,
+        `(batch_add {𝓁} g).loop-j record {this-call = k.this-call; args = k.args; ps = k.args.ps; qs = k.args.qs; ds = k.loop-i.ds; invs = k.batch-invs.result; out = k.loop-j.out; out-initial = replicate g.N k.to_affine.result; j = k.loop-j.j; j-initial = 0; j-end = g.N; target = k.target}`
+      `(i : ℕ) → i < g.N → 0 < get_or k.loop-i.ds i 0 → get_or k.loop-i.ds i 0 < p → times (get_or k.loop-i.ds i 0) (get_or k.batch-invs.result i 0) ≡ 1`
+      and more: 2. By the other facts alone, the goal fails, where it asks for `complete-requires-as-written {𝓁} record {} k.this-call k.element-ps.value k.element-qs.value k.element-invs.value`
+      at `individual (denominator k.element-ps.value k.element-qs.value)` = `0`, `k.element-invs.value` = `1`, `compare k.element-ps.value.x 0` = `Prim.Native.Nat.eq`, `eqb k.element-ps.value.x 0`
+      = `true`, `k.element-ps.value.y` = `1`, `compare k.element-ps.value.y 0` = `gt`, `eqb k.element-ps.value.y 0` = `false`, `inf k.element-ps.value` = `false`, `compare k.element-qs.value.x 0` = `Prim.Native.Nat.eq`, `eqb k.element-qs.value.x 0` = `true`, `k.element-qs.value.y` = `1`, `compare k.element-qs.value.y 0` = `gt`, and 72 more terms
+      these don't unfold here, and an `unfolding` line may name them: `native.List.replicate`, `power`, `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Prim.Native.Nat use compare, gt; from Rattle.g1.crate.contracts use complete-requires-as-written; from Rattle.g1.crate.invariants use batch_add; from Rattle.g1.specs use inf; from RattleGenerated.Prelude use eqb; from RattleLanguage.Target use Target; from native.List use replicate)
+
+found 1 error

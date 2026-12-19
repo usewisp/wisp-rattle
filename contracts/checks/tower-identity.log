@@ -1,0 +1,26 @@
+Ext(one(),zero()) -> Ext(zero(),one())
+error: `identity` has goals that its tactic doesn't prove
+   --> tower/src/lib.rt:128:1
+    |
+128 | fn identity() -> Point
+    | ^
+      this-call : ThisCall
+      zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      zero-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-2.result; }; }
+      zero-3 : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-3.result; }; }
+      one : { result : Fq-Value; ensures : { value : ⟦result ≡ 1⟧ where result = one.result; }; }
+    goal returns, line 132 : ⟦result ≡ specs.id⟧ where result = Point-make-Point (Ext-make-Ext zero.result zero-2.result) (Ext-make-Ext zero-3.result one.result) (Ext-make-Ext zero.result zero-2.result)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.tower.crate.contracts.identity-ensures-as-written {𝓁} record {} known.this-call (Rattle.tower.contracts.Point-make-Point {𝓁} (Rattle.scalar_mul.contracts.Ext-make-Ext {𝓁} known.zero.result known.zero-2.result) (Rattle.scalar_mul.contracts.Ext-make-Ext {𝓁} known.zero-3.result known.one.result)
+      -- (Rattle.scalar_mul.contracts.Ext-make-Ext {𝓁} known.zero.result known.zero-2.result)…`
+      -- at `known.one.result` = `1`, `known.zero.result` = `0`, `known.zero-2.result` = `0`, `known.zero-3.result` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.tower.crate.needs use identity-returns-goal
+      pub identity-returns {𝓁} : identity-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      identity-returns known = grind_qf
+
+found 1 error

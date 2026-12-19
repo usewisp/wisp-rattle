@@ -1,0 +1,33 @@
+values a m (rev r b) (2 ^ r) w j -> values a m (rev r b) (2 ^ r) w b
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> radix/proofs/Lib.antt:227:9
+    |
+227 |         grind_qf (tw i) in
+    |         ^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `(b' : ℕ) → (j' : ℕ) → b' < 2 ^ suc r → j' < 2 ^ m → passes m (suc r) t buf (b' * 2 ^ m + j') ≡ values a m (rev (suc r) b') (2 ^ suc r) (times w w) b'`
+      `(x : ℕ) → x < 2 ^ (suc m + r) → buf x ≡ get_or a (rev (suc m + r) x) 0`, `(i' : ℕ) → t (i' * 2 ^ r) ≡ w ^ i' % p`
+      and more: 1. By the other facts alone, the goal fails, where it asks for `passes (suc m) r t buf (b * 2 ^ suc m + i) ≡ values a (suc m) (rev r b) s w i`
+      at `((elim m as (λ x. List ℕ → ℕ → ℕ → ℕ → ℕ) [ zero ↦ λ a' offset stride' x. get_or {A = ℕ} a' offset 0 | suc (k → hk) ↦ λ a' offset stride' x. let s' : ℕ = stride' + stride' in let t' : ℕ = times x x in plus (hk a' offset s' t') (times (hk a' (offset + stride') s' t') …`
+      = `0`, `(elim m as (λ x. List ℕ → ℕ → ℕ → ℕ → ℕ) [ zero ↦ λ a' offset stride' x. get_or {A = ℕ} a' offset 0 | suc (k → hk) ↦ λ a' offset stride' x. let s' : ℕ = stride' + stride' in let t' : ℕ = times x x in plus (hk a' offset s' t') (times (hk a' (offset + stride') s' t') x…`
+      = `0`, `(elim m as (λ x. List ℕ → ℕ → ℕ → ℕ → ℕ) [ zero ↦ λ a' offset stride' x. get_or {A = ℕ} a' offset 0 | suc (k → hk) ↦ λ a' offset stride' x. let s' : ℕ = stride' + stride' in let t' : ℕ = times x x in plus (hk a' offset s' t') (times (hk a' (offset + stride') s' t') x…`
+      = `0`, `(elim m as (λ x. List ℕ → ℕ → ℕ → ℕ → ℕ) [ zero ↦ λ a' offset stride' x. get_or {A = ℕ} a' offset 0 | suc (k → hk) ↦ λ a' offset stride' x. let s' : ℕ = stride' + stride' in let t' : ℕ = times x x in plus (hk a' offset s' t') (times (hk a' (offset + stride') s' t') x…`
+      = `0`, `passes (suc m) r t buf (b * 2 ^ suc m + i)` = `1`, `m` = `1`, `i` = `2`, `s` = `1`, `2 ^ suc m` = `28252`, `h` = `14126`, `w ^ i % 21888242871839275222246405745257275088548364400416034343698204186575808495617 * (w ^ i % 21888242871839275222246405745257275088548364400416034343698204186575808495617)`
+      = `6054`, `w ^ i % 21888242871839275222246405745257275088548364400416034343698204186575808495617 * (w ^ i % 21888242871839275222246405745257275088548364400416034343698204186575808495617) % 21888242871839275222246405745257275088548364400416034343698204186575808495617`
+      = `6054`, and 101 more terms
+
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> radix/proofs/Lib.antt:229:20
+    |
+229 |         inl high ↦ grind_qf (both (j - h) omega)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `(i : ℕ) → i < 2 ^ m → passes (suc m) r t buf (b * 2 ^ suc m + i) ≡ values a (suc m) (rev r b) (2 ^ r) w i × passes (suc m) r t buf (b * 2 ^ suc m + (2 ^ m + i)) ≡ values a (suc m) (rev r b) (2 ^ r) w (2 ^ m + i)`
+      `(b' : ℕ) → (j' : ℕ) → b' < 2 ^ suc r → j' < 2 ^ m → passes m (suc r) t buf (b' * 2 ^ m + j') ≡ values a m (rev (suc r) b') (2 ^ suc r) (times w w) b'`
+      `(x : ℕ) → x < 2 ^ (suc m + r) → buf x ≡ get_or a (rev (suc m + r) x) 0`
+      and more: 2. By the other facts alone, the goal fails, where it asks for `passes (suc m) r t buf (b * 2 ^ suc m + j) ≡ values a (suc m) (rev r b) s w b`
+      at `((elim m as (λ x. List ℕ → ℕ → ℕ → ℕ → ℕ) [ zero ↦ λ a' offset stride' x. get_or {A = ℕ} a' offset 0 | suc (k → hk) ↦ λ a' offset stride' x. let s' : ℕ = stride' + stride' in let t' : ℕ = times x x in plus (hk a' offset s' t') (times (hk a' (offset + stride') s' t') …`
+      = `0`, `(elim m as (λ x. List ℕ → ℕ → ℕ → ℕ → ℕ) [ zero ↦ λ a' offset stride' x. get_or {A = ℕ} a' offset 0 | suc (k → hk) ↦ λ a' offset stride' x. let s' : ℕ = stride' + stride' in let t' : ℕ = times x x in plus (hk a' offset s' t') (times (hk a' (offset + stride') s' t') x…`
+      = `0`, `(elim m as (λ x. List ℕ → ℕ → ℕ → ℕ → ℕ) [ zero ↦ λ a' offset stride' x. get_or {A = ℕ} a' offset 0 | suc (k → hk) ↦ λ a' offset stride' x. let s' : ℕ = stride' + stride' in let t' : ℕ = times x x in plus (hk a' offset s' t') (times (hk a' (offset + stride') s' t') x…`
+      = `0`, `(elim m as (λ x. List ℕ → ℕ → ℕ → ℕ → ℕ) [ zero ↦ λ a' offset stride' x. get_or {A = ℕ} a' offset 0 | suc (k → hk) ↦ λ a' offset stride' x. let s' : ℕ = stride' + stride' in let t' : ℕ = times x x in plus (hk a' offset s' t') (times (hk a' (offset + stride') s' t') x…`
+      = `0`, `passes (suc m) r t buf (b * 2 ^ suc m + j)` = `1`, `m` = `1`, `j` = `3`, `h` = `2`, `s` = `1`, `2 ^ suc m` = `4`, `b` = `0`, `b * 2 ^ suc m` = `0`, and 59 more terms
+
+found 2 errors

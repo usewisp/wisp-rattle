@@ -1,0 +1,8 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+INFO: Analyzed target //buckets:buckets (176 packages loaded, 8318 targets configured).
+INFO: Found 1 target...
+Target //buckets:buckets up-to-date:
+  bazel-bin/buckets/buckets
+INFO: Elapsed time: 18.346s, Critical Path: 13.78s
+INFO: 16 processes: 55 action cache hit, 5 internal, 11 linux-sandbox.
+INFO: Build completed successfully, 16 total actions

@@ -1,0 +1,10 @@
+#!/bin/bash
+set -eu
+export CRATE=prover
+python3 -B tools/mutate.py dot 'mul(a[i], x[i])' 'mul(a[i], x[0])'
+python3 -B tools/mutate.py evaluate 'mat[i]' 'mat[0]'
+python3 -B tools/mutate.py products 'b[i]' 'b[0]'
+python3 -B tools/mutate.py residual 'c[i]' 'c[0]'
+python3 -B tools/mutate.py private 'N - M + i' 'i'
+python3 -B tools/mutate.py prove 'products(&a, &b)' 'products(&a, &a)'
+python3 -B tools/mutate-lemma.py write_one prover/proofs/Lib.antt 'set xs j v' 'set xs j j'

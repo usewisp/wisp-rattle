@@ -1,6 +1,8 @@
 # Verification record
 
-The [latest combined build](checks/all-jacobian.log) passed for all 17 targets. See the [Jacobian results](#jacobian-pass), [rejection records](PROVED.md#jacobian-pass) and [remaining work](#open-goals).
+The [combined build](checks/all-gaps.log) passed all 25 targets, including the original 17. All 25 theorem files were nonempty. The nine binaries matched their verdicts byte for byte. No axioms were reported or verdict axiom files emitted. The four independent exit checks returned 151, 168, 145 and 89. The [extension record](#prover-and-verifier-extensions) describes the new contracts, [78 rejected changes](PROVED.md#prover-and-verifier-extensions) and three differential runs. See [remaining scope](#remaining-scope) for the current boundaries and [BUILDING.md](BUILDING.md#prover-and-verifier-extensions) for reproduction.
+
+The [previous combined build](checks/all-jacobian.log) passed for all 17 targets. See the [Jacobian results](#jacobian-pass), [rejection records](PROVED.md#jacobian-pass) and [remaining work](#open-goals).
 
 The [prover arithmetic pass](#prover-arithmetic) adds 47 checked function contracts and a test driver. The [combined build](checks/prover-build.log) passed for all 17 targets. The later [Jacobian pass](#jacobian-pass) proves the corresponding group and MSM statements.
 
@@ -160,7 +162,7 @@ The test uses synthetic data, full-range Fr randomizers and one-term queries wit
 
 ### Open goals
 
-The following task statements are retained verbatim to distinguish the proved algorithms from the remaining implementation and protocol work. There are no open generated obligations in the accepted builds.
+This section records the state before the [extensions](#prover-and-verifier-extensions). The following task statements are retained verbatim to distinguish the proved algorithms from the remaining implementation and protocol work. There are no open generated obligations in the accepted builds.
 
 > The windowed multi-scalar multiplication as the prover uses it (bucket/window method in `../groth16/src`): prove it equal to the proved reference fold for a fixed small window first, then general window size if feasible.
 
@@ -178,3 +180,53 @@ Beyond the checked equations, a full theorem would have to establish all of the 
 * Relate the supplied witness to the circuit constraints and the five queries to the same setup and quotient. Establish the required root, field and scalar-order facts.
 * Verify the G2 extension-field and twist group laws, subgroup arithmetic, paired normalization and the remaining optimized paths. Connect both groups to the pairing and prove the verifier equation for a satisfying witness and consistent setup.
 * Relate execution of the actual prover, including parallel window scheduling, failures and serialization, to the reference values and the verifier's input encoding. The existing arithmetic proofs say nothing about randomizer generation, zero knowledge or soundness.
+
+## Prover and verifier extensions
+
+The [Fq batch proof](PROVED.md#prover-and-verifier-extensions) passed for arbitrary const lengths including empty and all-zero input. The sibling skips identity and vertical cases before building the pending list. The checked routine represents skipped slots by zero and returns zero there. Its one inversion also runs on product one for an empty list. The proof covers the arithmetic of the pending list, leaving bucket scheduling and linked indices open. The extension-field instance below uses norms.
+
+[Packed signed extraction](packed/src/lib.rt) uses a u128 limb pair and power-of-two division and remainder. [Recomposition](packed/proofs/Lib.antt) includes the carry into an extra window, for arbitrary unsigned 256-bit inputs. The symbolic width theorem includes all the sibling schedules. The executable covers widths 1 through 13. This does not check Cargo's individual bitwise instructions or its active index list.
+
+[Iterative FFT build](checks/gap-fft.log) passed. The [implementation](radix/src/lib.rt) mutates a by-value array and returns it. It uses recursive bit reversal of the low k bits, swaps only increasing pairs, fills the first N/2 entries of an N-slot twiddle array and visits blocks in ascending order. The proof checks bounds, termination and every output for the original Domain with k ≤ 28. Supplying the inverse root gives the unscaled inverse transform. The earlier inverse contract covers reciprocal-length scaling. Runtime plan derivation and error returns in Cargo remain outside the proof.
+
+[Reference path build](checks/gap-prover.log) passed. [prove](prover/src/lib.rt) takes two decoded dense matrices, query arrays, setup points, randomizers and the witness. It derives A and B row evaluations, C as their pointwise product, all three odd cosets, their product-minus-third residual, and the private suffix. [Path](prover/specs/Lib.antt) specifies these values and the previous Equation in one contract.
+
+The arithmetic postcondition has the following input requirements.
+
+* Array types enforce N witness signals, N points for each witness query, M private-query points, H rows of length N for both matrices and H quotient-query points. The private suffix requires M ≤ N.
+* Plan requires H = 2^k. For positive k both w and iw raised to H/2 equal −1 in Fr. It also requires w·iw = 1 and H·scale = 1 in Fr.
+* Offset requires k ≤ 28, inc = −1 at k = 0, inc² = w for k < 28 and inc = 25 for k = 28. Randomizers u and v are arbitrary Fr inputs.
+
+The reference path uses the previously proved recursive transform and binary MSM folds. The iterative transform and signed-window results are separate refinements. In particular no witness satisfaction, pairing law, setup relation, subgroup assumption or assumed H vector enters the proof. For interpretation as a well-formed prover input, the caller must supply the correctly decoded, ordered and dimensioned tables and points, M = N − 1 − public count, the actual roots, inverses and offset, and the intended witness including the leading one. The dense rows represent the accumulated sparse coefficients. The conversion from sparse terms is unchecked. The result does not establish the quotient divisibility argument, constraint satisfaction, setup validity or verifier acceptance.
+
+[Tower build](checks/gap-tower.log) passed. [Fq2, Fq6 and Fq12](tower/specs/Lib.antt) use i² = −1, v³ = 9+i, w² = v. Complex and cubic multiplication check the three-product and six-product formulas against convolution. The reference squares use symmetry, and the quadratic extension uses four cubic products. The sibling uses other optimizations, including fused sums and specialized squares. [Point](tower/src/lib.rt) checks the exact Jacobian update equations with identity, doubling and same-x exceptions. The pairing tangent and chord contracts preserve the raw updates without exceptional branches. The line contract puts the scaled coefficients at powers 0, 1 and 3, and step multiplies the accumulator by that element. The caller handles infinity.
+
+These formulas do not prove the G2 affine group law, subgroup membership, geometric line correctness, irreducibility, cancellation of vertical factors, or the pairing identity. The single-term loop and direct exponentiation below use these formulas.
+
+[Linked sample](checks/gap-sample.log) passed and [independent calculation](tools/check-sample.py) printed `expected 89, process returned 89`. [Comparison driver](checks/gap-exercise.log) built and a four-case smoke run matched.
+
+The [full differential run](checks/gap-differential.log) matched 1,026 cases, 11,996 bytes each. [Cargo](tools/prover/gaps.rs) links the prover crate and compiles sibling verifier sources and the private MSM digit routines with test-only wrappers. It checks all 128 inverse slots against per-element Fq inverses, with zero mixtures and all-zero input. Two fixed scalar patterns precede 1,024 random 256-bit scalars. All windows at widths 1 through 13 include the negative flag, magnitude and raw bits. The driver compares forward and scaled inverse size 16. The two-row, two-signal equation check uses random matrix coefficients, a leading one, one 16-bit private witness, full range randomizers and synthetic points. Cargo computes odd cosets, H scalars and the MSM equations separately. Verifier checks use random component values including identity, doubling, inverse and zero-Y branches. No external proving data is used. The IO protocol is outside the functional proofs.
+
+The [norm proof](g1/proofs/Curve.antt) and [extended tower build](checks/gap-tower.log) passed. The Fq2 norm is zero only at (0,0) for canonical components. A nonzero square root of −1 contradicts the certified Fermat identity since (q−1)/2 is odd. The checked Fq2 batch computes Fq norms, applies the Fq batch, then scales conjugates. Each output is the individual formula, zero at zero and a multiplicative inverse for nonzero canonical inputs. This covers the extension-field arithmetic with one Fq inversion. The generic Cargo batch multiplies prefixes directly in its coordinate field.
+
+[Single-term pairing arithmetic](checks/gap-pairing.log) passed. The loop starts at Q with accumulator one. It checks the 64 lower bits of 6u+2, each tangent, conditional chord and line multiplication, then the chords at ψ(Q) and −ψ²(Q). G1 infinity returns one. The [proof](pairing/proofs/Lib.antt) verifies both bit tables against their integer definitions. The final power is direct binary powering in the specified tower. The exponent times r plus one equals q¹². The check covers the supplied twist constants as literals, without proving their Frobenius interpretation or proving the efficient Cargo addition chain. It gives a value at zero where Cargo returns None.
+
+[Pair comparison](checks/gap-pair-differential.log) matched 1,026 cases of Fq2 batches, the entire unfinalized Miller output and the final power. The test compares all components against the sibling modules. For the 1,009 finite G1 cases it also checks the public Cargo pairing API on random generator multiples. The other 17 inputs use G1 infinity. These are tests, with no pairing law assumed.
+
+[Live bucket round](checks/gap-buckets.log) verifies one affine addition per slot with a shared inversion. It skips slopes for identity, vertical and zero-Y cases and handles the tangent denominator at equal points. The [large-window run](checks/gap-bucket-differential.log) matched the first width-10 window on 1,026 cases. Each has 4,096 active inputs, random choices between two random G1 bases with signs, and eight rounds of 512 live buckets. The Cargo plan constructs its linked lists. The Rattle test supplies the same pop order directly and compares the normalized weighted sum. The linked list operations remain unverified.
+
+### Remaining scope
+
+The following requests are preserved verbatim. The accepted builds have no open generated obligations.
+
+> The gaps RESULT.md lists against `../groth16/src`: large-window batch inversion (prove Montgomery's batch-inversion trick equal to per-element inversion, including zeros as the code handles them), packed digit extraction for the signed windows (digits recompose to the scalar), and the in-place iterative FFT as the prover runs it (bit reversal plus butterflies) equal to the proved recursive/spec transform.
+
+These are proved at the Rattle arithmetic level. Cargo bitwise instructions, heap and slice operations, filtering, width selection, sparse tails, parallel execution, table derivation and the connection between those routines and a complete executable MSM remain outside the proof.
+
+> With those: one theorem for the prover's reference path from witness and key to A, B, C that names every assumption left (list them; aim for the list to be only "the key is well-formed" and "the witness satisfies the constraints").
+
+The Path contract starts from decoded dense arrays with the requirements above. A theorem of verifier acceptance would additionally need a relation between the setup and the circuit, a satisfying witness, a proof connecting the coset residual to the intended quotient, and the group and pairing laws. No such premise is counted as proved.
+
+> The verifier in `../verify/src` (pairing-based Groth16 check): start with Fq2 arithmetic (reuse the proved Fq), then Fq6/Fq12 tower multiplication and squaring against their algebraic specifications, G2 point doubling/addition, and line evaluations. The Miller loop and final exponentiation are stretch goals: state precisely what was proved and what was not.
+
+The checked scope ends at the equations, single-term recurrence and binary exponentiation above. A complete verifier would still need validated decoding, curve and subgroup checks, the affine interpretation of the twist updates, the line and pairing laws, simultaneous multi-term scheduling and the Groth16 acceptance equation. The optimized Cargo final exponentiation is tested against the direct power. No security, soundness or zero-knowledge result follows.

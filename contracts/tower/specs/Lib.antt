@@ -1,0 +1,150 @@
+from Rattle.g1.specs use individual
+from Rattle.fq.specs use p
+from native.List use get_or
+from std.List use List
+from std.Bool use false
+from std.Path use ◌≡◌
+from Prim.Native.Nat use ◌<◌
+from Rattle.fq.specs use times, plus, minus
+pub from Rattle.scalar_mul.specs use Ext, pair, eq, z, G2
+from Rattle.scalar_mul.specs use sub, mul
+from Prim.Native.Nat use ℕ
+from std.Bool use cond
+
+unfoldable pub a2 : Ext → Ext → Ext
+a2 a b = pair (plus a.r b.r) (plus a.i b.i)
+
+unfoldable pub s2 : Ext → Ext → Ext
+s2 a b = sub a b
+
+unfoldable pub m2 : Ext → Ext → Ext
+m2 a b = mul a b
+
+abbrev pub xi : Ext → Ext
+xi a = m2 (pair 9 1) a
+
+pub record Six : Type 0 where
+    pub a : Ext
+    pub b : Ext
+    pub c : Ext
+
+abbrev pub six : Ext → Ext → Ext → Six
+six a b c = record { a = a; b = b; c = c }
+
+abbrev pub a6 : Six → Six → Six
+a6 x y = six (a2 x.a y.a) (a2 x.b y.b) (a2 x.c y.c)
+
+abbrev pub v : Six → Six
+v x = six (xi x.c) x.a x.b
+
+-- Convolution reduced by v³ = 9 + i.
+unfoldable pub m6 : Six → Six → Six
+m6 x y = six
+    (a2 (m2 x.a y.a) (xi (a2 (m2 x.b y.c) (m2 x.c y.b))))
+    (a2 (a2 (m2 x.a y.b) (m2 x.b y.a)) (xi (m2 x.c y.c)))
+    (a2 (a2 (m2 x.a y.c) (m2 x.c y.a)) (m2 x.b y.b))
+
+pub record Twelve : Type 0 where
+    pub lo : Six
+    pub hi : Six
+
+abbrev pub twelve : Six → Six → Twelve
+twelve lo hi = record { lo = lo; hi = hi }
+
+-- Quadratic convolution reduced by w² = v.
+abbrev pub m12 : Twelve → Twelve → Twelve
+m12 x y = twelve (a6 (m6 x.lo y.lo) (v (m6 x.hi y.hi)))
+    (a6 (m6 x.lo y.hi) (m6 x.hi y.lo))
+
+pub record Point : Type 0 where
+    pub x : Ext
+    pub y : Ext
+    pub zz : Ext
+
+abbrev pub point : Ext → Ext → Ext → Point
+point x y d = record { x = x; y = y; zz = d }
+
+abbrev pub id : Point
+id = point z (pair 1 0) z
+
+abbrev twice : Ext → Ext
+twice x = a2 x x
+
+-- The three coefficients multiply Yp, Xp w and w³ respectively.
+abbrev pub tangent : Point → Six
+tangent t =
+    let xx = m2 t.x t.x in
+    let yy = m2 t.y t.y in
+    let m = a2 (twice xx) xx in
+    let d = m2 t.zz t.zz in
+    six (m2 (twice (m2 t.y t.zz)) d) (s2 z (m2 m d)) (s2 (s2 (m2 m t.x) yy) yy)
+
+unfoldable pub dbl : Point → Point
+dbl t =
+    let xx = m2 t.x t.x in
+    let yy = m2 t.y t.y in
+    let m = a2 (twice xx) xx in
+    let d = twice (twice (m2 t.x yy)) in
+    let x = s2 (s2 (m2 m m) d) d in
+    let four = m2 (twice yy) (twice yy) in
+    point x (s2 (s2 (m2 m (s2 d x)) four) four) (twice (m2 t.y t.zz))
+
+abbrev pub double : Point → Point
+double t = cond (eq t.zz z) id (cond (eq t.y z) id (dbl t))
+
+unfoldable pub join : Ext → Ext → Ext → Ext → Ext → Point
+join u y h r d =
+    let hh = m2 h h in
+    let cube = m2 h hh in
+    let v = m2 u hh in
+    let x = s2 (s2 (s2 (m2 r r) cube) v) v in
+    point x (s2 (m2 r (s2 v x)) (m2 y cube)) (m2 h d)
+
+abbrev pub dx : Point → G2 → Ext
+dx t q = s2 (m2 q.x (m2 t.zz t.zz)) t.x
+
+abbrev pub dy : Point → G2 → Ext
+dy t q = s2 (m2 (m2 q.y (m2 t.zz t.zz)) t.zz) t.y
+
+abbrev pub chord : Point → G2 → Six
+chord t q =
+    let nz = m2 (dx t q) t.zz in
+    let r = dy t q in
+    six nz (s2 z r) (s2 (m2 r q.x) (m2 nz q.y))
+
+unfoldable pub sum : Point → Point → Point
+sum t q =
+    let a = m2 t.zz t.zz in
+    let b = m2 q.zz q.zz in
+    let u = m2 t.x b in
+    let y = m2 (m2 t.y b) q.zz in
+    let h = s2 (m2 q.x a) u in
+    let r = s2 (m2 (m2 q.y a) t.zz) y in
+    cond (eq t.zz z) q (cond (eq q.zz z) t (cond (eq h z)
+        (cond (eq r z) (double t) id) (join u y h r (m2 t.zz q.zz))))
+
+abbrev pub scale : Ext → ℕ → Ext
+scale e n = pair (times e.r n) (times e.i n)
+
+abbrev pub line : Six → ℕ → ℕ → Twelve
+line l x y = twelve (six (scale l.a y) z z) (six (scale l.b x) l.c z)
+
+abbrev pub norm : Ext → ℕ
+norm x = plus (times x.r x.r) (times x.i x.i)
+
+abbrev pub Norms : List Ext → List ℕ → ℕ → Type 0
+Norms xs ns n = (i : ℕ) → i < n →
+    let x = get_or xs i z in
+    (get_or ns i 0 ≡ norm x) × (x.r < p → x.i < p → norm x ≡ 0 → x ≡ z)
+
+abbrev pub quotient : Ext → Ext
+quotient x =
+    let d = individual (norm x) in
+    pair (times x.r d) (minus 0 (times x.i d))
+
+abbrev pub Inverses : List Ext → List Ext → ℕ → Type 0
+Inverses xs out n = (i : ℕ) → i < n →
+    let x = get_or xs i z in
+    let y = get_or out i z in
+    (y ≡ quotient x) × (x ≡ z → y ≡ z) ×
+    (x.r < p → x.i < p → eq x z ≡ false → m2 x y ≡ pair 1 0)

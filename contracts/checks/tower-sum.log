@@ -1,0 +1,11 @@
+mul2(t.2,q.2) -> mul2(t.2,t.2)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> tower/proofs/Lib.antt:77:17
+   |
+77 | sum-returns k = grind_qf
+   |                 ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `k.join.result.x.r ≡ (sum k.args.t k.args.q).x.r`, at `(sum k.args.t k.args.q).x.r` = `0`, `k.join.result.x.r` = `1`, `compare k.args.t.zz.r 0` = `eq`, `eqb k.args.t.zz.r z.r` = `true`, `k.args.t.zz.i`
+        = `1`, `compare k.args.t.zz.i 0` = `gt`, `eqb k.args.t.zz.i z.i` = `false`, `Rattle.scalar_mul.specs.eq k.args.t.zz z` = `false`, `compare k.args.q.zz.r 0` = `eq`, `eqb k.args.q.zz.r z.r` = `true`, `eqb k.args.q.zz.i z.i` = `false`, `Rattle.scalar_mul.specs.eq k.args.q.zz z` = `false`, and 41 more terms
+      (to paste this, add: from Prim.Native.Nat use compare, eq, gt; from Rattle.tower.specs use z; from RattleGenerated.Prelude use eqb, false, true; from RattleLanguage.Target use Target)
+
+found 1 error

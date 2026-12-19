@@ -1,0 +1,12 @@
+n + weighted false n w count -> n + weighted true n w count
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> packed/proofs/Lib.antt:96:5
+   |
+96 |     grind_qf (partial_sum n w i pos, big b omega, big (b - 1) omega)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `n + weighted true n w i ≡ weighted true n w i`, at `weighted true n w i` = `1`, `n` = `1`, `w` = `257`, `b` = `257`, `2 ^ b` = `231584178474632390847141970017375815706539969331281128078915168015826259279872`
+      `compare b 0` = `gt`, `eqb b 0` = `false`, `b - 1` = `256`, `2 ^ (b - 1)` = `115792089237316195423570985008687907853269984665640564039457584007913129639936`, `256 % w` = `256`, `n % 2 ^ b` = `1`
+      `n % 2 ^ (b - 1)` = `1`, and 43 more terms
+      (to paste this, add: from Prim.Native.Nat use compare, gt; from RattleGenerated.Prelude use eqb)
+
+found 1 error

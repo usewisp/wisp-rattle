@@ -1,0 +1,71 @@
+pub mod Constants
+from std.Path use ◌≡◌
+from Prim.Native.Nat use ◌<◌, ◌≤◌
+from Constants use c2, c3
+from Rattle.tower.specs use Ext, Six, Twelve, Point, pair, point, six, twelve, m2, m12, z, dbl, tangent, chord, dx, dy, join, line
+from Rattle.scalar_mul.specs use G2, pt
+from Rattle.g1.specs use XY, inf
+from Rattle.fq.specs use p, minus
+from Rattle.field.specs use p as r
+from Prim.Native.Nat use ℕ, zero, suc, ◌^◌, ◌-◌, ◌+◌, ◌*◌, ◌/◌, ◌%◌
+from native.Bool use eqb
+from native.List use get_or
+from std.List use List
+from std.Bool use Bool, cond, false
+
+abbrev pub unit : Ext
+unit = pair 1 0
+abbrev pub one : Twelve
+one = twelve (six unit z z) (six z z z)
+
+abbrev pub conj : Ext → Ext
+conj x = pair x.r (minus 0 x.i)
+abbrev pub psi : G2 → G2
+psi q = pt (m2 (conj q.x) c2) (m2 (conj q.y) c3)
+
+pub record State : Type 0 where
+    pub t : Point
+    pub f : Twelve
+
+abbrev pub state : Point → Twelve → State
+state t f = record { t = t; f = f }
+
+unfoldable pub extra : State → XY → G2 → State
+extra a p q = state (join a.t.x a.t.y (dx a.t q) (dy a.t q) a.t.zz)
+    (m12 a.f (line (chord a.t q) p.x p.y))
+
+unfoldable pub advance : State → XY → G2 → Bool → State
+advance a p q bit =
+    let b = state (dbl a.t) (m12 (m12 a.f a.f) (line (tangent a.t) p.x p.y)) in
+    cond bit (extra b p q) b
+
+abbrev pub ate : ℕ
+ate = 6 * 4965661367192848881 + 2
+
+unfoldable pub loop : ℕ → XY → G2 → State
+loop zero p q = state (point q.x q.y unit) one
+loop (suc i) p q = advance (loop i p q) p q (eqb (ate / (2 ^ (63 - i)) % 2) 1)
+
+abbrev pub finish : State → XY → G2 → Twelve
+finish a p q =
+    let u = psi q in
+    let v = psi u in
+    (extra (extra a p u) p (pt v.x (pair (minus 0 v.y.r) (minus 0 v.y.i)))).f
+
+abbrev pub miller : XY → G2 → Twelve
+miller p q = cond (inf p) one (finish (loop 64 p q) p q)
+
+abbrev pub exponent : ℕ
+exponent = (p ^ 12 - 1) / r
+
+-- Binary powering on the low k bits, with the recursion depth explicit.
+unfoldable pub binary : ℕ → Twelve → ℕ → Twelve
+binary zero x n = one
+binary (suc i) x n =
+    let a = binary i x (n / 2) in
+    let b = m12 a a in
+    cond (eqb (n % 2) 0) b (m12 b x)
+
+abbrev pub Exact : Type 0
+Exact = (exponent * r + 1 ≡ p ^ 12) × (exponent < 2 ^ 2790) ×
+    (2 ^ 64 ≤ ate) × (ate < 2 ^ 65)

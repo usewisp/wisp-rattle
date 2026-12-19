@@ -1,0 +1,14 @@
+x.1,y.1 -> x.0,y.1
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> tower/proofs/Lib.antt:14:18
+   |
+14 | add2-returns k = grind_qf
+   |                  ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `add2-ensures-as-written {𝓁} record {} k.this-call k.args.x k.args.y (Ext-make-Ext {𝓁} k.add.result k.add-2.result)`, at `k.args.x.i`
+      = `1`, `(k.args.x.i + k.args.y.i) % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `1`, `k.add.result` = `0`, `k.add-2.result` = `0`, `k.args.x.r` = `0`
+      `k.args.y.r` = `0`, `(k.args.x.r + k.args.y.r) % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`, `k.args.y.i` = `0`, `k.fields_of-x.field-1` = `1`
+      `(k.args.x.r + k.args.y.r) / 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+      `(k.args.x.i + k.args.y.i) / 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`, `k.fields_of-x.field-0` = `0`, and 6 more terms
+      (to paste this, add: from Prim.Native.Nat use ◌%◌, ◌/◌; from Rattle.scalar_mul.contracts use Ext-make-Ext; from Rattle.tower.contracts use add2-ensures-as-written)
+
+found 1 error

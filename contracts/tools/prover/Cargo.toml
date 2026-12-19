@@ -6,7 +6,12 @@ publish = false
 
 [dependencies]
 wisp_groth16 = { path = "../../../groth16" }
+wisp_verify = { path = "../../../verify" }
 
 [[example]]
 name = "windows"
 path = "windows.rs"
+
+[[example]]
+name = "gaps"
+path = "gaps.rs"

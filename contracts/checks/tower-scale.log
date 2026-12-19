@@ -1,0 +1,28 @@
+mul(e.1,n) -> mul(e.0,n)
+error: `scale` has goals that its tactic doesn't prove
+   --> tower/src/lib.rt:203:1
+    |
+203 | fn scale(e: Ext, n: Fq) -> Ext
+    | ^
+      this-call : ThisCall
+      args : { e : Ext-Value; n : Fq-Value; }
+      fields_of-e : { field-0 : Fq-Value; field-1 : Fq-Value; is : args.e ≡ Ext-make-Ext fields_of-e.field-0 fields_of-e.field-1; }
+      mul : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = fields_of-e.field-0, b = args.n, result = mul.result; }; }
+      mul-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = fields_of-e.field-0, b = args.n, result = mul-2.result; }; }
+    goal returns, line 206 : ⟦result ≡ specs.scale e n⟧ where e = args.e, n = args.n, result = Ext-make-Ext mul.result mul-2.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.tower.crate.contracts.scale-ensures-as-written {𝓁} record {} known.this-call known.args.e known.args.n (Rattle.scalar_mul.contracts.Ext-make-Ext {𝓁} known.mul.result known.mul-2.result)`
+      -- at `known.args.e.r` = `2`, `known.args.n` = `4`, `known.args.e.i` = `3`, `known.mul.result` = `8`, `known.mul-2.result` = `8`, `Prim.Native.Nat.◌*◌ known.args.e.r known.args.n` = `8`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.e.r known.args.n) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `8`, `Prim.Native.Nat.◌*◌ known.args.e.i known.args.n` = `12`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.e.i known.args.n) 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      -- = `12`, `Prim.Native.Nat.◌*◌ known.args.n known.args.e.i` = `12`, `Prim.Native.Nat.◌*◌ known.fields_of-e.field-0 known.args.n` = `8`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.fields_of-e.field-0 known.args.n) 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `8`, and 4 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.tower.crate.needs use scale-returns-goal
+      pub scale-returns {𝓁} : scale-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      scale-returns known = grind_qf
+
+found 1 error

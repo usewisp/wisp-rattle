@@ -1,0 +1,23 @@
+#!/bin/bash
+set -eu
+export CRATE=radix
+python3 -B tools/mutate.py reverse 'i / 2' 'i / 3'
+python3 -B tools/mutate.py inplace 't[j * s]' 't[j]'
+file=radix/proofs/Iter.antt
+test_change() {
+    python3 -B tools/mutate-lemma.py "$1" "$file" "$2" "$3"
+}
+test_change range 'rev k i < 2 ^ k' 'rev k i < 2 ^ k - 1'
+test_change top '2 * rev k i + b' '2 * rev k i + i'
+test_change involution 'rev k (rev k i) ≡ i' 'rev k (rev k i) ≡ k'
+test_change permutation 'swaps m k a x ≡' 'swaps m k a m ≡'
+test_change powers 'tab w j ≡ w ^ j' 'tab w j ≡ w ^ w'
+test_change frame 'row m o h s t a x ≡ a x' 'row m o h s t a x ≡ a o'
+test_change lanes 'plus u v' 'plus v v'
+test_change tail 'blocks m h s t a x ≡ a x' 'blocks m h s t a x ≡ a h'
+test_change block '≡ row h o h s t' '≡ row h o h h t'
+test_change butterfly_at 'plus u (times v w)' 'plus u (times u w)'
+file=radix/proofs/Lib.antt
+test_change layout 'values a m (rev r b) (2 ^ r) w j' 'values a m (rev r b) (2 ^ r) w b'
+test_change iterative_fft 'iterative k w a j ≡' 'iterative k w a k ≡'
+test_change write_two '(store (store f i u) j v)' '(store (store f i v) j u)'

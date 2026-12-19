@@ -1,0 +1,109 @@
+from Prim.Native.Nat use ℕ, zero, suc, ◌^◌, ◌%◌, ◌+◌, ◌*◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.field.specs use times, p, plus, minus
+from native.Nat use eq-or-lt_of_le, eq-zero-or-pos, pow-suc, pow-zero, pow-add, two-pow-succ, one-le-pow, mul-le-mul_right, mul-mod, mul-mod-mod, mod-mul-mod
+from native.Bool use eqb, ltb
+from std.Bool use cond
+from native.List use get_or, length
+from std.Path use ◌≡◌, refl, ap, sym, ◌∙◌
+from std.List use List
+from std.Logic use inl, inr, ◌⊎◌
+from Rattle.radix.specs use Domain, values
+from Rattle.ntt.specs use eval
+from Rattle.radix.specs use rev, Mem, store, swaps, tab, row, blocks, passes, iterative
+
+range : (k i : ℕ) → rev k i < 2 ^ k
+range zero i = omega
+range (suc k) i =
+    let u = range k (i / 2) in
+    let v = mul-le-mul_right {m = i % 2} {n = 1} (2 ^ k) omega in
+    omega (two-pow-succ k)
+
+top : (k i b : ℕ) → i < 2 ^ k → b ≤ 1 →
+    rev (suc k) (i + b * 2 ^ k) ≡ 2 * rev k i + b
+top zero i b small bit = grind_qf
+top (suc k) i b small bit =
+    let h = two-pow-succ k in
+    let low = top k (i / 2) b omega bit in
+    let e = ap (λ x. b * x) h in
+    let f = ap (λ x. i % 2 * x) h in
+    grind_qf
+
+involution : (k i : ℕ) → i < 2 ^ k → rev k (rev k i) ≡ i
+involution zero i lt = omega
+involution (suc k) i lt =
+    let e = top k (rev k (i / 2)) (i % 2) (range k (i / 2)) omega in
+    grind_qf (involution k (i / 2) (omega (two-pow-succ k)))
+
+pub permutation : (m k : ℕ) (a : Mem) (x : ℕ) → x < 2 ^ k → m ≤ 2 ^ k →
+    swaps m k a x ≡ cond (ltb x m) (a (rev k x))
+        (cond (ltb (rev k x) m) (a (rev k x)) (a x))
+permutation zero k a x hx bound = grind_qf
+permutation (suc m) k a x hx bound =
+    let ih = permutation m k a in
+    let j = rev k m in
+    let e = involution k m bound in
+    let f = involution k x hx in
+    grind_qf (ih m bound omega, ih j (range k m) omega, ih x hx omega)
+
+pub powers : (w j : ℕ) → tab w j ≡ w ^ j % p
+powers w zero = grind_qf (pow-zero w)
+powers w (suc j) = grind_qf (powers w j, pow-suc w j, mod-mul-mod (w ^ j) w p)
+
+frame : (m o h s : ℕ) (t a : Mem) (x : ℕ) → m ≤ h →
+    (x < o ⊎ o + h + h ≤ x) → row m o h s t a x ≡ a x
+frame zero o h s t a x bound outside = refl
+frame (suc m) o h s t a x bound outside =
+    grind_qf (frame m o h s t a x omega outside)
+
+pub lanes : (m o h s : ℕ) (t a : Mem) (j : ℕ) → m ≤ h → j < h →
+    let u = a (o + j) in
+    let v = times (a (o + j + h)) (t (j * s)) in
+    let out = row m o h s t a in
+    (out (o + j) ≡ cond (ltb j m) (plus u v) u) ×
+    (out (o + j + h) ≡ cond (ltb j m) (minus u v) (a (o + j + h)))
+lanes zero o h s t a j bound lt = grind_qf
+lanes (suc m) o h s t a j bound lt =
+    let ih = lanes m o h s t a in
+    grind_qf (ih j omega lt, ih m omega bound)
+
+tail : (m h s : ℕ) (t a : Mem) (x : ℕ) → m * (h + h) ≤ x →
+    blocks m h s t a x ≡ a x
+tail zero h s t a x ge = refl
+tail (suc m) h s t a x ge =
+    frame h (m * (h + h)) h s t (blocks m h s t a) x omega (inr omega)
+    ∙ tail m h s t a x omega
+
+pub block : (m h s : ℕ) (t a : Mem) (b i : ℕ) → b < m → i < h + h →
+    let o = b * (h + h) in
+    blocks m h s t a (o + i) ≡ row h o h s t (blocks b h s t a) (o + i)
+block zero h s t a b i lt hi = absurd omega
+block (suc m) h s t a b i lt hi =
+    elim (eq-or-lt_of_le {n = b} {m = m} omega) [
+        inl same ↦ grind_qf
+      | inr prev ↦
+            let e = mul-le-mul_right (h + h) prev in
+            frame h (m * (h + h)) h s t (blocks m h s t a)
+                (b * (h + h) + i) omega (inl omega) ∙ block m h s t a b i prev hi
+    ]
+
+pub butterfly_at : (h s : ℕ) (t a : Mem) (b j : ℕ) → b < s → j < h →
+    let o = b * (h + h) in
+    let u = a (o + j) in
+    let v = a (o + j + h) in
+    let w = t (j * s) in
+    let out = blocks s h s t a in
+    (out (o + j) ≡ plus u (times v w)) ×
+    (out (o + j + h) ≡ plus u (times v (minus 0 (w % p))))
+butterfly_at h s t a b j lt hi =
+    let o = b * (h + h) in
+    let w = t (j * s) in
+    let v = a (o + j + h) in
+    let split : w % p + (p - w % p) ≡ p = omega in
+    let prod = ap (λ z. v * z) split in
+    let neg : times v (minus 0 (w % p)) ≡ minus 0 (times v w) =
+        omega (mul-mod-mod v (p - w % p) p, mul-mod-mod v w p) in
+    let u1 = block s h s t a b j lt omega in
+    let u2 = block s h s t a b (j + h) lt omega in
+    let x = tail b h s t a (o + j) omega in
+    let y = tail b h s t a (o + j + h) omega in
+    grind_qf (lanes h o h s t (blocks b h s t a) j omega hi)

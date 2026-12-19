@@ -1,0 +1,52 @@
+plus(a.y,a.y) -> plus(a.x,a.x)
+error: `denominator` has goals that its tactic doesn't prove
+   --> g1/src/lib.rt:226:1
+    |
+226 | fn denominator(a: Affine, b: Affine) -> Fq
+    | ^
+      this-call : ThisCall
+      args : { a : Affine-Value; b : Affine-Value; }
+      is_identity : { result : Bool; ensures : { value : ⟦result ≡ specs.inf a⟧ where a = args.a, result = is_identity.result; }; }
+      after-if-is_identity-2 : { branch :
+      | inl way
+        if-is_identity : { is : is_identity.result ≡ true; }
+      | inr way
+        if-is_identity : { is : is_identity.result ≡ false; }
+        is_identity-else-is_identity : { result : Bool; ensures : { value : ⟦result ≡ specs.inf a⟧ where a = args.b, result = is_identity-else-is_identity.result; }; }
+        if-is_identity-else-is_identity : { is : is_identity-else-is_identity.result ≡ true; }
+      }
+      zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      -- no longer known: after-if-is_identity-2, zero
+      if-is_identity : { is : is_identity.result ≡ false; }
+      is_identity-else-is_identity : { result : Bool; ensures : { value : ⟦result ≡ specs.inf a⟧ where a = args.b, result = is_identity-else-is_identity.result; }; }
+      if-is_identity-else-is_identity : { is : is_identity-else-is_identity.result ≡ false; }
+      fields_of-a : { x : Fq-Value; y : Fq-Value; is : args.a ≡ Affine-make-Affine fields_of-a.x fields_of-a.y; }
+      fields_of-b : { x : Fq-Value; y : Fq-Value; is : args.b ≡ Affine-make-Affine fields_of-b.x fields_of-b.y; }
+      equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.x, b = fields_of-b.x, result = equal.result; }; }
+      if-equal : { is : equal.result ≡ true; }
+      equal-then-equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.y, b = fields_of-b.y, result = equal-then-equal.result; }; }
+      if-equal-then-equal : { value : Fq-Value; branch :
+      | inl way
+        if-equal-then-equal : { is : equal-then-equal.result ≡ true; }
+        add : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.plus a b⟧ where a = fields_of-a.x, b = fields_of-a.x, result = add.result; }; }
+        value-is : if-equal-then-equal.value ≡ add.result
+      | inr way
+        if-equal-then-equal : { is : equal-then-equal.result ≡ false; }
+        zero-else-equal : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-else-equal.result; }; }
+        value-is : if-equal-then-equal.value ≡ zero-else-equal.result
+      }
+    goal returns-then-equal, line 231 : ⟦result ≡ specs.denominator a b⟧ where a = args.a, b = args.b, result = if-equal-then-equal.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.g1.crate.contracts.denominator-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.if-equal-then-equal.value`
+      -- at `Rattle.g1.specs.denominator known.args.a known.args.b` = `0`, `known.if-equal-then-equal.value` = `2`, `known.args.a.x` = `1`, `native.Bool.eqb known.args.a.x 0` = `std.Bool.false`, `Prim.Native.Nat.compare known.args.a.y 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.a.y 0` = `std.Bool.true`, `Rattle.g1.specs.inf known.args.a` = `std.Bool.false`, `known.args.b.x` = `1`,
+      -- `native.Bool.eqb known.args.b.x 0` = `std.Bool.false`, `Prim.Native.Nat.compare known.args.b.y 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.b.y 0` = `std.Bool.true`, `Rattle.g1.specs.inf known.args.b` = `std.Bool.false`, and 28 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g1.crate.needs use denominator-returns-then-equal-goal
+      pub denominator-returns-then-equal {𝓁} : denominator-returns-then-equal-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      denominator-returns-then-equal known = grind_qf
+
+found 1 error

@@ -1,0 +1,24 @@
+scale(l.0,y) -> scale(l.0,x)
+error: `line` has goals that its tactic doesn't prove
+   --> tower/src/lib.rt:209:1
+    |
+209 | pub fn line(l: Six, x: Fq, y: Fq) -> Twelve
+    | ^
+      this-call : ThisCall
+      args : { l : Six-Value; x : Fq-Value; y : Fq-Value; }
+      zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      zero-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-2.result; }; }
+      fields_of-l : { field-0 : Ext-Value; field-1 : Ext-Value; field-2 : Ext-Value; is : args.l ≡ Six-make-Six fields_of-l.field-0 fields_of-l.field-1 fields_of-l.field-2; }
+      scale : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.scale e n⟧ where e = fields_of-l.field-0, n = args.x, result = scale.result; }; }
+      scale-2 : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.scale e n⟧ where e = fields_of-l.field-1, n = args.x, result = scale-2.result; }; }
+    goal returns, line 213 : ⟦result ≡ specs.line l x y⟧ where l = args.l, x = args.x, y = args.y, result = Twelve-make-Twelve (Six-make-Six scale.result (Ext-make-Ext zero.result zero-2.result) (Ext-make-Ext zero.result zero-2.result)) (Six-make-Six scale-2.result fields_of-l.field-2 (Ext-make-Ext zero.result zero-2.result))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.tower.crate.needs use line-returns-goal
+      pub line-returns {𝓁} : line-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      line-returns known = grind_qf
+
+found 1 error

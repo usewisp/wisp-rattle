@@ -1,0 +1,24 @@
+from Prim.Native.Nat use ℕ, ◌/◌, ◌^◌, ◌%◌
+from Prim.Native.Nat use ◌-◌, ◌+◌, ◌*◌, suc, zero
+from std.Bool use Bool, cond
+from native.Bool use ltb, eqb
+abbrev pub raw : ℕ → ℕ → ℕ → ℕ
+raw n bit width = n / (2 ^ bit) % (2 ^ width)
+
+abbrev pub incoming : ℕ → ℕ → ℕ
+incoming n bit = cond (eqb bit 0) 0 (raw n (bit - 1) 1)
+
+abbrev pub sign : ℕ → ℕ → ℕ → Bool
+sign n b w = ltb (raw n b w) (2 ^ (w - 1))
+
+abbrev pub magnitude : ℕ → ℕ → ℕ → ℕ
+magnitude n b w = cond (sign n b w) (raw n b w + incoming n b)
+    (2 ^ w - raw n b w - incoming n b)
+
+abbrev pub column : Bool → ℕ → ℕ → ℕ → ℕ
+column positive n b w = cond (sign n b w)
+    (cond positive (magnitude n b w) 0) (cond positive 0 (magnitude n b w))
+
+abbrev pub weighted : Bool → ℕ → ℕ → ℕ → ℕ
+weighted pos n w zero = 0
+weighted pos n w (suc i) = weighted pos n w i + 2 ^ (w * i) * column pos n (w * i) w

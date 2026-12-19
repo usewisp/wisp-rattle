@@ -1,0 +1,38 @@
+from Prim.Native.Nat use ℕ, suc, zero, ◌-◌, ◌+◌, ◌≤◌
+from Rattle.field.specs use times, plus, minus
+from Rattle.g1.specs use XY, fold
+from Rattle.scalar_mul.specs use G2, Equation, fold2
+pub from Rattle.radix.specs use Plan, Offset, Coset, Prefix
+from native.List use get_or, length
+from std.List use List, []
+from std.Path use ◌≡◌
+
+abbrev pub dot : List ℕ → List ℕ → ℕ → ℕ
+dot a x zero = 0
+dot a x (suc j) = plus (dot a x j) (times (get_or a j 0) (get_or x j 0))
+
+abbrev pub rows : List (List ℕ) → List ℕ → ℕ → ℕ
+rows mat x i = dot (get_or mat i []) x (length x)
+
+abbrev pub prod : List ℕ → List ℕ → ℕ → ℕ
+prod a b i = times (get_or a i 0) (get_or b i 0)
+
+abbrev pub residual : List ℕ → List ℕ → List ℕ → ℕ → ℕ
+residual a b c i = minus (prod a b i) (get_or c i 0)
+
+abbrev pub private : List ℕ → ℕ → ℕ → ℕ
+private x m i = get_or x (length x - m + i) 0
+
+abbrev pub Path : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ →
+    List (List ℕ) → List (List ℕ) → List ℕ →
+    List XY → List XY → List G2 → List XY → List XY →
+    XY → XY → G2 → XY → G2 → ℕ → ℕ → XY → G2 → XY → Type 0
+Path n m h k w iw scale inc l r x qa qb qt qc qh alpha beta1 beta2 delta1 delta2 u v pa pb pc =
+    (a b c ao bo co hs priv : List ℕ) ×
+    (length a ≡ h) × (length b ≡ h) × (length c ≡ h) ×
+    Prefix a (rows l x) h × Prefix b (rows r x) h × Prefix c (prod a b) h ×
+    Coset a k w iw scale inc ao × Coset b k w iw scale inc bo × Coset c k w iw scale inc co ×
+    (length hs ≡ h) × Prefix hs (residual ao bo co) h ×
+    (length priv ≡ m) × Prefix priv (private x m) m ×
+    Equation (fold n qa x) (fold n qb x) (fold2 n qt x) (fold m qc priv) (fold h qh hs)
+        alpha beta1 beta2 delta1 delta2 u v pa pb pc

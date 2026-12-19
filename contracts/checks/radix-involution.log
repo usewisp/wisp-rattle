@@ -1,0 +1,10 @@
+rev k (rev k i) ≡ i -> rev k (rev k i) ≡ k
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+  --> radix/proofs/Iter.antt:35:5
+   |
+35 |     grind_qf (involution k (i / 2) (omega (two-pow-succ k)))
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `rev (suc k) (rev (suc k) i) ≡ suc k`, at `rev k ((rev k (i / 2) + i % 2 * 2 ^ k) / 2)` = `3`, `(rev k (i / 2) + i % 2 * 2 ^ k) % 2 * 2 ^ k` = `0`, `(rev k (i / 2) + i % 2 * 2 ^ k) % 2` = `0`, `k` = `1`, `i` = `1`, `rev k (i / 2)` = `1`, `i % 2` = `1`, `2 ^ k` = `1`, `i % 2 * 2 ^ k` = `3`, `(rev k (i / 2) + i % 2 * 2 ^ k) / 2` = `2`,
+        `i / 2` = `0`, `rev k (rev k (i / 2))` = `1`, and 2 more terms. It knows nothing more about `rev k ((rev k (i / 2) + i % 2 * 2 ^ k) / 2)`, `rev k (i / 2)`, `i % 2 * 2 ^ k`
+
+found 1 error

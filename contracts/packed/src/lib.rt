@@ -1,0 +1,38 @@
+#![total]
+use field::Words;
+
+fn chunk(n: Words, i: u32) -> u128
+    requires { i ≤ 4 }
+    ensures { result ≡ (n / (2 ^ (64 * i))) % (2 ^ 128) }
+{
+    let Words(a, c, d, e) = n;
+    let b = 18446744073709551616u128;
+    if i == 0 { a as u128 + b * c as u128 }
+    else if i == 1 { c as u128 + b * d as u128 }
+    else if i == 2 { d as u128 + b * e as u128 }
+    else if i == 3 { e as u128 }
+    else { 0 }
+}
+
+pub fn digit(n: Words, bit: u32, width: u32) -> u128
+    requires { (bit ≤ 256) × (width ≤ 13) }
+    ensures { result ≡ specs.raw n bit width }
+{
+    let pair = chunk(n, bit / 64);
+    prove! { (0 < 2 ^ (bit % 64)) × (2 ^ (bit % 64) < 2 ^ 128) × (0 < 2 ^ width) × (2 ^ width < 2 ^ 128) };
+    pair / (1u128 << (bit % 64)) % (1u128 << width)
+}
+
+// Return magnitude and negative flag, including negative zero.
+pub fn signed(n: Words, bit: u32, width: u32) -> (u128, bool)
+    requires { (bit ≤ 256) × (0 < width) × (width ≤ 13) }
+    ensures {
+        (result.0 ≡ specs.magnitude n bit width) ×
+        (result.1 ≡ cond (specs.sign n bit width) false true) × (result.0 ≤ 2 ^ (width - 1)) }
+{
+    let half = 1u128 << (width - 1);
+    let raw = digit(n, bit, width);
+    let c = if bit == 0 { 0 } else { digit(n, bit - 1, 1) };
+    prove! { (half ≡ 2 ^ (width - 1)) × (half ≤ 4096) × (2 ^ width ≡ 2 * half) × (raw < 2 * half) × (c ≤ 1) };
+    if raw >= half { (2 * half - raw - c, true) } else { (raw + c, false) }
+}

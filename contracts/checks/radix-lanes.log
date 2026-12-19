@@ -1,0 +1,17 @@
+plus u v -> plus v v
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> radix/proofs/Iter.antt:67:5
+   |
+67 |     grind_qf (ih j omega lt, ih m omega bound)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that:
+        `(j' : ℕ) → m ≤ h → j' < h → row m o h s t a (o + j') ≡ cond (ltb j' m) (plus (times (a (o + j' + h)) (t (j' * s))) (times (a (o + j' + h)) (t (j' * s)))) (a (o + j')) × row m o h s t a (o + j' + h) ≡ cond (ltb j' m) (minus (a (o + j')) (times (a (o + j' + h)) (t (j' * s)))) (a (o + j' + h))`.
+      By the other facts alone, the goal fails, where it asks for `row (suc m) o h s t a (o + j) ≡ cond (ltb j (suc m)) (plus (times (a (o + j + h)) (t (j * s))) (times (a (o + j + h)) (t (j * s)))) (a (o + j))`
+      at `cond (ltb j (suc m)) (plus (times (a (o + j + h)) (t (j * s))) (times (a (o + j + h)) (t (j * s)))) (a (o + j))` = `1`, `row (suc m) o h s t a (o + j)`
+      = `10944121435919637611123202872628637544274182200208017171849102093287904247809`, `h` = `1`, `compare (o + j) (o + m + h)` = `Prim.Native.Nat.lt`, `eqb (o + j) (o + m + h)` = `false`
+      `compare (o + j) (o + m)` = `eq`, `eqb (o + j) (o + m)` = `true`, `compare (suc j) (suc m)` = `eq`, `ltb j (suc m)` = `true`, `a (o + j + h) * t (j * s)` = `10944121435919637611123202872628637544274182200208017171849102093287904247809`
+      `a (o + j + h) * t (j * s) % 21888242871839275222246405745257275088548364400416034343698204186575808495617` = `10944121435919637611123202872628637544274182200208017171849102093287904247809`, `m`
+      = `0`, and 42 more terms
+      (to paste this, add: from Prim.Native.Nat use compare, eq; from std.Bool use false, true)
+
+found 1 error

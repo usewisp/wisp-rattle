@@ -1,5 +1,6 @@
 #![total]
 mod exponent;
+ghost { from native.List use get_or };
 
 use std::marker::Model;
 use fq::{Fq, square, mul, sub, add as plus, equal, from_u64, one, zero};
@@ -185,4 +186,77 @@ pub fn fast_add(a: Jacobian, b: Jacobian) -> Jacobian
     let bb = square(b.z);
     combine(a, mul(a.x, bb), mul(b.x, aa),
         mul(mul(a.y, bb), b.z), mul(mul(b.y, aa), a.z), mul(a.z, b.z))
+}
+
+pub fn batch<const N: usize>(ds: &[Fq; N]) -> [Fq; N]
+    ensures {
+        specs.Done ds.now result 0 N ×
+        ((i : ℕ) → i < N → 0 < get_or ds.now i 0 → get_or ds.now i 0 < specs.p →
+            specs.times (get_or ds.now i 0) (get_or result i 0) ≡ 1) }
+{
+    let mut out = [zero(); N];
+    let mut acc = one();
+    for i in 0..N {
+        out[i] = acc;
+        let d = mul(ds[i], one());
+        if !equal(d, zero()) { acc = mul(acc, d); }
+    }
+    let mut back = fermat(acc);
+    for t in 0..N {
+        let j = N - 1 - t;
+        let d = mul(ds[j], one());
+        if equal(d, zero()) {
+            out[j] = zero();
+        } else {
+            out[j] = mul(out[j], back);
+            back = mul(back, d);
+        }
+    }
+    out
+}
+
+pub fn norm2(x: Fq, y: Fq) -> Fq
+    ensures {
+        (result ≡ specs.plus (specs.sq x) (specs.sq y)) ×
+        (x < specs.p → y < specs.p → result ≡ 0 → (x ≡ 0) × (y ≡ 0)) }
+{
+    plus(square(x),square(y))
+}
+
+fn denominator(a: Affine, b: Affine) -> Fq
+    ensures { result ≡ specs.denominator a b }
+{
+    if is_identity(a) || is_identity(b) { return zero(); }
+    if equal(a.x,b.x) {
+        return if equal(a.y,b.y) { plus(a.y,a.y) } else { zero() };
+    }
+    sub(b.x,a.x)
+}
+
+fn complete(a: Affine, b: Affine, i: Fq) -> Affine
+    requires { i ≡ specs.individual (specs.denominator a b) }
+    ensures { result ≡ specs.sum a b }
+{
+    if is_identity(a) { return b; }
+    if is_identity(b) { return a; }
+    prove! { i ≡ specs.inv (specs.denominator a b) };
+    if equal(a.x,b.x) {
+        if !equal(a.y,b.y) || equal(a.y,zero()) { return to_affine(identity()); }
+        let xx = square(a.x);
+        let dy = plus(plus(xx,xx),xx);
+        return to_affine(line(a,b.x,mul(dy,i)));
+    }
+    to_affine(line(a,b.x,mul(sub(b.y,a.y),i)))
+}
+
+// One live round, with one independent addition in each selected bucket.
+pub fn batch_add<const N: usize>(ps: &[Affine; N], qs: &[Affine; N]) -> [Affine; N]
+    ensures { specs.Combined ps.now qs.now result N }
+{
+    let mut ds = [zero();N];
+    for i in 0..N { ds[i] = denominator(ps[i],qs[i]); }
+    let invs = batch(&ds);
+    let mut out = [to_affine(identity());N];
+    for j in 0..N { out[j] = complete(ps[j],qs[j],invs[j]); }
+    out
 }

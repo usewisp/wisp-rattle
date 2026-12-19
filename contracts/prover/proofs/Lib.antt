@@ -1,0 +1,63 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic
+use Rattle.prover.crate.needs as needs
+from Rattle.prover.specs use Prefix, rows, prod, residual as diff, private as suffix, dot
+from Prim.Native.Nat use ℕ, suc, ◌<◌, ◌+◌, ◌-◌
+from native.Nat use eq-or-lt_of_le
+from native.List use get_or, get_elem?-eq-get_or, set, length, get_or-set_same, get_or-set-ne
+from std.List use List, []
+from std.Path use ◌≡◌
+from std.Logic use inl, inr
+write_one : (xs : List ℕ) (f : ℕ → ℕ) (j v : ℕ) →
+    j < length xs → Prefix xs f j → v ≡ f j → Prefix (set xs j v) f (suc j)
+write_one xs f j v lt prev eq i bound =
+    elim (eq-or-lt_of_le {n = i} {m = j} omega) [
+        inl here ↦ grind (get_or-set_same)
+      | inr earlier ↦ grind (prev i earlier, get_or-set-ne)
+    ]
+
+
+pub evaluate-loop-i-preserved {𝓁} : needs.evaluate-loop-i-preserved-goal {𝓁}
+evaluate-loop-i-preserved g k j lt =
+    let a = k.args in
+    let i = k.loop-i.i in
+    let e = get_elem?-eq-get_or a.mat.now [] {n = i} omega in
+    write_one k.loop-i.out (rows a.mat.now a.x.now) i k.dot-out.result
+        omega k.loop-i.invariant grind_qf j grind_qf
+
+pub products-loop-i-preserved {𝓁} : needs.products-loop-i-preserved-goal {𝓁}
+products-loop-i-preserved g k j lt =
+    let a = k.args in
+    let i = k.loop-i.i in
+    let e = get_elem?-eq-get_or a.a.now 0 {n = i} omega in
+    let f = get_elem?-eq-get_or a.b.now 0 {n = i} omega in
+    write_one k.loop-i.out (prod a.a.now a.b.now) i k.mul-out.result
+        omega k.loop-i.invariant grind_qf j grind_qf
+
+pub residual-loop-i-preserved {𝓁} : needs.residual-loop-i-preserved-goal {𝓁}
+residual-loop-i-preserved g k j lt =
+    let a = k.args in
+    let i = k.loop-i.i in
+    let e = get_elem?-eq-get_or a.a.now 0 {n = i} omega in
+    let f = get_elem?-eq-get_or a.b.now 0 {n = i} omega in
+    let z = get_elem?-eq-get_or a.c.now 0 {n = i} omega in
+    write_one k.loop-i.out (diff a.a.now a.b.now a.c.now) i k.sub-out.result
+        omega k.loop-i.invariant grind_qf j grind_qf
+
+pub private-loop-i-preserved {𝓁} : needs.private-loop-i-preserved-goal {𝓁}
+private-loop-i-preserved g k j lt =
+    let i = k.loop-i.i in
+    let e = get_elem?-eq-get_or k.args.x.now 0 {n = g.N - g.M + i} omega in
+    write_one k.loop-i.out (suffix k.args.x.now g.M) i k.element-x.value
+        omega k.loop-i.invariant grind_qf j grind_qf
+
+pub prove-returns {𝓁} : needs.prove-returns-goal {𝓁}
+prove-returns g k =
+    (k.evaluate-a.result, k.evaluate-b.result, k.products-c.result,
+     k.odd_coset-ao.result, k.odd_coset-bo.result, k.odd_coset-co.result,
+     k.residual-hs.result, k.private-privs.result, omega, omega, omega,
+     k.evaluate-a.ensures.value, k.evaluate-b.ensures.value, k.products-c.ensures.value,
+     k.odd_coset-ao.ensures.value, k.odd_coset-bo.ensures.value, k.odd_coset-co.ensures.value,
+     omega, (λ i lt. grind_qf (k.residual-hs.ensures.value i lt)), omega,
+     k.private-privs.ensures.value, k.reference.ensures.value)

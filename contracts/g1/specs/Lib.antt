@@ -130,3 +130,33 @@ fold zero bases scalars = infinity
 fold (suc i) bases scalars =
     sum (fold i bases scalars)
         (multiple 256 (get_or scalars i 0) (get_or bases i infinity))
+
+-- Zero marks an entry omitted from the pending slope list.
+abbrev pub factor : ℕ → ℕ
+factor d = cond (eqb (d % p) 0) 1 (d % p)
+
+abbrev pub individual : ℕ → ℕ
+individual d = cond (eqb (d % p) 0) 0 (inv (d % p))
+
+abbrev pub prod : List ℕ → ℕ → ℕ
+prod ds zero = 1
+prod ds (suc i) = times (prod ds i) (factor (get_or ds i 0))
+
+abbrev pub Prefixes : List ℕ → List ℕ → ℕ → Type 0
+Prefixes ds out i = (j : ℕ) → j < i → get_or out j 0 ≡ prod ds j
+
+abbrev pub Done : List ℕ → List ℕ → ℕ → ℕ → Type 0
+Done ds out i n = (j : ℕ) → i ≤ j → j < n → get_or out j 0 ≡ individual (get_or ds j 0)
+
+-- Entries completed without a slope occupy zero slots.
+abbrev pub denominator : XY → XY → ℕ
+denominator a b = cond (inf a) 0 (cond (inf b) 0
+    (cond (eqb a.x b.x) (cond (eqb a.y b.y) (times 2 a.y) 0) (minus b.x a.x)))
+
+abbrev pub Pending : List XY → List XY → List ℕ → ℕ → Type 0
+Pending ps bs ds n = (j : ℕ) → j < n → get_or ds j 0 ≡
+    denominator (get_or ps j infinity) (get_or bs j infinity)
+
+abbrev pub Combined : List XY → List XY → List XY → ℕ → Type 0
+Combined ps bs out n = (j : ℕ) → j < n → get_or out j infinity ≡
+    sum (get_or ps j infinity) (get_or bs j infinity)

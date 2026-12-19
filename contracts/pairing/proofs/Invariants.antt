@@ -1,0 +1,16 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattle.pairing.crate.given use miller-given, final_power-given
+from Rattle.pairing.specs use loop, binary, exponent
+from Prim.Native.Nat use ◌-◌, ◌/◌, ◌^◌
+from std.Path use ◌≡◌
+
+abbrev pub miller {𝓁} : miller-given {𝓁, _}
+miller = record {
+    loop-i = λ now. now.a ≡ loop now.i now.args.p now.args.q;
+}
+
+abbrev pub final_power {𝓁} : final_power-given {𝓁, _}
+final_power = record {
+    loop-i = λ now. now.acc ≡ binary now.i now.args.x (exponent / (2 ^ (2790 - now.i)));
+}

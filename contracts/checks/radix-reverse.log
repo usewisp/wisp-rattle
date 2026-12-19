@@ -1,0 +1,29 @@
+i / 2 -> i / 3
+error: `reverse` has goals that its tactic doesn't prove
+  --> radix/src/lib.rt:75:1
+   |
+75 | fn reverse(k: usize, i: usize) -> usize
+   | ^
+      this-call : ThisCall
+      args : { k : ℕ; i : ℕ; }
+      requires : ⟦k ≤ 28⟧ where k = args.k
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { k : args.k < (address_space target); i : args.i < (address_space target); }
+      if-k-eq0 : { is : args.k ≡ 0; }
+      -- no longer known: if-k-eq0
+      if-k-eq0 : { is : ¬ (args.k ≡ 0); }
+      reverse-r : { result : ℕ; ensures : { value : ⟦(result ≡ specs.rev k i) × (result < 2 ^ k)⟧ where k = args.k - 1, i = args.i / 3, result = reverse-r.result; }; range : reverse-r.result < (address_space target); }
+      prove : reverse-claim-0 args args.k args.i reverse-r.result
+    goal returns, line 82 : ⟦(result ≡ specs.rev k i) × (result < 2 ^ k)⟧ where k = args.k, i = args.i, result = reverse-r.result + ((args.i % 2) * ((1 * (2 ^ (args.k - 1))) % (address_space target)))
+      -- a `usize` may have 32 bits here, unless the crate has #![targets("x86_64-linux")]
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.radix.crate.needs use reverse-returns-goal
+      pub reverse-returns {𝓁} : reverse-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      reverse-returns known = grind_qf
+
+found 1 error

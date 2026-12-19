@@ -1,0 +1,17 @@
+square12(a.1) -> a.1
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> pairing/proofs/Lib.antt:26:21
+   |
+26 | advance-returns k = grind_qf
+   |                     ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`,
+        `record {if-bit : record {is : Equal {𝓁} Bool k.args.bit true}; extra : record {result : State-Value; ensures : record {value : extra-ensures-as-written {𝓁} record {} k.this-call (State-make-State {𝓁} k.tangent-t.result.0 k.step.result) k.args.p k.args.q result}}; value-is : Equal {𝓁} State-Value k.if-bit.value extra.result}`.
+      By the other facts alone, the goal fails, where it asks for `k.if-bit.value.t.x.r ≡ (advance k.args.a k.args.p k.args.q k.args.bit).t.x.r`
+      at `(advance k.args.a k.args.p k.args.q k.args.bit).t.x.r` = `0`, `k.if-bit.value.t.x.r` = `1`, `k.args.bit` = `true`, `k.tangent-t.result.1.a.r * k.fields_of-p.y` = `0`, `k.tangent-t.result.1.a.r * k.fields_of-p.y % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `0`, `k.tangent-t.result.1.a.i * k.fields_of-p.y` = `0`, `k.tangent-t.result.1.a.i * k.fields_of-p.y % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+      `k.tangent-t.result.1.b.r * k.fields_of-p.x` = `0`, `k.tangent-t.result.1.b.r * k.fields_of-p.x % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+      `k.tangent-t.result.1.b.i * k.fields_of-p.x` = `0`, `k.tangent-t.result.1.b.i * k.fields_of-p.x % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+      `k.fields_of-p.y * k.tangent-t.result.1.a.r` = `0`, and 21 more terms
+      (to paste this, add: from Prim.Native.Nat use ◌*◌; from Rattle.pairing.contracts use State-Value, State-make-State; from Rattle.pairing.crate.contracts use extra-ensures-as-written; from RattleLanguage.Target use Target; from RattleTyping.Proofs.Citations use Equal)
+
+found 1 error

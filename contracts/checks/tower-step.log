@@ -1,0 +1,16 @@
+line(l,x,y) -> line(l,y,x)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> tower/proofs/Lib.antt:144:18
+    |
+144 | step-returns k = grind_qf
+    |                  ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `k.mul12.result.lo.a.r ≡ (a2 (m6 k.args.f.lo (line k.args.l k.args.x k.args.y).lo).a (Rattle.tower.specs.v (m6 k.args.f.hi (line k.args.l k.args.x k.args.y).hi)).a).r`
+      at `(a2 (m6 k.args.f.lo record {a = record {r = k.args.l.a.r * k.args.y % 21888242871839275222246405745257275088696311157297823662689037894645226208583; i = k.args.l.a.i * k.args.y % 21888242871839275222246405745257275088696311157297823662689037894645226208583}; b = record {r = 0; i = 0}; c = record {r …`
+      = `0`, `k.mul12.result.lo.a.r` = `1`, `k.args.l.a.r * k.args.y` = `0`, `k.args.l.a.r * k.args.y % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`
+      `k.args.l.a.i * k.args.y` = `0`, `k.args.l.a.i * k.args.y % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`, `k.args.l.b.r * k.args.x` = `0`
+      `k.args.l.b.r * k.args.x % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`, `k.args.l.b.i * k.args.x` = `0`
+      `k.args.l.b.i * k.args.x % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `0`, `k.args.l.a.r * k.args.x` = `1`
+      `k.args.l.a.r * k.args.x % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `1`, and 18 more terms
+      (to paste this, add: from Rattle.tower.specs use line; from RattleLanguage.Target use Target)
+
+found 1 error

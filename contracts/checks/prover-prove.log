@@ -1,0 +1,11 @@
+products(&a, &b) -> products(&a, &a)
+error: computed as far as they go, the two types differ only where one has `k.evaluate-b.result` (expected) and the other has `k.evaluate-a.result` (found)
+  --> prover/proofs/Lib.antt:60:62
+   |
+60 |      k.evaluate-a.ensures.value, k.evaluate-b.ensures.value, k.products-c.ensures.value,
+   |                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+      expected type `Prefix k.products-c.result (prod k.evaluate-a.result k.evaluate-b.result) g.H`
+      but this has type `(j : ℕ) → j < g.H → get_or k.products-c.result j 0 ≡ prod k.evaluate-a.result k.evaluate-a.result j`
+      one side (found) is shown computed, as a hole's goal is
+
+found 1 error

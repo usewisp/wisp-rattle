@@ -1,0 +1,8 @@
+x ^ (p - 1) % p ≡ 1 -> x ^ (p - 1) % p ≡ 2
+error: expected type `p - 1 ≡ 1`, but this has type `p - 1 ≡ 2`
+   --> g1/proofs/Curve.antt:156:27
+    |
+156 |     let bad : p - 1 ≡ 1 = sym neg ∙ sym h ∙ e ∙ u in
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+found 1 error

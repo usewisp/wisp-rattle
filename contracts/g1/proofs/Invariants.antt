@@ -1,10 +1,35 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattle.g1.crate.given use batch_add-given
+from Rattle.g1.specs use Pending, Combined
 from Rattle.g1.crate.given use pow_bits-given
 from Rattle.g1.specs use prefix, power
 from std.Path use ◌≡◌
+from Rattle.g1.crate.given use batch-given
+from Rattle.g1.specs use prod, Prefixes, Done, times, p
+from Prim.Native.Nat use ◌-◌, ◌<◌
+from native.List use length
+
 
 abbrev pub pow_bits {𝓁} : pow_bits-given {𝓁, _}
 pow_bits = record {
     loop-i = λ now. now.acc ≡ power now.args.x (prefix now.i now.bits);
+}
+
+abbrev pub batch {𝓁} : (g : _) → batch-given {𝓁, _} g
+batch g = record {
+    loop-i = λ now.
+        let ds = now.args.ds.now in
+        (now.acc ≡ prod ds now.i) × (0 < now.acc) × (now.acc < p) × Prefixes ds now.out now.i;
+    loop-t = λ now.
+        let ds = now.args.ds.now in
+        let n = length ds in
+        let j = n - now.t in
+        (times (prod ds j) now.back ≡ 1) × Prefixes ds now.out j × Done ds now.out j n;
+}
+
+abbrev pub batch_add {𝓁} : (g : _) → batch_add-given {𝓁, _} g
+batch_add g = record {
+    loop-i = λ now. Pending now.args.ps.now now.args.qs.now now.ds now.i;
+    loop-j = λ now. Combined now.args.ps.now now.args.qs.now now.out now.j;
 }

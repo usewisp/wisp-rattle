@@ -1,0 +1,15 @@
+add(d,d) -> sub(d,d)
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> tower/proofs/Lib.antt:28:21
+   |
+28 | square2-returns k = grind_qf
+   |                     ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `square2-ensures-as-written {𝓁} record {} k.this-call k.args.x (Ext-make-Ext {𝓁} k.sub.result k.sub-2.result)`, at `k.args.x.r` = `2`
+      `k.args.x.i` = `3`, `k.sub.result` = `21888242871839275222246405745257275088696311157297823662689037894645226208578`, `k.args.x.r * k.args.x.r` = `4`
+      `k.args.x.r * k.args.x.r % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `4`, `k.args.x.i * k.args.x.i` = `9`
+      `k.args.x.i * k.args.x.i % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `9`, `k.args.x.r * k.args.x.i` = `6`
+      `k.args.x.r * k.args.x.i % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `6`, `k.args.x.i * k.args.x.r` = `6`
+      `k.args.x.i * k.args.x.r % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `6`, `k.sub-2.result` = `0`, and 27 more terms
+      (to paste this, add: from Prim.Native.Nat use ◌%◌; from Rattle.scalar_mul.contracts use Ext-make-Ext; from Rattle.tower.contracts use square2-ensures-as-written)
+
+found 1 error

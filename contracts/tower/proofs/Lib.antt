@@ -1,0 +1,144 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+use Rattle.tower.crate.needs as needs
+from Rattle.tower.specs use norm, pair, z, quotient, eq
+from Rattle.fq.specs use minus, times
+from Rattle.g1.specs use individual
+from Prim.Native.Nat use ◌<◌, ◌%◌, ◌-◌
+from std.Logic use inl, inr
+from native.Nat use eq-or-lt_of_le, mul-mod-mod
+from native.List use get_elem?-eq-get_or, get_or, get_or-set_same, get_or-set-ne
+from std.Path use ap
+from Rattle.tower.specs use dbl, join, sum
+from Rattle.tower.specs use Ext, Six, a2, s2, m2, m6
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌
+from native.Nat use mul-mod
+from Rattle.fq.specs use p
+from std.Path use ◌≡◌
+
+pub add2-returns {𝓁} : needs.add2-returns-goal {𝓁}
+unfolding a2
+add2-returns k = grind_qf
+
+pub sub2-returns {𝓁} : needs.sub2-returns-goal {𝓁}
+unfolding s2
+sub2-returns k = grind_qf
+
+pub mul2-returns {𝓁} : needs.mul2-returns-goal {𝓁}
+unfolding m2
+mul2-returns k =
+    let a = k.args in
+    grind_qf (mul-mod (a.x.r + a.x.i) (a.y.r + a.y.i) p)
+
+pub square2-returns {𝓁} : needs.square2-returns-goal {𝓁}
+unfolding m2
+square2-returns k = grind_qf
+
+pub xi-returns {𝓁} : needs.xi-returns-goal {𝓁}
+unfolding a2 m2
+xi-returns k = grind_qf
+
+pub cross-returns {𝓁} : needs.cross-returns-goal {𝓁}
+unfolding a2 m2 s2
+cross-returns k =
+    let a = k.args in
+    let r = a.x.r + a.y.r in
+    let i = a.x.i + a.y.i in
+    let u = a.u.r + a.v.r in
+    let v = a.u.i + a.v.i in
+    grind_qf (mul-mod r u p, mul-mod r v p, mul-mod i u p, mul-mod i v p)
+
+pub mul6-returns {𝓁} : needs.mul6-returns-goal {𝓁}
+unfolding m6
+mul6-returns k = grind_qf
+
+comm2 : (x y : Ext) → m2 x y ≡ m2 y x
+unfolding m2
+comm2 x y = grind_qf
+
+pub square6-returns {𝓁} : needs.square6-returns-goal {𝓁}
+unfolding m6
+square6-returns k =
+    let x = k.args.x in
+    grind_qf (comm2 x.a x.b, comm2 x.a x.c, comm2 x.b x.c)
+
+comm6 : (x y : Six) → m6 x y ≡ m6 y x
+unfolding m6 a2
+comm6 x y = grind_qf (comm2 x.a y.a, comm2 x.a y.b, comm2 x.a y.c,
+    comm2 x.b y.a, comm2 x.b y.b, comm2 x.b y.c,
+    comm2 x.c y.a, comm2 x.c y.b, comm2 x.c y.c)
+
+pub square12-returns {𝓁} : needs.square12-returns-goal {𝓁}
+square12-returns k = grind_qf (comm6 k.args.x.lo k.args.x.hi)
+
+pub tangent-returns {𝓁} : needs.tangent-returns-goal {𝓁}
+unfolding dbl
+tangent-returns k = grind_qf
+
+pub join-returns {𝓁} : needs.join-returns-goal {𝓁}
+unfolding join
+join-returns k = grind_qf
+
+pub sum-returns {𝓁} : needs.sum-returns-goal {𝓁}
+unfolding sum
+sum-returns k = grind_qf
+pub sum-returns-then-is_zero {𝓁} : needs.sum-returns-then-is_zero-goal {𝓁}
+unfolding sum
+sum-returns-then-is_zero k = grind_qf
+pub sum-returns-then-is_zero-2 {𝓁} : needs.sum-returns-then-is_zero-2-goal {𝓁}
+unfolding sum
+sum-returns-then-is_zero-2 k = grind_qf
+pub sum-returns-then-is_zero-3 {𝓁} : needs.sum-returns-then-is_zero-3-goal {𝓁}
+unfolding sum
+sum-returns-then-is_zero-3 k = grind_qf
+
+conjugate : (a : Ext) (d : ℕ) → times (norm a) d ≡ 1 →
+    m2 a (pair (times a.r d) (minus 0 (times a.i d))) ≡ pair 1 0
+unfolding m2
+conjugate a d ok =
+    let x = a.r in
+    let y = a.i in
+    let v = times y d in
+    let e : v + (p - v) ≡ p = omega in
+    let neg : (r : ℕ) → (times r (minus 0 v) + r * y * d) % p ≡ 0 = λ r.
+        omega (ap (λ t. r * t) e, mul-mod-mod r (p - v) p, mul-mod-mod r (y * d) p) in
+    let sum = mul-mod-mod d (times x x + times y y) p in
+    grind_qf (neg x, neg y, mul-mod-mod x (x * d) p, mul-mod-mod y (x * d) p,
+        mul-mod-mod d (x * x) p, mul-mod-mod d (y * y) p)
+
+pub batch2-loop-i-preserved {𝓁} : needs.batch2-loop-i-preserved-goal {𝓁}
+batch2-loop-i-preserved g k j lt =
+    let i = k.loop-i.i in
+    let read = get_elem?-eq-get_or k.args.xs.now z {n = i} omega in
+    elim (eq-or-lt_of_le {n = j} {m = i} grind_qf) [
+        inl same ↦ (grind (get_or-set_same), λ u v e.
+            grind_qf (k.norm2-ns.ensures.value.1 grind_qf grind_qf grind_qf))
+      | inr prev ↦
+            let h = k.loop-i.invariant j prev in
+            (grind (get_or-set-ne), h.1)
+    ]
+
+pub batch2-loop-j-preserved {𝓁} : needs.batch2-loop-j-preserved-goal {𝓁}
+batch2-loop-j-preserved g k i lt =
+    let j = k.loop-j.j in
+    let read = get_elem?-eq-get_or k.args.xs.now z {n = j} omega in
+    let d = get_elem?-eq-get_or k.batch-ds.result 0 {n = j} omega in
+    let a = get_or k.args.xs.now j z in
+    let n = k.loop-i.invariant j omega in
+    let h = k.batch-ds.ensures.value.0 j omega omega in
+    elim (eq-or-lt_of_le {n = i} {m = j} grind_qf) [
+        inl same ↦
+            (grind (get_or-set_same), λ zero. grind (get_or-set_same), λ x y nz.
+                let test = n.1 grind_qf grind_qf in
+                let ok = k.batch-ds.ensures.value.1 j omega grind_qf omega in
+                let e = conjugate a k.element-ds.value grind_qf in
+                grind (get_or-set_same))
+      | inr prev ↦
+            let old = k.loop-j.invariant i prev in
+            (grind (get_or-set-ne), λ zero. grind (get_or-set-ne), λ x y nz.
+                let ok = old.2 x y nz in grind (get_or-set-ne))
+    ]
+
+pub step-returns {𝓁} : needs.step-returns-goal {𝓁}
+step-returns k = grind_qf

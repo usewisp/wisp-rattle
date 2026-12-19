@@ -1,0 +1,238 @@
+#![total]
+use fq::{Fq, add, sub, mul, zero, one, equal};
+use scalar_mul::{Ext, G2};
+use std::marker::Model;
+
+pub fn add2(x: Ext, y: Ext) -> Ext
+    ensures { result ≡ specs.a2 x y }
+{
+    Ext(add(x.0,y.0), add(x.1,y.1))
+}
+
+pub fn sub2(x: Ext, y: Ext) -> Ext
+    ensures { result ≡ specs.s2 x y }
+{
+    Ext(sub(x.0,y.0), sub(x.1,y.1))
+}
+
+pub fn mul2(x: Ext, y: Ext) -> Ext
+    ensures { result ≡ specs.m2 x y }
+{
+    let a = mul(x.0,y.0);
+    let b = mul(x.1,y.1);
+    let c = mul(add(x.0,x.1),add(y.0,y.1));
+    Ext(sub(a,b),sub(sub(c,a),b))
+}
+
+pub fn square2(x: Ext) -> Ext
+    ensures { result ≡ specs.m2 x x }
+{
+    let d = mul(x.0,x.1);
+    Ext(sub(fq::square(x.0),fq::square(x.1)),add(d,d))
+}
+
+fn xi(x: Ext) -> Ext
+    ensures { result ≡ specs.xi x }
+{
+    let two = add2(x,x);
+    let four = add2(two,two);
+    let nine = add2(add2(four,four),x);
+    Ext(sub(nine.0,mul(x.1,one())),add(nine.1,x.0))
+}
+
+fn cross(x: Ext, y: Ext, u: Ext, v: Ext, a: Ext, b: Ext) -> Ext
+    requires { (a ≡ specs.m2 x u) × (b ≡ specs.m2 y v) }
+    ensures { result ≡ specs.a2 (specs.m2 x v) (specs.m2 y u) }
+{
+    sub2(sub2(mul2(add2(x,y),add2(u,v)),a),b)
+}
+
+#[derive(Clone, Copy)]
+pub struct Six(pub Ext, pub Ext, pub Ext);
+
+impl Model for Six {
+    ghost Value = { specs.Six };
+    ghost Six = { specs.six };
+}
+
+fn add6(x: Six, y: Six) -> Six
+    ensures { result ≡ specs.a6 x y }
+{
+    Six(add2(x.0,y.0),add2(x.1,y.1),add2(x.2,y.2))
+}
+
+fn shift(x: Six) -> Six
+    ensures { result ≡ specs.v x }
+{
+    Six(xi(x.2),x.0,x.1)
+}
+
+pub fn mul6(x: Six, y: Six) -> Six
+    ensures { result ≡ specs.m6 x y }
+{
+    let a = mul2(x.0,y.0);
+    let b = mul2(x.1,y.1);
+    let c = mul2(x.2,y.2);
+    Six(add2(a,xi(cross(x.1,x.2,y.1,y.2,b,c))),
+        add2(cross(x.0,x.1,y.0,y.1,a,b),xi(c)),
+        add2(cross(x.0,x.2,y.0,y.2,a,c),b))
+}
+
+pub fn square6(x: Six) -> Six
+    ensures { result ≡ specs.m6 x x }
+{
+    let ab = mul2(x.0,x.1);
+    let ac = mul2(x.0,x.2);
+    let bc = mul2(x.1,x.2);
+    Six(add2(square2(x.0),xi(add2(bc,bc))),
+        add2(add2(ab,ab),xi(square2(x.2))),
+        add2(add2(ac,ac),square2(x.1)))
+}
+
+#[derive(Clone, Copy)]
+pub struct Twelve(pub Six, pub Six);
+
+impl Model for Twelve {
+    ghost Value = { specs.Twelve };
+    ghost Twelve = { specs.twelve };
+}
+
+pub fn mul12(x: Twelve, y: Twelve) -> Twelve
+    ensures { result ≡ specs.m12 x y }
+{
+    Twelve(add6(mul6(x.0,y.0),shift(mul6(x.1,y.1))),
+        add6(mul6(x.0,y.1),mul6(x.1,y.0)))
+}
+
+pub fn square12(x: Twelve) -> Twelve
+    ensures { result ≡ specs.m12 x x }
+{
+    let ab = mul6(x.0,x.1);
+    Twelve(add6(square6(x.0),shift(square6(x.1))),add6(ab,ab))
+}
+
+#[derive(Clone, Copy)]
+pub struct Point(pub Ext, pub Ext, pub Ext);
+
+impl Model for Point {
+    ghost Value = { specs.Point };
+    ghost Point = { specs.point };
+}
+
+fn is_zero(a: Ext) -> bool
+    ensures { result ≡ specs.eq a specs.z }
+{
+    equal(a.0,zero()) && equal(a.1,zero())
+}
+
+fn identity() -> Point
+    ensures { result ≡ specs.id }
+{
+    let z = Ext(zero(),zero());
+    Point(z, Ext(one(),zero()), z)
+}
+
+// Pairing formulas have no exceptional branches. Preserve the raw
+// projective result as well as the three coefficients.
+pub fn tangent(t: Point) -> (Point, Six)
+    ensures { (result.0 ≡ specs.dbl t) × (result.1 ≡ specs.tangent t) }
+{
+    let Point(x,y,z) = t;
+    let xx = square2(x);
+    let yy = square2(y);
+    let zz = square2(z);
+    let m = add2(add2(xx,xx),xx);
+    let yz = mul2(y,z);
+    let nz = add2(yz,yz);
+    let v = mul2(x,yy);
+    let s = add2(v,v);
+    let d = add2(s,s);
+    let nx = sub2(sub2(square2(m),d),d);
+    let four = square2(add2(yy,yy));
+    let ny = sub2(sub2(mul2(m,sub2(d,nx)),four),four);
+    let l = Six(mul2(nz,zz),sub2(Ext(zero(),zero()),mul2(m,zz)),sub2(sub2(mul2(m,x),yy),yy));
+    (Point(nx,ny,nz),l)
+}
+
+pub fn double(t: Point) -> Point
+    ensures { result ≡ specs.double t }
+{
+    if is_zero(t.2) || is_zero(t.1) { identity() } else { tangent(t).0 }
+}
+
+fn join(u: Ext, y: Ext, h: Ext, r: Ext, d: Ext) -> Point
+    ensures { result ≡ specs.join u y h r d }
+{
+    let hh = square2(h);
+    let cube = mul2(h,hh);
+    let v = mul2(u,hh);
+    let x = sub2(sub2(sub2(square2(r),cube),v),v);
+    Point(x,sub2(mul2(r,sub2(v,x)),mul2(y,cube)),mul2(h,d))
+}
+
+pub fn chord(t: Point, q: G2) -> (Point, Six)
+    ensures {
+        (result.0 ≡ specs.join t.x t.y (specs.dx t q) (specs.dy t q) t.zz) ×
+        (result.1 ≡ specs.chord t q) }
+{
+    let zz = square2(t.2);
+    let h = sub2(mul2(q.x,zz),t.0);
+    let r = sub2(mul2(mul2(q.y,zz),t.2),t.1);
+    let nz = mul2(h,t.2);
+    (join(t.0,t.1,h,r,t.2),
+        Six(nz,sub2(Ext(zero(),zero()),r),sub2(mul2(r,q.x),mul2(nz,q.y))))
+}
+
+pub fn sum(t: Point, q: Point) -> Point
+    ensures { result ≡ specs.sum t q }
+{
+    if is_zero(t.2) { return q; }
+    if is_zero(q.2) { return t; }
+    let a = square2(t.2);
+    let b = square2(q.2);
+    let u = mul2(t.0,b);
+    let y = mul2(mul2(t.1,b),q.2);
+    let h = sub2(mul2(q.0,a),u);
+    let r = sub2(mul2(mul2(q.1,a),t.2),y);
+    if is_zero(h) {
+        return if is_zero(r) { double(t) } else { identity() };
+    }
+    join(u,y,h,r,mul2(t.2,q.2))
+}
+
+fn scale(e: Ext, n: Fq) -> Ext
+    ensures { result ≡ specs.scale e n }
+{
+    Ext(mul(e.0,n),mul(e.1,n))
+}
+
+pub fn line(l: Six, x: Fq, y: Fq) -> Twelve
+    ensures { result ≡ specs.line l x y }
+{
+    let z = Ext(zero(),zero());
+    Twelve(Six(scale(l.0,y),z,z),Six(scale(l.1,x),l.2,z))
+}
+
+pub fn step(f: Twelve, l: Six, x: Fq, y: Fq) -> Twelve
+    ensures { result ≡ specs.m12 f (specs.line l x y) }
+{
+    mul12(f,line(l,x,y))
+}
+
+// Batch the norms in Fq. The only inversion handles the whole array.
+pub fn batch2<const N: usize>(xs: &[Ext; N]) -> [Ext; N]
+    ensures { specs.Inverses xs.now result N }
+{
+    let mut ns = [zero(); N];
+    for i in 0..N {
+        let x = xs[i];
+        ns[i] = g1::norm2(x.0,x.1);
+    }
+    let ds = g1::batch(&ns);
+    let mut out = [Ext(zero(),zero()); N];
+    for j in 0..N {
+        let x = xs[j];
+        out[j] = Ext(mul(x.0,ds[j]),fq::neg(mul(x.1,ds[j])));
+    }
+    out
+}

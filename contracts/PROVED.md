@@ -492,3 +492,64 @@ The [reference function](scalar_mul/src/lib.rt) proves [Equation](scalar_mul/spe
 | reference | The A, B and C equations in terms of the specified query folds and Fr randomizers | [A](checks/scalar_mul-reference-a.log), [B](checks/scalar_mul-reference-b.log), [C](checks/scalar_mul-reference.log) |
 
 The G2 [binary step](checks/scalar_mul-step2.log) and [fold step](checks/scalar_mul-next2.log) also rejected changed statements.
+
+## Prover and verifier extensions
+
+[Batch build](checks/gap-batch.log) passed. The [batch function](g1/src/lib.rt) proves each of N results is zero for a skipped zero denominator and the individual inverse otherwise. The forward invariant proves the product stays nonzero. The reverse invariant describes both the unconsumed prefixes and the finished suffix. Rejected [backward update](checks/g1-batch.log) and [inverse recovery](checks/g1-recover_inverse.log). Replay with `tools/check-batch`.
+
+[Packed build](checks/gap-packed.log). [chunk](checks/packed-chunk.log) combines two neighboring little-endian limbs with zero extension. [digit](checks/packed-digit.log) reads bits 0 through 256 at widths through 13. [signed](checks/packed-signed.log) returns the magnitude and negative flag with the sibling's tie rule, including negative zero. [trim](checks/packed-trim.log) discards distant limbs, [high](checks/packed-high.log) identifies the carry, [balance](checks/packed-balance.log) proves one step and [partial_sum](checks/packed-partial_sum.log) tracks the remainder. [recompose](checks/packed-recompose.log) proves that the weighted positive columns equal the scalar plus the weighted negative columns for any positive width, count 256 / width + 1. Links are rejected changes. Replay with `tools/check-packed`.
+
+[Iterative transform](radix/proofs/Lib.antt) and [address proofs](radix/proofs/Iter.antt) passed the [build](checks/gap-fft.log). The inplace contract states the same pointwise evaluation as fft, through log size 28. The model theorem iterative_fft uses Domain alone. Replay the following rejected changes with `tools/check-iter`.
+* [reverse](checks/radix-reverse.log) `i / 2 -> i / 3`
+* [inplace](checks/radix-inplace.log) `t[j * s] -> t[j]`
+* [range](checks/radix-range.log) `rev k i < 2 ^ k -> rev k i < 2 ^ k - 1`
+* [top](checks/radix-top.log) `2 * rev k i + b -> 2 * rev k i + i`
+* [involution](checks/radix-involution.log) `rev k (rev k i) ≡ i -> rev k (rev k i) ≡ k`
+* [permutation](checks/radix-permutation.log) `swaps m k a x ≡ -> swaps m k a m ≡`
+* [powers](checks/radix-powers.log) `tab w j ≡ w ^ j -> tab w j ≡ w ^ w`
+* [frame](checks/radix-frame.log) `row m o h s t a x ≡ a x -> row m o h s t a x ≡ a o`
+* [lanes](checks/radix-lanes.log) `plus u v -> plus v v`
+* [tail](checks/radix-tail.log) `blocks m h s t a x ≡ a x -> blocks m h s t a x ≡ a h`
+* [block](checks/radix-block.log) `≡ row h o h s t -> ≡ row h o h h t`
+* [butterfly_at](checks/radix-butterfly_at.log) `plus u (times v w) -> plus u (times u w)`
+* [layout](checks/radix-layout.log) `values a m (rev r b) (2 ^ r) w j -> values a m (rev r b) (2 ^ r) w b`
+* [iterative_fft](checks/radix-iterative_fft.log) `iterative k w a j ≡ -> iterative k w a k ≡`
+* [write_two](checks/radix-write_two.log) `(store (store f i u) j v) -> (store (store f i v) j u)`
+
+[Witness through proof elements](checks/gap-prover.log) passed. The [specification](prover/specs/Lib.antt) uses both matrix products and all three Coset predicates to determine the H scalars. The M private inputs are the witness suffix. The result satisfies Equation on these five query folds. Rejected changes cover [dot](checks/prover-dot.log), [evaluate](checks/prover-evaluate.log), [products](checks/prover-products.log), [residual](checks/prover-residual.log), [private](checks/prover-private.log), [prove](checks/prover-prove.log) and [write_one](checks/prover-write_one.log). Replay with `tools/check-path`.
+
+[Verifier arithmetic](checks/gap-tower.log) passed. [Contracts](tower/src/lib.rt) check complex operations, cubic and quadratic convolution in the [tower basis](tower/specs/Lib.antt), raw point and line formulas, and multiplication by an evaluated line. The following changes were rejected by `tools/check-tower`.
+* [add2](checks/tower-add2.log) `x.1,y.1 -> x.0,y.1`
+* [sub2](checks/tower-sub2.log) `x.1,y.1 -> y.1,x.1`
+* [mul2](checks/tower-mul2.log) `sub(c,a) -> sub(c,b)`
+* [square2](checks/tower-square2.log) `add(d,d) -> sub(d,d)`
+* [xi](checks/tower-xi.log) `add2(four,four) -> add2(four,two)`
+* [cross](checks/tower-cross.log) `a),b) -> b),b)`
+* [add6](checks/tower-add6.log) `x.2,y.2 -> x.1,y.2`
+* [shift](checks/tower-shift.log) `x.0,x.1 -> x.1,x.0`
+* [mul6](checks/tower-mul6.log) `xi(c) -> xi(b)`
+* [square6](checks/tower-square6.log) `ac,ac -> ac,ab`
+* [mul12](checks/tower-mul12.log) `x.0,y.1 -> x.1,y.1`
+* [square12](checks/tower-square12.log) `ab,ab -> ab,square6(x.1)`
+* [is_zero](checks/tower-is_zero.log) `&& -> ||`
+* [identity](checks/tower-identity.log) `Ext(one(),zero()) -> Ext(zero(),one())`
+* [tangent](checks/tower-tangent.log) `mul2(nz,zz) -> mul2(nz,z)`
+* [double](checks/tower-double.log) `is_zero(t.1) -> is_zero(t.0)`
+* [join](checks/tower-join.log) `mul2(y,cube) -> mul2(y,hh)`
+* [chord](checks/tower-chord.log) `mul2(nz,q.y) -> mul2(nz,q.x)`
+* [sum](checks/tower-sum.log) `mul2(t.2,q.2) -> mul2(t.2,t.2)`
+* [scale](checks/tower-scale.log) `mul(e.1,n) -> mul(e.0,n)`
+* [line](checks/tower-line.log) `scale(l.0,y) -> scale(l.0,x)`
+* [step](checks/tower-step.log) `line(l,x,y) -> line(l,y,x)`
+* [comm2](checks/tower-comm2.log) `m2 x y ≡ m2 y x -> m2 x y ≡ m2 y y`
+* [comm6](checks/tower-comm6.log) `m6 x y ≡ m6 y x -> m6 x y ≡ m6 y y`
+
+[Sample](sample/src/main.rt) returns the [specified byte](sample/specs/Lib.antt) from batch inversion, crossing signed digit, iterative FFT and a squared tangent line evaluation. [Wrong inverse slot](checks/sample-main.log) rejected. The IO driver verifies call domains only. Changes to its [width](checks/exercise-windows.log), [root](checks/exercise-transforms.log) and [scale](checks/exercise-equation.log) failed. Replay with `tools/check-linked`.
+
+Fq2 inversion passed the [G1](checks/gap-batch.log) and [tower](checks/gap-tower.log) builds. The strengthened Fq batch also gives the unit product for nonzero reduced inputs. Changes were rejected for [contradict](checks/g1-contradict.log), [no_root](checks/g1-no_root.log), [norm_zero](checks/g1-norm_zero.log), [norm2](checks/g1-norm2.log), [conjugate](checks/tower-conjugate.log) and [batch2](checks/tower-batch2.log). Replay with `tools/check-norm` and `tools/check-tower`.
+
+[Pairing arithmetic](checks/gap-pairing.log) passed. The [spec](pairing/specs/Lib.antt) gives one-term Miller state by the low 64 bits of 6u+2, followed by two extra chords. Binary powering checks all 2,790 bits of (q¹²−1)/r and the exact exponent and loop bounds. Rejected [unit](checks/pairing-unit.log), [psi](checks/pairing-psi.log), [extra](checks/pairing-extra.log), [advance](checks/pairing-advance.log), [miller](checks/pairing-miller.log), [final_power](checks/pairing-final_power.log), [at_bit](checks/pairing-at_bit.log), [next](checks/pairing-next.log) and [step](checks/pairing-step.log). Replay with `tools/check-pairing`. The [stream driver](checks/gap-paircheck.log) has no functional IO contract.
+
+[Live G1 batch round](checks/gap-buckets.log) passed. [denominator](checks/g1-denominator.log) marks skipped slots, [complete](checks/g1-complete.log) uses the individual inverse to recover the affine sum, and [batch_add](checks/g1-batch_add.log) proves all N pairs at once by applying batch to the denominator array. The links record rejected changes. Replay with `tools/check-batch`. The [window driver](buckets/src/main.rt) has no functional IO or scheduling contract.
+
+[Combined verification](checks/all-gaps.log) passed all 25 targets. This section links 78 distinct rejected mutations. The stream drivers for pairing and bucket rounds use Rust dialect IO without functional claims. The checked libraries and sample use total contracts. See [build and replay instructions](BUILDING.md#prover-and-verifier-extensions).

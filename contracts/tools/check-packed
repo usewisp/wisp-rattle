@@ -1,0 +1,12 @@
+#!/bin/bash
+set -eu
+export CRATE=packed
+python3 -B tools/mutate.py chunk 'b * d' 'b * c'
+python3 -B tools/mutate.py digit 'bit / 64' 'bit / 63'
+python3 -B tools/mutate.py signed 'raw >= half' 'raw > half'
+file=packed/proofs/Lib.antt
+python3 -B tools/mutate-lemma.py trim "$file" 'n / d % m' 'n / d % r'
+python3 -B tools/mutate-lemma.py high "$file" 'x / h % 2 ≡ 1' 'x / h % 2 ≡ 0'
+python3 -B tools/mutate-lemma.py balance "$file" 'column false n b w' 'column true n b w'
+python3 -B tools/mutate-lemma.py partial_sum "$file" 'n + weighted false n w i' 'n + weighted true n w i'
+python3 -B tools/mutate-lemma.py recompose "$file" 'n + weighted false n w count' 'n + weighted true n w count'

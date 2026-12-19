@@ -1,0 +1,55 @@
+plus(plus(xx,xx),xx) -> plus(xx,xx)
+error: `complete` has goals that its tactic doesn't prove
+   --> g1/src/lib.rt:236:1
+    |
+236 | fn complete(a: Affine, b: Affine, i: Fq) -> Affine
+    | ^
+      this-call : ThisCall
+      args : { a : Affine-Value; b : Affine-Value; i : Fq-Value; }
+      requires : ⟦i ≡ specs.individual (specs.denominator a b)⟧ where a = args.a, b = args.b, i = args.i
+      is_identity : { result : Bool; ensures : { value : ⟦result ≡ specs.inf a⟧ where a = args.a, result = is_identity.result; }; }
+      if-is_identity : { is : is_identity.result ≡ true; }
+      -- no longer known: if-is_identity
+      if-is_identity : { is : is_identity.result ≡ false; }
+      is_identity-2 : { result : Bool; ensures : { value : ⟦result ≡ specs.inf a⟧ where a = args.b, result = is_identity-2.result; }; }
+      if-is_identity-2 : { is : is_identity-2.result ≡ true; }
+      -- no longer known: if-is_identity-2
+      if-is_identity-2 : { is : is_identity-2.result ≡ false; }
+      prove : complete-claim-0 args args.a args.b args.i
+      fields_of-a : { x : Fq-Value; y : Fq-Value; is : args.a ≡ Affine-make-Affine fields_of-a.x fields_of-a.y; }
+      fields_of-b : { x : Fq-Value; y : Fq-Value; is : args.b ≡ Affine-make-Affine fields_of-b.x fields_of-b.y; }
+      equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.x, b = fields_of-b.x, result = equal.result; }; }
+      if-equal : { is : equal.result ≡ true; }
+      equal-then-equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.y, b = fields_of-b.y, result = equal-then-equal.result; }; }
+      after-if-not-equal-then-equal : { branch :
+      | inl way
+        if-not-equal : { is : equal-then-equal.result ≡ false; }
+      | inr way
+        if-not-equal : { is : equal-then-equal.result ≡ true; }
+        zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+        equal-else-not-equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.y, b = zero.result, result = equal-else-not-equal.result; }; }
+        if-equal-else-not-equal : { is : equal-else-not-equal.result ≡ true; }
+      }
+      identity : { result : Point-Value; ensures : { value : ⟦result ≡ specs.infinity⟧ where result = identity.result; }; }
+      to_affine : { result : Affine-Value; ensures : { value : ⟦result ≡ a⟧ where a = identity.result, result = to_affine.result; }; }
+      -- no longer known: after-if-not-equal-then-equal, identity, to_affine
+      if-not-equal : { is : equal-then-equal.result ≡ true; }
+      zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      equal-else-not-equal : { result : Bool; ensures : { value : ⟦result ≡ eqb a b⟧ where a = fields_of-a.y, b = zero.result, result = equal-else-not-equal.result; }; }
+      if-equal-else-not-equal : { is : equal-else-not-equal.result ≡ false; }
+      square-xx : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a a⟧ where a = fields_of-a.x, result = square-xx.result; }; }
+      add-dy : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.plus a b⟧ where a = square-xx.result, b = square-xx.result, result = add-dy.result; }; }
+      mul : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.times a b⟧ where a = add-dy.result, b = args.i, result = mul.result; }; }
+      line : { result : Point-Value; ensures : { value : ⟦result ≡ specs.line a bx slope⟧ where a = args.a, bx = fields_of-b.x, slope = mul.result, result = line.result; }; }
+      to_affine-then-equal : { result : Affine-Value; ensures : { value : ⟦result ≡ a⟧ where a = line.result, result = to_affine-then-equal.result; }; }
+    goal returns-then-equal-2, line 247 : ⟦result ≡ specs.sum a b⟧ where a = args.a, b = args.b, result = to_affine-then-equal.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.g1.crate.needs use complete-returns-then-equal-2-goal
+      pub complete-returns-then-equal-2 {𝓁} : complete-returns-then-equal-2-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      complete-returns-then-equal-2 known = grind_qf
+
+found 1 error

@@ -1,0 +1,11 @@
+(store (store f i u) j v) -> (store (store f i v) j u)
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind`: the goal does not follow.
+   --> radix/proofs/Lib.antt:271:5
+    |
+271 |     grind (get_or-set_same, get_or-set-ne)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `get_or (set (set xs i u) j v) x 0 ≡ store (store f i v) j u x`, at `get_or (set (set xs i u) j v) x 0` = `1`
+      `store (store f i v) j u x` = `0`, `xs` = `0 ∷ 0 ∷ []`, `j` = `1`, `u` = `1`, `eqb x j` = `false`, `compare x i` = `Prim.Native.Nat.eq`, `eqb x i` = `true`, `i` = `0`, `v` = `0`, `x` = `0`, `store f i v x` = `0`, and 4 more terms
+      (to paste this, add: from Prim.Native.Nat use compare; from native.Bool use eqb; from std.Bool use false, true)
+
+found 1 error

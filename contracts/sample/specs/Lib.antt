@@ -1,0 +1,16 @@
+from Rattle.tower.specs use m12, twelve, six, point, tangent, line, pair, z
+from Rattle.g1.specs use individual
+from Rattle.packed.specs use magnitude
+from Rattle.radix.specs use values
+from Rattle.ntt.specs use w4
+from Prim.Native.Nat use ℕ, ◌+◌, ◌%◌, ◌^◌
+from std.List use [], ◌∷◌
+
+-- Synthetic coordinates exercise the formulas without a subgroup premise.
+abbrev pub exit : ℕ
+exit =
+    let t = point (pair 1 2) (pair 3 4) (pair 1 0) in
+    let f = line (tangent t) 5 7 in
+    let x = (m12 f f).lo.a.r in
+    let y = values (3 ∷ 5 ∷ 7 ∷ 11 ∷ []) 2 0 1 w4 1 in
+    (individual 3 + magnitude (2 ^ 64 + 2 ^ 63) 62 3 + x + y) % 256

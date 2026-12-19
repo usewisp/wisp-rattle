@@ -1,0 +1,26 @@
+Ext(one(),zero()) -> Ext(zero(),one())
+error: `unit` has goals that its tactic doesn't prove
+ --> pairing/src/lib.rt:9:1
+  |
+9 | fn unit() -> Twelve
+  | ^
+      this-call : ThisCall
+      zero : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero.result; }; }
+      zero-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-2.result; }; }
+      zero-3 : { result : Fq-Value; ensures : { value : ⟦result ≡ 0⟧ where result = zero-3.result; }; }
+      one : { result : Fq-Value; ensures : { value : ⟦result ≡ 1⟧ where result = one.result; }; }
+    goal returns, line 13 : ⟦result ≡ specs.one⟧ where result = Twelve-make-Twelve (Six-make-Six (Ext-make-Ext zero-3.result one.result) (Ext-make-Ext zero.result zero-2.result) (Ext-make-Ext zero.result zero-2.result)) (Six-make-Six (Ext-make-Ext zero.result zero-2.result) (Ext-make-Ext zero.result zero-2.result) (Ext-make-Ext zero.result zero-2.result))
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.pairing.crate.contracts.unit-ensures-as-written {𝓁} record {} known.this-call (Rattle.tower.contracts.Twelve-make-Twelve {𝓁} (Rattle.tower.contracts.Six-make-Six {𝓁} (Rattle.scalar_mul.contracts.Ext-make-Ext {𝓁} known.zero-3.result known.one.result) (Rattle.scalar_mul.contracts.Ext-make-Ext {𝓁} known.zero.result
+      -- known.zero-2.result) (Rattle.scalar_mul.contracts.Ext-make-Ext {…`
+      -- at `known.one.result` = `1`, `known.zero-3.result` = `0`, `known.zero.result` = `0`, `known.zero-2.result` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.pairing.crate.needs use unit-returns-goal
+      pub unit-returns {𝓁} : unit-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      unit-returns known = grind_qf
+
+found 1 error

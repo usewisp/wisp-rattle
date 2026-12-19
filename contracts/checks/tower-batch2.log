@@ -1,0 +1,31 @@
+mul(x.1,ds[j]) -> mul(x.0,ds[j])
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+   --> tower/proofs/Lib.antt:132:14
+    |
+132 |             (grind (get_or-set_same), λ zero. grind (get_or-set_same), λ x y nz.
+    |              ^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `(get_or k.args.xs.now i z).i * individual (norm (get_or k.args.xs.now i z))`, `get_or k.args.xs.now i z`, `(get_or k.args.xs.now i z).r * (get_or k.args.xs.now i z).r`
+      nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `(get_or (set k.loop-j.out k.loop-j.j (Ext-make-Ext {𝓁} k.mul.result k.neg.result)) i z).i ≡ minus 0 (times (get_or k.args.xs.now i z).i (individual (norm (get_or k.args.xs.now i z))))`
+      at `(21888242871839275222246405745257275088696311157297823662689037894645226208583 - (get_or k.args.xs.now i z).i * individual (norm (get_or k.args.xs.now i z)) % 21888242871839275222246405745257275088696311157297823662689037894645226208583) % 218882428718392752222464057452572750886963111572978236626890…`
+      = `21888242871839275222246405745257275088696311157297823662689037894645226208582`
+      `21888242871839275222246405745257275088696311157297823662689037894645226208583 - (get_or k.args.xs.now i z).i * individual (norm (get_or k.args.xs.now i z)) % 21888242871839275222246405745257275088696311157297823662689037894645226208583`
+      = `21888242871839275222246405745257275088696311157297823662689037894645226208582`
+      `(get_or k.args.xs.now i z).i * individual (norm (get_or k.args.xs.now i z)) % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `1`
+      `(get_or k.args.xs.now i z).i * individual (norm (get_or k.args.xs.now i z))` = `1`, `(get_or (set k.loop-j.out k.loop-j.j (Ext-make-Ext {𝓁} k.mul.result k.neg.result)) i z).i` = `1`
+      `k.mul.result` = `21888242871839275222246405745257275088696311157297823662689037894645226208582`, `k.neg.result` = `1`, `(get_or k.args.xs.now i z).i` = `1`
+      `eqb (norm (get_or k.args.xs.now i z) % p) 0` = `false`, `i` = `0`, `k.loop-j.j` = `0`, `(get_or k.args.xs.now i z).r` = `0`, and 63 more terms
+      these don't unfold here, and an `unfolding` line may name them: `Rattle.g1.specs.power`, `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Rattle.scalar_mul.contracts use Ext-make-Ext; from RattleGenerated.Prelude use eqb, false; from native.List use set)
+
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+   --> tower/proofs/Lib.antt:136:17
+    |
+136 |                 grind (get_or-set_same))
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `m2`, `get_or k.args.xs.now i z`, `get_or (set k.loop-j.out k.loop-j.j (Ext-make-Ext {𝓁} k.mul.result k.neg.result)) i z`
+      nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `(m2 (get_or k.args.xs.now i z) (get_or (set k.loop-j.out k.loop-j.j (Ext-make-Ext {𝓁} k.mul.result k.neg.result)) i z)).r ≡ 1`
+      at `(m2 (get_or k.args.xs.now i z) (get_or (set k.loop-j.out k.loop-j.j (Ext-make-Ext {𝓁} k.mul.result k.neg.result)) i z)).r` = `2`, `i` = `0`, `k.loop-j.j` = `0`, `k.mul.result` = `0`
+      `k.neg.result` = `0`, `get_or k.loop-i.ns j 0` = `2`, `compare (get_or k.args.xs.now i z).r 0` = `Prim.Native.Nat.eq`, `eqb (get_or k.args.xs.now i z).r z.r` = `true`, `(get_or k.args.xs.now i z).i` = `1`, `compare (get_or k.args.xs.now i z).i 0` = `gt`, `eqb (get_or k.args.xs.now i z).i z.i` = `false`, `eq (get_or k.args.xs.now i z) z` = `false`, and 58 more terms
+      (to paste this, add: from Prim.Native.Nat use compare, gt; from Rattle.scalar_mul.contracts use Ext-make-Ext; from RattleGenerated.Prelude use eqb, false, true; from native.List use set)
+
+found 2 errors

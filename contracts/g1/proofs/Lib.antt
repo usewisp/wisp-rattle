@@ -7,6 +7,13 @@ pub mod Law
 pub mod Curve
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
+from RattleLanguage.Target use address_space
+from Rattle.g1.specs use infinity, denominator
+from Rattle.g1.specs use prod, factor, individual, inv
+from native.Nat use eq-zero-or-pos, eq-or-lt_of_le, mul-mod-mod
+from native.List use get_or-set_same, get_or-set-ne, set
+from std.Logic use inl, inr
+from Prim.Native.Nat use ◌*◌, ◌-◌
 
 from std.Option use some
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
@@ -64,3 +71,95 @@ fast_mixed-returns k = (grind_qf, λ h x y. grind_qf (Law.mixed_law k.args.a k.a
 
 pub fast_add-returns {𝓁} : needs.fast_add-returns-goal {𝓁}
 fast_add-returns k = (grind_qf, λ h j. grind_qf (Law.add_law k.args.a k.args.b h j))
+
+pub batch-loop-i-preserved {𝓁} : needs.batch-loop-i-preserved-goal {𝓁}
+batch-loop-i-preserved g k =
+    let ds = k.args.ds.now in
+    let i = k.loop-i.i in
+    let d = get_or ds i 0 in
+    let read = get_elem?-eq-get_or ds 0 {n = i} omega in
+    let pos = Curve.product k.loop-i.acc (factor d) omega omega grind_qf grind_qf in
+    let e : prod ds (suc i) ≡ times (prod ds i) (factor d) = refl in
+    (grind_qf, grind_qf, grind_qf, λ j lt.
+        elim (eq-or-lt_of_le {n = j} {m = i} omega) [
+            inl same ↦ grind (get_or-set_same)
+          | inr prev ↦ let old = k.loop-i.invariant.3 j prev in grind (get_or-set-ne)
+        ])
+
+recover_inverse : (a d b : ℕ) → times (times a d) b ≡ 1 → 0 < d → d < p →
+    (times a (times b d) ≡ 1) × (times a b ≡ inv d)
+unfolding power
+recover_inverse a d b eq pos lt =
+    let unit = Curve.inverse d pos lt in
+    let h : times d (times a b) ≡ 1 =
+        omega (mod-mul-mod (a * d) b p, mul-mod-mod d (a * b) p) in
+    let same = Curve.cancel d (inv d) (times a b) (inv d) unit omega in
+    (omega (mod-mul-mod (a * d) b p, mul-mod-mod a (b * d) p), omega)
+
+pub batch-loop-t-preserved {𝓁} : needs.batch-loop-t-preserved-goal {𝓁}
+batch-loop-t-preserved g k =
+    let ds = k.args.ds.now in
+    let j = k.j.result in
+    let d = get_or ds j 0 in
+    let read = get_elem?-eq-get_or ds 0 {n = j} omega in
+    let read2 = get_elem?-eq-get_or k.loop-t.out 0 {n = j} omega in
+    let a = prod ds j in
+    let b = k.loop-t.back in
+    let e : prod ds (suc j) ≡ times a (factor d) = refl in
+    let ok = recover_inverse a (factor d) b grind_qf grind_qf grind_qf in
+    let idx : length ds - ((k.loop-t.t + 1) % address_space k.target) ≡ j = grind_qf in
+    let skip = mod-mul-mod (a * 1) b p in
+    let prefix = k.loop-t.invariant.1 j omega in
+    let out : k.if-equal.out ≡ set k.loop-t.out j (individual d) = grind_qf in
+    (grind_qf, λ i lt.
+        let old = k.loop-t.invariant.1 i omega in grind (get_or-set-ne),
+     λ i ge lt.
+        elim (eq-or-lt_of_le {n = j} {m = i} omega) [
+            inl same ↦ grind (get_or-set_same)
+          | inr prev ↦ let old = k.loop-t.invariant.2 i omega lt in grind (get_or-set-ne)
+        ])
+
+pub norm2-returns {𝓁} : needs.norm2-returns-goal {𝓁}
+norm2-returns k = (grind_qf, λ hx hy z. Curve.norm_zero k.args.x k.args.y hx hy omega)
+
+pub batch-returns {𝓁} : needs.batch-returns-goal {𝓁}
+batch-returns g k =
+    let h = k.loop-t.invariant.2 in
+    (λ i ge lt. h i omega omega, λ i lt pos bound.
+        let d = get_or k.args.ds.now i 0 in
+        grind_qf (h i omega omega, Curve.inverse d pos bound))
+
+pub complete-prove {𝓁} : needs.complete-prove-goal {𝓁}
+complete-prove k =
+    let d = denominator k.args.a k.args.b in
+    let small : d < p = grind_qf in
+    let at_zero : inv 0 ≡ 0 = grind_qf (more 0 (p - 3)) in
+    grind_qf
+
+pub batch_add-loop-i-preserved {𝓁} : needs.batch_add-loop-i-preserved-goal {𝓁}
+batch_add-loop-i-preserved g k j lt =
+    let i = k.loop-i.i in
+    let a = get_elem?-eq-get_or k.args.ps.now infinity {n = i} omega in
+    let b = get_elem?-eq-get_or k.args.qs.now infinity {n = i} omega in
+    elim (eq-or-lt_of_le {n = j} {m = i} grind_qf) [
+        inl same ↦ grind (get_or-set_same)
+      | inr prev ↦ let old = k.loop-i.invariant j prev in grind (get_or-set-ne)
+    ]
+
+pub batch_add-loop-j-preserved {𝓁} : needs.batch_add-loop-j-preserved-goal {𝓁}
+batch_add-loop-j-preserved g k i lt =
+    let j = k.loop-j.j in
+    let a = get_elem?-eq-get_or k.args.ps.now infinity {n = j} omega in
+    let b = get_elem?-eq-get_or k.args.qs.now infinity {n = j} omega in
+    elim (eq-or-lt_of_le {n = i} {m = j} grind_qf) [
+        inl same ↦ grind (get_or-set_same)
+      | inr prev ↦ let old = k.loop-j.invariant i prev in grind (get_or-set-ne)
+    ]
+
+pub batch_add-complete-out-requires {𝓁} : needs.batch_add-complete-out-requires-goal {𝓁}
+batch_add-complete-out-requires g k =
+    let j = k.loop-j.j in
+    let a = get_elem?-eq-get_or k.args.ps.now infinity {n = j} omega in
+    let b = get_elem?-eq-get_or k.args.qs.now infinity {n = j} omega in
+    let d = get_elem?-eq-get_or k.batch-invs.result 0 {n = j} omega in
+    grind_qf (k.loop-i.invariant j omega, k.batch-invs.ensures.value.0 j omega omega)

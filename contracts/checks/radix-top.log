@@ -1,0 +1,9 @@
+2 * rev k i + b -> 2 * rev k i + i
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> radix/proofs/Iter.antt:23:26
+   |
+23 | top zero i b small bit = grind_qf
+   |                          ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `rev 1 (i + b * 2 ^ 0) ≡ 2 * rev 0 i + i`, at `(i + b * 1) % 2` = `1`, `b` = `1`, `i` = `0`, `(i + b * 1) / 2` = `0`
+
+found 1 error

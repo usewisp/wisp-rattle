@@ -1,0 +1,11 @@
+mul2(nz,zz) -> mul2(nz,z)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> tower/proofs/Lib.antt:69:21
+   |
+69 | tangent-returns k = grind_qf
+   |                     ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `k.mul2-2.result.r ≡ (m2 (a2 (m2 k.args.t.y k.args.t.zz) (m2 k.args.t.y k.args.t.zz)) (m2 k.args.t.zz k.args.t.zz)).r`
+      at `(m2 (a2 (m2 k.args.t.y k.args.t.zz) (m2 k.args.t.y k.args.t.zz)) (m2 k.args.t.zz k.args.t.zz)).r` = `0`, `k.mul2-2.result.r` = `1`, `k.zero.result` = `0`, `k.zero-2.result` = `0`
+      (to paste this, add: from RattleLanguage.Target use Target)
+
+found 1 error

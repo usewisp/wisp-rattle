@@ -1,0 +1,32 @@
+#!/bin/bash
+set -eu
+export CRATE=tower
+change() {
+    python3 -B tools/mutate.py "$@"
+}
+change add2 'x.1,y.1' 'x.0,y.1'
+change sub2 'x.1,y.1' 'y.1,x.1'
+change mul2 'sub(c,a)' 'sub(c,b)'
+change square2 'add(d,d)' 'sub(d,d)'
+change xi 'add2(four,four)' 'add2(four,two)'
+change cross 'a),b)' 'b),b)'
+change add6 'x.2,y.2' 'x.1,y.2'
+change shift 'x.0,x.1' 'x.1,x.0'
+change mul6 'xi(c)' 'xi(b)'
+change square6 'ac,ac' 'ac,ab'
+change mul12 'x.0,y.1' 'x.1,y.1'
+change square12 'ab,ab' 'ab,square6(x.1)'
+change is_zero '&&' '||'
+change identity 'Ext(one(),zero())' 'Ext(zero(),one())'
+change tangent 'mul2(nz,zz)' 'mul2(nz,z)'
+change double 'is_zero(t.1)' 'is_zero(t.0)'
+change join 'mul2(y,cube)' 'mul2(y,hh)'
+change chord 'mul2(nz,q.y)' 'mul2(nz,q.x)'
+change sum 'mul2(t.2,q.2)' 'mul2(t.2,t.2)'
+change scale 'mul(e.1,n)' 'mul(e.0,n)'
+change line 'scale(l.0,y)' 'scale(l.0,x)'
+change step 'line(l,x,y)' 'line(l,y,x)'
+python3 -B tools/mutate-lemma.py comm2 tower/proofs/Lib.antt 'm2 x y ≡ m2 y x' 'm2 x y ≡ m2 y y'
+python3 -B tools/mutate-lemma.py comm6 tower/proofs/Lib.antt 'm6 x y ≡ m6 y x' 'm6 x y ≡ m6 y y'
+change batch2 'mul(x.1,ds[j])' 'mul(x.0,ds[j])'
+python3 -B tools/mutate-lemma.py conjugate tower/proofs/Lib.antt 'minus 0 (times a.i d)' 'minus 0 (times a.r d)'

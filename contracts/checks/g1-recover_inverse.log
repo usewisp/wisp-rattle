@@ -1,0 +1,9 @@
+times a b ≡ inv d -> times a b ≡ inv a
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `a * b` = 1, `times a b` = 1, `times a b % p` = 1, `d ^ (p - 2)` = 1, `inv d` = 1, `inv d % p` = 1, `d` = 1, `d * times a b` = 1, and others: 20 in all, 15 of them at 0. These values may be no real counterexample: `omega` takes `a * b` for a number of its own, and may not know how it depends on `a`. It read 8 hypotheses about numbers, 2 of them from the fields of hypotheses that are records. 2 of them have no atom in common with the goal, directly or through others, and are not absurd by themselves. It passed over 1 in reach that it does not read. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> g1/proofs/Lib.antt:97:64
+   |
+97 |     (omega (mod-mul-mod (a * d) b p, mul-mod-mod a (b * d) p), omega)
+   |                                                                ^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+
+found 1 error

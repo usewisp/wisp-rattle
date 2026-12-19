@@ -1,0 +1,40 @@
+is_zero(t.1) -> is_zero(t.0)
+error: `double` has goals that its tactic doesn't prove
+   --> tower/src/lib.rt:157:1
+    |
+157 | pub fn double(t: Point) -> Point
+    | ^
+      this-call : ThisCall
+      args : { t : Point-Value; }
+      fields_of-t : { field-0 : Ext-Value; field-1 : Ext-Value; field-2 : Ext-Value; is : args.t ≡ Point-make-Point fields_of-t.field-0 fields_of-t.field-1 fields_of-t.field-2; }
+      is_zero : { result : Bool; ensures : { value : ⟦result ≡ specs.eq a specs.z⟧ where a = fields_of-t.field-2, result = is_zero.result; }; }
+      after-if-is_zero : { value : Point-Value; branch :
+      | inl way
+        after-if-is_zero-2 : { branch :
+        | inl way
+          if-is_zero : { is : is_zero.result ≡ true; }
+        | inr way
+          if-is_zero : { is : is_zero.result ≡ false; }
+          is_zero-else-is_zero : { result : Bool; ensures : { value : ⟦result ≡ specs.eq a specs.z⟧ where a = fields_of-t.field-0, result = is_zero-else-is_zero.result; }; }
+          if-is_zero-else-is_zero : { is : is_zero-else-is_zero.result ≡ true; }
+        }
+        identity : { result : Point-Value; ensures : { value : ⟦result ≡ specs.id⟧ where result = identity.result; }; }
+        value-is : after-if-is_zero.value ≡ identity.result
+      | inr way
+        if-is_zero : { is : is_zero.result ≡ false; }
+        is_zero-else-is_zero : { result : Bool; ensures : { value : ⟦result ≡ specs.eq a specs.z⟧ where a = fields_of-t.field-0, result = is_zero-else-is_zero.result; }; }
+        if-is_zero-else-is_zero : { is : is_zero-else-is_zero.result ≡ false; }
+        tangent : { result : TupleOf (cons Point-Value (cons Six-Value nil)); ensures : { value : ⟦(result.0 ≡ specs.dbl t) × (result.1 ≡ specs.tangent t)⟧ where t = args.t, result = tangent.result; }; }
+        value-is : after-if-is_zero.value ≡ tangent.result.0
+      }
+    goal returns, line 160 : ⟦result ≡ specs.double t⟧ where t = args.t, result = after-if-is_zero.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.tower.crate.needs use double-returns-goal
+      pub double-returns {𝓁} : double-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      double-returns known = grind_qf
+
+found 1 error

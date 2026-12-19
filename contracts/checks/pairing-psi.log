@@ -1,0 +1,30 @@
+load(constants::C2R) -> load(constants::C3R)
+error: `psi` has goals that its tactic doesn't prove
+  --> pairing/src/lib.rt:16:1
+   |
+16 | fn psi(q: G2) -> G2
+   | ^
+      this-call : ThisCall
+      args : { q : G2-Value; }
+      from_words_mod_order : { result : Fq-Value; ensures : { value : ⟦result ≡ words % specs.p⟧ where words = constants-C3R-value, result = from_words_mod_order.result; }; }
+      from_words_mod_order-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ words % specs.p⟧ where words = constants-C2I-value, result = from_words_mod_order-2.result; }; }
+      from_words_mod_order-3 : { result : Fq-Value; ensures : { value : ⟦result ≡ words % specs.p⟧ where words = constants-C3R-value, result = from_words_mod_order-3.result; }; }
+      from_words_mod_order-4 : { result : Fq-Value; ensures : { value : ⟦result ≡ words % specs.p⟧ where words = constants-C3I-value, result = from_words_mod_order-4.result; }; }
+      fields_of-q : { x : Ext-Value; y : Ext-Value; is : args.q ≡ G2-make-G2 fields_of-q.x fields_of-q.y; }
+      fields_of-q-x : { field-0 : Fq-Value; field-1 : Fq-Value; is : fields_of-q.x ≡ Ext-make-Ext fields_of-q-x.field-0 fields_of-q-x.field-1; }
+      neg : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.minus 0 a⟧ where a = fields_of-q-x.field-1, result = neg.result; }; }
+      mul2 : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.m2 x y⟧ where x = Ext-make-Ext fields_of-q-x.field-0 neg.result, y = Ext-make-Ext from_words_mod_order.result from_words_mod_order-2.result, result = mul2.result; }; }
+      fields_of-q-y : { field-0 : Fq-Value; field-1 : Fq-Value; is : fields_of-q.y ≡ Ext-make-Ext fields_of-q-y.field-0 fields_of-q-y.field-1; }
+      neg-2 : { result : Fq-Value; ensures : { value : ⟦result ≡ specs.minus 0 a⟧ where a = fields_of-q-y.field-1, result = neg-2.result; }; }
+      mul2-2 : { result : Ext-Value; ensures : { value : ⟦result ≡ specs.m2 x y⟧ where x = Ext-make-Ext fields_of-q-y.field-0 neg-2.result, y = Ext-make-Ext from_words_mod_order-3.result from_words_mod_order-4.result, result = mul2-2.result; }; }
+    goal returns, line 21 : ⟦result ≡ specs.psi q⟧ where q = args.q, result = G2-make-G2 mul2.result mul2-2.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.pairing.crate.needs use psi-returns-goal
+      pub psi-returns {𝓁} : psi-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      psi-returns known = grind_qf
+
+found 1 error

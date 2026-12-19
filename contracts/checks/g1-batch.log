@@ -1,0 +1,17 @@
+mul(back, d) -> mul(back, back)
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> g1/proofs/Lib.antt:114:6
+    |
+114 |     (grind_qf, λ i lt.
+    |      ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `record {if-equal : record {is : Equal {𝓁} Bool k.equal-2.result false}; element-out : record {value : Fq-Value; is : IsItem {𝓁} Fq-Value k.loop-t.out k.j.result value}; mul-out : record {result : Fq-Value; ensures : record {value : mul-ensures-as-written
+        {𝓁} record {} k.this-call element-out.value k.loop-t.back result}}; mul-back : record {result : Fq-Value; ensures : record {value : mul-…`
+      `Done k.args.ds.now k.loop-t.out (length k.args.ds.now - k.loop-t.t) (length k.args.ds.now)`
+      and more: 2. By the other facts alone, the goal fails, where it asks for `prod ds (length ds - (k.loop-t.t + 1) % 256 ^ word_bytes k.target) * k.if-equal.back % 21888242871839275222246405745257275088696311157297823662689037894645226208583 ≡ 1`
+      at `prod ds (length ds - (k.loop-t.t + 1) % 256 ^ word_bytes k.target) * k.if-equal.back % 21888242871839275222246405745257275088696311157297823662689037894645226208583` = `2`
+      `prod ds (length ds - (k.loop-t.t + 1) % 256 ^ word_bytes k.target) * k.if-equal.back` = `2`, `prod ds (length ds - (k.loop-t.t + 1) % 256 ^ word_bytes k.target)` = `0`, `k.if-equal.back` = `0`
+      `length ds` = `2`, `k.loop-t.t` = `1`, `k.target.pointer_size` = `bits32`, `word_bytes k.target` = `4`, `256 ^ word_bytes k.target` = `4294967296`, `get_elem? k.loop-t.out j` = `some (get_or k.loop-t.out j 0)`, `length k.if-equal.out` = `2`, `g.N` = `2`, and 72 more terms
+      these don't unfold here, and an `unfolding` line may name them: `power`, `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Rattle.fq.contracts use Fq-Value, mul-ensures-as-written; from Rattle.g1.specs use Done; from RattleLanguage.Target use Target, bits32, word_bytes; from RattleTyping.Proofs.Citations use Equal; from RattleTyping.Rules.Elements use IsItem)
+
+found 1 error

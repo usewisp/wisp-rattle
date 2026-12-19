@@ -1,0 +1,18 @@
+t[j * s] -> t[j]
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+   --> radix/proofs/Lib.antt:314:9
+    |
+314 |         grind_qf (step i omega)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `(inplace {𝓁} g).loop-j record {this-call = k.this-call; args = k.args; k = k.args.k; w = k.args.w; a = k.loop-j.a; a-initial = k.loop-b.a; t = k.loop-l.t; power = k.loop-l.power; h = k.loop-m.h; m-2 = (k.loop-m.m + 1) % address_space k.target; m-end =
+        k.args.k; m = k.loop-m.m; s = k.s.result; b-2 = (k.loop-b.b + 1) % address_space k.target; b-end = k.s.result; b = k.loop-b.b; start = k.start.re…`
+      `(inplace {𝓁} g).loop-b record {this-call = k.this-call; args = k.args; k = k.args.k; w = k.args.w; a = k.loop-b.a; a-initial = k.loop-m.a; t = k.loop-l.t; power = k.loop-l.power; h = k.loop-m.h; m-2 = (k.loop-m.m + 1) % address_space k.target; m-end = k.args.k; m = k.loop-m.m; s = k.s.result; b = k.loop-b.b; b-initial = 0; b-end = k.s.result; target = k.target}`
+      and more: 11. By the other facts alone, the goal fails, where it asks for `get_or (set (set xs (k.start.result + k.loop-j.j) k.butterfly-lo.result.0) (k.start.result + k.loop-j.j + k.loop-m.h) k.butterfly-lo.result.1) i 0 ≡ (elim ((k.loop-j.j + 1) % 256 ^ word_bytes k.target) as (λ x'. ℕ → ℕ → ℕ → Mem → Mem → Mem) [ zero ↦ λ start h' s' t' a'. a' | suc (i' → hi) ↦ λ
+        start h' s' t' a'. let prev : Mem = hi start h' s' t' a' in let x' : ℕ = star…`
+      at `get_or (set (set xs (k.start.result + k.loop-j.j) k.butterfly-lo.result.0) (k.start.result + k.loop-j.j + k.loop-m.h) k.butterfly-lo.result.1) i 0` = `1`, `k.loop-j.j` = `1`, `k.loop-m.h` = `2`
+      `k.s.result` = `1`, `k.loop-m.m` = `1`, `g.N` = `4`, `k.butterfly-lo.result.0` = `1`, `k.butterfly-lo.result.1` = `21888242871839275222246405745257275088548364400416034343698204186575808495616`, `i`
+      = `0`, `k.start.result` = `0`, `k.loop-b.b` = `0`, `k.element-t.value` = `21888242871839275222246405745257275088548364400416034343698204186575808495616`, and 75 more terms
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Rattle.radix.crate.invariants use inplace; from RattleLanguage.Target use Target, address_space, word_bytes)
+
+found 1 error

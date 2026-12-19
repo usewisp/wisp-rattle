@@ -1,0 +1,8 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+INFO: Analyzed target //exercise:exercise (183 packages loaded, 8359 targets configured).
+INFO: Found 1 target...
+Target //exercise:exercise up-to-date:
+  bazel-bin/exercise/exercise
+INFO: Elapsed time: 12.715s, Critical Path: 8.23s
+INFO: 10 processes: 103 action cache hit, 5 internal, 5 linux-sandbox.
+INFO: Build completed successfully, 10 total actions

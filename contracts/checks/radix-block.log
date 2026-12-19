@@ -1,0 +1,11 @@
+≡ row h o h s t -> ≡ row h o h h t
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one — `grind_qf` finds no proof from the facts alone.
+  --> radix/proofs/Iter.antt:82:20
+   |
+82 |         inl same ↦ grind_qf
+   |                    ^^^^^^^^
+      As far as they tell, the goal fails, where it asks for `blocks (suc m) h s t a (b * (h + h) + i) ≡ row h (b * (h + h)) h h t (blocks b h s t a) (b * (h + h) + i)`
+      at `row h (b * (h + h)) h h t (blocks b h s t a) (b * (h + h) + i)` = `0`, `blocks (suc m) h s t a (b * (h + h) + i)` = `1`, `h` = `1`, `i` = `0`, `m * (h + h)` = `0`, `b * (h + h)` = `0`, `m * h`
+      = `0`, `b * h` = `0`. It knows nothing more about `row h (b * (h + h)) h h t (blocks b h s t a) (b * (h + h) + i)`, `b * (h + h)`, `blocks b h s t a`
+
+found 1 error

@@ -1,0 +1,13 @@
+plus u (times v w) -> plus u (times u w)
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+   --> radix/proofs/Iter.antt:109:5
+    |
+109 |     grind_qf (lanes h o h s t (blocks b h s t a) j omega hi)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `blocks s h s t a (o + j) ≡ plus (a (o + j)) (times (a (o + j)) w)`
+      at `(a (o + j) + a (o + j) * w % 21888242871839275222246405745257275088548364400416034343698204186575808495617) % 21888242871839275222246405745257275088548364400416034343698204186575808495617` = `0`
+      `a (o + j) * w % 21888242871839275222246405745257275088548364400416034343698204186575808495617` = `0`, `a (o + j) * w` = `0`, `blocks s h s t a (o + j)`
+      = `21888242871839275222246405745257275088548364400416034343698204186575808495615`, `a (o + j)` = `0`, `w` = `21888242871839275222246405745257275088548364400416034343698204186575808495615`, `h` = `2`
+      `s` = `2`, `b` = `1`, `j` = `1`, `o` = `4`, `j * s` = `2`, and 39 more terms
+
+found 1 error

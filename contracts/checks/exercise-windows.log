@@ -1,0 +1,56 @@
+packed::signed(n,bit,width) -> packed::signed(n,bit,14)
+error: `windows` has goals that its tactic doesn't prove
+  --> exercise/src/main.rt:37:1
+   |
+37 | fn windows() {
+   | ^
+    given loop-i : windows-loop-i → Type κ
+    given loop-width : windows-loop-width → Type κ
+    given loop-bit : windows-loop-bit → Type κ
+      -- windows-loop-i is { this-call : ThisCall; args : { }; limbs : List ℕ; limbs-initial : List ℕ; i : ℕ; i-initial : ℕ; i-end : ℕ; target : Target; }
+      -- windows-loop-width is { this-call : ThisCall; args : { }; limbs : List ℕ; n : Words-Value; width : ℕ; width-initial : ℕ; width-end : ℕ; target : Target; }
+      -- windows-loop-bit is { this-call : ThisCall; args : { }; limbs : List ℕ; n : Words-Value; width-2 : ℕ; width-end : ℕ; width : ℕ; bit : ℕ; bit-initial : ℕ; target : Target; }
+      -- each loop's invariant is ⊤ until Invariants.antt gives these
+      this-call : ThisCall
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      loop-i : { limbs : List ℕ; i : ℕ; is-between : loop-i.i ≤ 4; invariant : ⊤; }
+      ranges-loop-i : { limbs-length : length loop-i.limbs ≡ 4; limbs-items : EachItem ℕ (λ item. item < (2 ^ 64)) loop-i.limbs; i : loop-i.i < (address_space target); }
+      loop-i-test : { is : 4 ≤ loop-i.i; }
+      check_bound-2 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 0, len = 4; }; }
+      element-limbs : { value : ℕ; is : get_elem? loop-i.limbs 0 ≡ Some element-limbs.value; }
+      ranges-limbs : { value : element-limbs.value < (2 ^ 64); }
+      check_bound-3 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 1, len = 4; }; }
+      element-limbs-2 : { value : ℕ; is : get_elem? loop-i.limbs 1 ≡ Some element-limbs-2.value; }
+      ranges-limbs-2 : { value : element-limbs-2.value < (2 ^ 64); }
+      check_bound-4 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 2, len = 4; }; }
+      element-limbs-3 : { value : ℕ; is : get_elem? loop-i.limbs 2 ≡ Some element-limbs-3.value; }
+      ranges-limbs-3 : { value : element-limbs-3.value < (2 ^ 64); }
+      check_bound-5 : { result : ⊤; ensures : { value : ⟦index < len⟧ where index = 3, len = 4; }; }
+      element-limbs-4 : { value : ℕ; is : get_elem? loop-i.limbs 3 ≡ Some element-limbs-4.value; }
+      ranges-limbs-4 : { value : element-limbs-4.value < (2 ^ 64); }
+      loop-width : { width : ℕ; is-between : (1 ≤ loop-width.width) × ((1 < loop-width.width) → (loop-width.width ≤ 14)); invariant : ⊤; }
+      ranges-loop-width : { width : loop-width.width < (2 ^ 32); }
+      loop-width-test : { is : loop-width.width < 14; }
+      loop-bit : { bit : ℕ; invariant : ⊤; }
+      ranges-loop-bit : { bit : loop-bit.bit < (2 ^ 32); }
+      loop-bit-test : { is : loop-bit.bit ≤ 256; }
+      assert!if-width-gt0 : { is : 0 < loop-width.width; }
+      assert!if-width-le13-then-width-gt0 : { is : loop-width.width ≤ 13; }
+    goal signed-d-requires, line 49 : ⟦(bit ≤ 256) × (0 < width) × (width ≤ 13)⟧ where bit = loop-bit.bit, width = 14
+    give those in proofs/Invariants.antt, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod invariants ⦃this_target : ThisTarget⦄ where
+      from Rattle.exercise.crate.given use windows-given
+      abbrev pub windows {𝓁} : windows-given {𝓁, _}
+      windows = record { loop-i = ..; loop-width = ..; loop-bit = ..; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.exercise.crate.needs use windows-signed-d-requires-goal
+      pub windows-signed-d-requires {𝓁} : windows-signed-d-requires-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      windows-signed-d-requires known = grind_qf
+
+found 1 error
