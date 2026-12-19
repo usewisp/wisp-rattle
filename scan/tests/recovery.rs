@@ -9,6 +9,7 @@ fn hex(s: &str) -> Vec<u8> {
         .collect()
 }
 #[test]
+#[ignore = "needs the reference SDK and WiSP's note codec: run with --ignored where they are installed"]
 fn offline_balance_and_paths() {
     let output = std::process::Command::new("node")
         .arg("tools/recovery.mjs")
