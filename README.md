@@ -110,8 +110,8 @@ folder's README has the exact commands and the raw samples.
 - **19 Dec, 16:27 UTC.** The race is live at usewisp.trade/rattle.
 - **19 Dec, 17:10 UTC.** First code compiled by Rattle itself: same answers, 12.5x faster than today's. A Merkle tree the wallet keeps itself (a million leaves in 7.8 s, 36 MB). A hardened variant of everything, with fuzzing. Prover arithmetic +15%.
 - **19 Dec, 17:19 UTC.** Our Rattle toolchain finished building, and the first WiSP code is **proved**: the buyback rules, checked by Rattle's proof checker.
-- **19 Dec, 20:50 UTC.** **The note hash and its field arithmetic are proved**: 39 functions accepted by Rattle's checker with no axioms, each with a rejected wrong version on record. **The prover compiled by Rattle** proves WiSP's live circuit 4.7x to 5.8x faster than today's, same proof bytes as the rustc build.
-- **19 Dec, 23:10 UTC.** Code compiled by Rattle runs in a browser: the note hash and a test-circuit proof, translated from Rattle's x86-64 output to WebAssembly, every output matching.
+- **19 Dec, 20:45 UTC.** **The note hash and its field arithmetic are proved**: 39 functions accepted by Rattle's checker with no axioms, each with a rejected wrong version on record. **The prover compiled by Rattle** proves WiSP's live circuit 4.7x to 5.8x faster than today's, same proof bytes as the rustc build.
+- **19 Dec, 20:55 UTC.** Code compiled by Rattle runs in a browser: the note hash and a test-circuit proof, translated from Rattle's x86-64 output to WebAssembly, every output matching.
 - **In progress.** The optimised Poseidon proof, the prover's own contracts, and wiring the prover into WiSP behind a switch.
 
 ## What we are working on now
