@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WiSP · Groth16 proof race</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="snark-test.js"></script>
+<script defer src="artifacts.js"></script>
+<script defer src="setup.js"></script>
+<script defer src="pool.js"></script>
+<script defer src="measure.js"></script>
+<script defer src="ui.js"></script>
+</head>
+<body>
+<main>
+<header><strong><svg width="30" height="25" viewBox="0 0 30 25" aria-hidden="true"><path d="M0 3h20M5 12h25M0 21h14" fill="none" stroke="currentColor" stroke-width="5"/></svg> WiSP</strong><span>GROTH16 &nbsp; / &nbsp; BN254</span></header>
+<h1>Proof race</h1>
+<p class="intro">Three provers, one synthetic circuit. Each lane runs in turn, then snarkjs checks the proof and the page compares its bytes with rustc.</p>
+<section class="facts">
+<div>Domain<b>65,536</b></div><div>Wires<b>33,862</b></div><div>Squares<b>33,860</b></div><div>Public signals<b>7</b></div>
+</section>
+<section class="panel">
+<div class="controls">
+<label>Workers <select id="limit"><option value="0">Browser default</option><option>1</option><option>2</option><option>4</option><option>8</option></select></label>
+<button id="run">Run race &nbsp; →</button>
+</div>
+<p role="status" id="status">First run takes a few minutes for local setup. Keep this tab open.</p>
+<div id="track"><div id="progress"></div></div>
+<div class="heading"><span>Prover</span><span>Verified</span><span>Median time</span></div>
+<div id="rows"></div>
+<footer id="details">One warm-up and five timed proofs per lane. Shorter bars are faster.</footer>
+</section>
+<details id="proof" hidden><summary>Matching proof and signals</summary><pre></pre></details>
+<p class="caution">For testing only. The public beacon and fixed blinders make this demo reproducible. All parameters and witness bytes stay in this tab.</p>
+</main>
+</body></html>

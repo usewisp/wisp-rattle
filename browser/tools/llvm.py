@@ -11,7 +11,7 @@ def api(name, result, *types):
     f.restype, f.argtypes = result, types
     return f
 
-def build(base):
+def build(base, exports):
     for suffix in ('TargetInfo','Target','TargetMC','AsmPrinter'):
         api('InitializeWebAssembly'+suffix, None)()
     triple = b'wasm32-unknown-unknown'
@@ -33,5 +33,5 @@ def build(base):
     root = Path(subprocess.check_output(['rustc','--print','sysroot'],text=True).strip())
     builtins = next((root/'lib/rustlib/wasm32-unknown-unknown/lib').glob('libcompiler_builtins-*.rlib'))
     subprocess.run([root/'lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld','-flavor','wasm',
-                    '--no-entry','--export=run','--export=ram','--export=used',base+'.o',builtins,'-o',base+'.wasm'],check=True)
+                    '--no-entry','--export=run','--export=ram','--export=used',*[f"--export={name}" for name in exports],base+'.o',builtins,'-o',base+'.wasm'],check=True)
     Path(base+'.o').unlink()

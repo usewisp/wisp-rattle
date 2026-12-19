@@ -25,3 +25,9 @@ let x=7n
 for(let i=0;i<1000;i++) x=x*x%21888242871839275222246405745257275088548364400416034343698204186575808495617n
 assert.deepEqual(prover.signals,[String(x)])
 console.error('Artifact hashes, import tables, medians and final square passed.')
+const previous = require('../out/previous-results.json')
+assert.deepEqual(prover.proof, previous.prover.proof)
+assert.deepEqual(prover.signals, previous.prover.signals)
+assert.equal(hash.first, previous.hash.first)
+assert.equal(hash.last, previous.hash.last)
+console.error('Prior proof, public signal and first and last note hashes match.')
