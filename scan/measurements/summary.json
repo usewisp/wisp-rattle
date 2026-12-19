@@ -1,0 +1,450 @@
+[
+  {
+    "item": "Scan throughput",
+    "config": "10000 outputs, Node SDK + codec vs Node WASM",
+    "today": 79329,
+    "new": 1361154,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "10000 outputs, Node SDK + codec vs Node WASM",
+    "today": 126.057,
+    "new": 7.347,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "10000 outputs, Node SDK + codec vs Node WASM",
+    "today": 20.193,
+    "new": 1.866,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "10000 outputs, Node SDK + codec vs Node WASM",
+    "today": 384.977,
+    "new": 72.039,
+    "unit": "MiB"
+  },
+  {
+    "item": "Scan throughput",
+    "config": "10000 outputs, Node SDK + codec vs Node 4 workers",
+    "today": 79329,
+    "new": 2425116,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "10000 outputs, Node SDK + codec vs Node 4 workers",
+    "today": 126.057,
+    "new": 4.124,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "10000 outputs, Node SDK + codec vs Node 4 workers",
+    "today": 20.193,
+    "new": 0.892,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "10000 outputs, Node SDK + codec vs Node 4 workers",
+    "today": 384.977,
+    "new": 116.145,
+    "unit": "MiB"
+  },
+  {
+    "item": "Scan throughput",
+    "config": "10000 outputs, Node SDK + codec vs Node WebCrypto hybrid",
+    "today": 79329,
+    "new": 43588,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "10000 outputs, Node SDK + codec vs Node WebCrypto hybrid",
+    "today": 126.057,
+    "new": 229.419,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "10000 outputs, Node SDK + codec vs Node WebCrypto hybrid",
+    "today": 20.193,
+    "new": 1.682,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "10000 outputs, Node SDK + codec vs Node WebCrypto hybrid",
+    "today": 384.977,
+    "new": 71.691,
+    "unit": "MiB"
+  },
+  {
+    "item": "Scan throughput",
+    "config": "10000 outputs, Node SDK + codec vs Linux native Rust",
+    "today": 79329,
+    "new": 2032786,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "10000 outputs, Node SDK + codec vs Linux native Rust",
+    "today": 126.057,
+    "new": 4.919,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "10000 outputs, Node SDK + codec vs Linux native Rust",
+    "today": 20.193,
+    "new": 0.499,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "10000 outputs, Node SDK + codec vs Linux native Rust",
+    "today": 384.977,
+    "new": 3.277,
+    "unit": "MiB"
+  },
+  {
+    "item": "Scan throughput",
+    "config": "10000 outputs, Chromium SDK + codec vs Linux native Rust",
+    "today": 19782,
+    "new": 2032786,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "10000 outputs, Chromium SDK + codec vs Linux native Rust",
+    "today": 505.5,
+    "new": 4.919,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "10000 outputs, Chromium SDK + codec vs Linux native Rust",
+    "today": 15.9,
+    "new": 0.499,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "10000 outputs, Chromium SDK + codec vs Linux native Rust",
+    "today": 614.922,
+    "new": 3.277,
+    "unit": "MiB"
+  },
+  {
+    "item": "Scan throughput",
+    "config": "10000 outputs, Chromium SDK + codec vs Chromium WASM",
+    "today": 19782,
+    "new": 1388889,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "10000 outputs, Chromium SDK + codec vs Chromium WASM",
+    "today": 505.5,
+    "new": 7.2,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "10000 outputs, Chromium SDK + codec vs Chromium WASM",
+    "today": 15.9,
+    "new": 1.8,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "10000 outputs, Chromium SDK + codec vs Chromium WASM",
+    "today": 614.922,
+    "new": 140.141,
+    "unit": "MiB"
+  },
+  {
+    "item": "Scan throughput",
+    "config": "10000 outputs, Chromium SDK + codec vs Chromium 4 workers",
+    "today": 19782,
+    "new": 3030303,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "10000 outputs, Chromium SDK + codec vs Chromium 4 workers",
+    "today": 505.5,
+    "new": 3.3,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "10000 outputs, Chromium SDK + codec vs Chromium 4 workers",
+    "today": 15.9,
+    "new": 0.9,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "10000 outputs, Chromium SDK + codec vs Chromium 4 workers",
+    "today": 614.922,
+    "new": 141.883,
+    "unit": "MiB"
+  },
+  {
+    "item": "Scan throughput",
+    "config": "10000 outputs, Chromium SDK + codec vs Chromium WebCrypto hybrid",
+    "today": 19782,
+    "new": 103413,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "10000 outputs, Chromium SDK + codec vs Chromium WebCrypto hybrid",
+    "today": 505.5,
+    "new": 96.7,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "10000 outputs, Chromium SDK + codec vs Chromium WebCrypto hybrid",
+    "today": 15.9,
+    "new": 1.8,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "10000 outputs, Chromium SDK + codec vs Chromium WebCrypto hybrid",
+    "today": 614.922,
+    "new": 216.031,
+    "unit": "MiB"
+  },
+  {
+    "item": "Scan throughput",
+    "config": "100000 outputs, Node SDK + codec vs Node WASM",
+    "today": 66142,
+    "new": 1161660,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "100000 outputs, Node SDK + codec vs Node WASM",
+    "today": 1511.909,
+    "new": 86.084,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "100000 outputs, Node SDK + codec vs Node WASM",
+    "today": 60.234,
+    "new": 8.537,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "100000 outputs, Node SDK + codec vs Node WASM",
+    "today": 503.465,
+    "new": 104.145,
+    "unit": "MiB"
+  },
+  {
+    "item": "Scan throughput",
+    "config": "100000 outputs, Node SDK + codec vs Node 4 workers",
+    "today": 66142,
+    "new": 2322174,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "100000 outputs, Node SDK + codec vs Node 4 workers",
+    "today": 1511.909,
+    "new": 43.063,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "100000 outputs, Node SDK + codec vs Node 4 workers",
+    "today": 60.234,
+    "new": 3.814,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "100000 outputs, Node SDK + codec vs Node 4 workers",
+    "today": 503.465,
+    "new": 172.246,
+    "unit": "MiB"
+  },
+  {
+    "item": "Scan throughput",
+    "config": "100000 outputs, Node SDK + codec vs Node WebCrypto hybrid",
+    "today": 66142,
+    "new": 37159,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "100000 outputs, Node SDK + codec vs Node WebCrypto hybrid",
+    "today": 1511.909,
+    "new": 2691.133,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "100000 outputs, Node SDK + codec vs Node WebCrypto hybrid",
+    "today": 60.234,
+    "new": 7.146,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "100000 outputs, Node SDK + codec vs Node WebCrypto hybrid",
+    "today": 503.465,
+    "new": 108.188,
+    "unit": "MiB"
+  },
+  {
+    "item": "Scan throughput",
+    "config": "100000 outputs, Node SDK + codec vs Linux native Rust",
+    "today": 66142,
+    "new": 1621195,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "100000 outputs, Node SDK + codec vs Linux native Rust",
+    "today": 1511.909,
+    "new": 61.683,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "100000 outputs, Node SDK + codec vs Linux native Rust",
+    "today": 60.234,
+    "new": 2.294,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "100000 outputs, Node SDK + codec vs Linux native Rust",
+    "today": 503.465,
+    "new": 12.063,
+    "unit": "MiB"
+  },
+  {
+    "item": "Scan throughput",
+    "config": "100000 outputs, Chromium SDK + codec vs Linux native Rust",
+    "today": 24358,
+    "new": 1621195,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "100000 outputs, Chromium SDK + codec vs Linux native Rust",
+    "today": 4105.4,
+    "new": 61.683,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "100000 outputs, Chromium SDK + codec vs Linux native Rust",
+    "today": 51,
+    "new": 2.294,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "100000 outputs, Chromium SDK + codec vs Linux native Rust",
+    "today": 677.133,
+    "new": 12.063,
+    "unit": "MiB"
+  },
+  {
+    "item": "Scan throughput",
+    "config": "100000 outputs, Chromium SDK + codec vs Chromium WASM",
+    "today": 24358,
+    "new": 1479290,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "100000 outputs, Chromium SDK + codec vs Chromium WASM",
+    "today": 4105.4,
+    "new": 67.6,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "100000 outputs, Chromium SDK + codec vs Chromium WASM",
+    "today": 51,
+    "new": 6.4,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "100000 outputs, Chromium SDK + codec vs Chromium WASM",
+    "today": 677.133,
+    "new": 170.371,
+    "unit": "MiB"
+  },
+  {
+    "item": "Scan throughput",
+    "config": "100000 outputs, Chromium SDK + codec vs Chromium 4 workers",
+    "today": 24358,
+    "new": 3039514,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "100000 outputs, Chromium SDK + codec vs Chromium 4 workers",
+    "today": 4105.4,
+    "new": 32.9,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "100000 outputs, Chromium SDK + codec vs Chromium 4 workers",
+    "today": 51,
+    "new": 3.1,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "100000 outputs, Chromium SDK + codec vs Chromium 4 workers",
+    "today": 677.133,
+    "new": 220.527,
+    "unit": "MiB"
+  },
+  {
+    "item": "Scan throughput",
+    "config": "100000 outputs, Chromium SDK + codec vs Chromium WebCrypto hybrid",
+    "today": 24358,
+    "new": 91083,
+    "unit": "outputs/s"
+  },
+  {
+    "item": "Find owned notes",
+    "config": "100000 outputs, Chromium SDK + codec vs Chromium WebCrypto hybrid",
+    "today": 4105.4,
+    "new": 1097.9,
+    "unit": "ms"
+  },
+  {
+    "item": "Commitments and nullifiers",
+    "config": "100000 outputs, Chromium SDK + codec vs Chromium WebCrypto hybrid",
+    "today": 51,
+    "new": 6.4,
+    "unit": "ms"
+  },
+  {
+    "item": "Peak resident memory",
+    "config": "100000 outputs, Chromium SDK + codec vs Chromium WebCrypto hybrid",
+    "today": 677.133,
+    "new": 590.367,
+    "unit": "MiB"
+  }
+]
