@@ -1,0 +1,15 @@
+[package]
+name = "browser_native_control"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "wisp_poseidon"
+path = "../poseidon/src/lib.rs"
+
+[features]
+wide-mul = []
+
+[profile.release]
+lto = "thin"

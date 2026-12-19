@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rattle in Chromium</title>
+<style>
+body {margin:5vh auto;padding:0 5vw;max-width:60rem;color:#162e37;background:#f5f8f7;font:16px/1.5 system-ui}
+h1 {letter-spacing:-.04em;font-size:2.6rem;margin-bottom:0}
+h2 {font-size:1.2rem;margin-top:2rem}
+table {width:100%;border-collapse:collapse;background:white}
+th,td {text-align:right;padding:.7em;border-bottom:1px solid #ccd9d7;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child {text-align:left}
+section {overflow:auto}
+small,p {color:#46616a}
+output {font-weight:600;color:#02685b}
+</style>
+<h1>Rattle in Chromium</h1>
+<p>Static translation from x86-64 to WebAssembly via GNU objdump and LLVM</p>
+<output id="status">Loading local modules…</output>
+<h2>Poseidon · note commitment</h2>
+<small>Four field elements per note. Median of five batches, in microseconds per hash.</small>
+<section id="hash"></section>
+<h2>Groth16 · 1,000 squares</h2>
+<small>One thread, fixed test blinders. Median of five proofs, in milliseconds including parsing.</small>
+<section id="proof"></section>
+<p id="check"></p>
+<script src="bn.js"></script>
+<script src="light.js"></script>
+<script src="page.js"></script>
+</html>

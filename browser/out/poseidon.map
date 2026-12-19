@@ -1,0 +1,7 @@
+00024ba0 wisp_poseidon::field::montgomery
+000250b0 wisp_poseidon::field::impl-Fr::square
+00025580 wisp_poseidon::field::impl-Fr::canonical
+00029700 driver::entry
+00029c50 wisp_poseidon::poseidon::permute#9f535cdcee5fa7b0
+0002c880 wisp_poseidon::poseidon::mix#ab29fd5331f84f57
+0002c9f0 wisp_poseidon::field::impl-Fr::dot#2103a9c41c0bf003
