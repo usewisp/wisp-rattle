@@ -1,0 +1,17 @@
+[package]
+name = "wisp_groth16"
+version = "0.1.0"
+edition = "2024"
+
+[profile.test]
+opt-level = 2
+
+[features]
+wasm-u128 = []
+columns = []
+radix29 = ["columns"]
+special-square = ["columns"]
+lazy = []
+mixed = []
+glv = []
+split = []

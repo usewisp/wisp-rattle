@@ -1,0 +1,230 @@
+[
+  {
+    "config": "Chromium snarkjs 1",
+    "prove_ms": 7152.6,
+    "peak_mib": 393.977,
+    "table_mib": null
+  },
+  {
+    "config": "Chromium snarkjs 2",
+    "prove_ms": 3770.6,
+    "peak_mib": 504.922,
+    "table_mib": null
+  },
+  {
+    "config": "Chromium snarkjs 4",
+    "prove_ms": 2428.6,
+    "peak_mib": 710.621,
+    "table_mib": null
+  },
+  {
+    "config": "Chromium snarkjs 8",
+    "prove_ms": 1728,
+    "peak_mib": 997.836,
+    "table_mib": null
+  },
+  {
+    "config": "Chromium previous 1",
+    "prove_ms": 3413,
+    "peak_mib": 194.996,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium previous 2",
+    "prove_ms": 1869.9,
+    "peak_mib": 290.539,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium previous 4",
+    "prove_ms": 1018.4,
+    "peak_mib": 423.379,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium previous 8",
+    "prove_ms": 686.7,
+    "peak_mib": 686.871,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium default 1",
+    "prove_ms": 2903.5,
+    "peak_mib": 199.969,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium default 2",
+    "prove_ms": 1698.1,
+    "peak_mib": 280.012,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium default 4",
+    "prove_ms": 865.8,
+    "peak_mib": 386.852,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium default 8",
+    "prove_ms": 469,
+    "peak_mib": 628.633,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium small 1",
+    "prove_ms": 2741.7,
+    "peak_mib": 201.953,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium small 2",
+    "prove_ms": 1592.8,
+    "peak_mib": 277.844,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium small 4",
+    "prove_ms": 992.2,
+    "peak_mib": 352.832,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium small 8",
+    "prove_ms": 696.4,
+    "peak_mib": 503.543,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium small-glv 1",
+    "prove_ms": 2105.2,
+    "peak_mib": 200.633,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium small-glv 2",
+    "prove_ms": 1215.2,
+    "peak_mib": 281.637,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium small-glv 4",
+    "prove_ms": 815.5,
+    "peak_mib": 356.832,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium small-glv 8",
+    "prove_ms": 576.5,
+    "peak_mib": 510.965,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium default-sab 1",
+    "prove_ms": 2457.72,
+    "peak_mib": 195.867,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium default-sab 2",
+    "prove_ms": 1470.23,
+    "peak_mib": 280.383,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium default-sab 4",
+    "prove_ms": 744.465,
+    "peak_mib": 354.996,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium default-sab 8",
+    "prove_ms": 430.385,
+    "peak_mib": 490.145,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium shift 1",
+    "prove_ms": 2571.2,
+    "peak_mib": 203.527,
+    "table_mib": 4
+  },
+  {
+    "config": "Chromium shift 2",
+    "prove_ms": 1598.5,
+    "peak_mib": 286.883,
+    "table_mib": 8
+  },
+  {
+    "config": "Chromium shift 4",
+    "prove_ms": 834.3,
+    "peak_mib": 401.566,
+    "table_mib": 16
+  },
+  {
+    "config": "Chromium shift 8",
+    "prove_ms": 526.4,
+    "peak_mib": 638.637,
+    "table_mib": 32
+  },
+  {
+    "config": "Chromium shift-sab 1",
+    "prove_ms": 3092.345,
+    "peak_mib": 200.336,
+    "table_mib": 4
+  },
+  {
+    "config": "Chromium shift-sab 2",
+    "prove_ms": 1380.525,
+    "peak_mib": 293.996,
+    "table_mib": 8
+  },
+  {
+    "config": "Chromium shift-sab 4",
+    "prove_ms": 827.96,
+    "peak_mib": 370.035,
+    "table_mib": 16
+  },
+  {
+    "config": "Chromium shift-sab 8",
+    "prove_ms": 428.73,
+    "peak_mib": 503.109,
+    "table_mib": 32
+  },
+  {
+    "config": "Chromium split 4",
+    "prove_ms": 770.6,
+    "peak_mib": 470.758,
+    "table_mib": 0
+  },
+  {
+    "config": "Chromium split 8",
+    "prove_ms": 521.7,
+    "peak_mib": 668.102,
+    "table_mib": 0
+  },
+  {
+    "config": "native 1",
+    "prove_ms": 1200.93,
+    "peak_mib": 48.578,
+    "table_mib": 0
+  },
+  {
+    "config": "native 2",
+    "prove_ms": 593.173,
+    "peak_mib": 50.184,
+    "table_mib": 0
+  },
+  {
+    "config": "native 4",
+    "prove_ms": 293.937,
+    "peak_mib": 53.367,
+    "table_mib": 0
+  },
+  {
+    "config": "native 8",
+    "prove_ms": 195.527,
+    "peak_mib": 60.051,
+    "table_mib": 0
+  }
+]

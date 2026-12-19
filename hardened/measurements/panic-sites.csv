@@ -1,0 +1,612 @@
+module,line,function,candidates,PANICS.md topic,source
+groth16/src/binary.rs,8,take,index or slice,binary.rs,"let (a, b) = self.0.split_at(n);"
+groth16/src/binary.rs,14,count,index or slice,binary.rs,b.copy_from_slice(self.take(4)?);
+groth16/src/binary.rs,45,sections,index or slice,binary.rs,b.copy_from_slice(f.take(8)?);
+groth16/src/binary.rs,52,sections,index or slice,binary.rs,if seen[id] {
+groth16/src/binary.rs,55,sections,index or slice,binary.rs,seen[id] = true;
+groth16/src/binary.rs,56,sections,index or slice,binary.rs,sections[id] = data;
+groth16/src/binary.rs,60,sections,index or slice,binary.rs,for &present in &seen[1..=last] {
+groth16/src/field.rs,10,choose,index or slice,Groth16 field,out[i] = a[i] ^ ((a[i] ^ b[i]) & mask);
+groth16/src/field.rs,20,sum,index or slice,Groth16 field,"(out[i], carry) = a[i].carrying_add(b[i], carry);"
+groth16/src/field.rs,30,diff,index or slice,Groth16 field,"(out[i], borrow) = a[i].borrowing_sub(b[i], borrow);"
+groth16/src/field.rs,52,mont,"index or slice, arithmetic",Groth16 field,let v = a[j] as u128 * digit as u128 + t[j] as u128 + c;
+groth16/src/field.rs,53,mont,index or slice,Groth16 field,t[j] = v as u64;
+groth16/src/field.rs,54,mont,arithmetic,Groth16 field,c = v >> 64;
+groth16/src/field.rs,56,mont,index or slice,Groth16 field,let m = t[0].wrapping_mul(inv) as u128;
+groth16/src/field.rs,57,mont,"index or slice, arithmetic",Groth16 field,let mut d = (m * p[0] as u128 + t[0] as u128) >> 64;
+groth16/src/field.rs,59,mont,"index or slice, arithmetic",Groth16 field,let v = m * p[j] as u128 + t[j] as u128 + d;
+groth16/src/field.rs,60,mont,"index or slice, arithmetic",Groth16 field,t[j - 1] = v as u64;
+groth16/src/field.rs,61,mont,arithmetic,Groth16 field,d = v >> 64;
+groth16/src/field.rs,63,mont,"index or slice, arithmetic",Groth16 field,t[3] = (c + d) as u64;
+groth16/src/field.rs,77,square,arithmetic,Groth16 field,for j in i + 1..4 {
+groth16/src/field.rs,78,square,"index or slice, arithmetic",Groth16 field,let v = a[i] as u128 * a[j] as u128 + t[i + j] as u128 + carry;
+groth16/src/field.rs,79,square,"index or slice, arithmetic",Groth16 field,t[i + j] = v as u64;
+groth16/src/field.rs,80,square,arithmetic,Groth16 field,carry = v >> 64;
+groth16/src/field.rs,82,square,"index or slice, arithmetic",Groth16 field,t[i + 4] = carry as u64;
+groth16/src/field.rs,85,square,"index or slice, arithmetic",Groth16 field,t[i] = (t[i] << 1) | (t[i - 1] >> 63);
+groth16/src/field.rs,89,square,"index or slice, arithmetic",Groth16 field,let v = a[i] as u128 * a[i] as u128 + t[2 * i] as u128 + carry;
+groth16/src/field.rs,90,square,"index or slice, arithmetic",Groth16 field,t[2 * i] = v as u64;
+groth16/src/field.rs,91,square,"index or slice, arithmetic",Groth16 field,let u = (v >> 64) + t[2 * i + 1] as u128;
+groth16/src/field.rs,92,square,"index or slice, arithmetic",Groth16 field,t[2 * i + 1] = u as u64;
+groth16/src/field.rs,93,square,arithmetic,Groth16 field,carry = u >> 64;
+groth16/src/field.rs,97,square,index or slice,Groth16 field,let m = t[i].wrapping_mul(inv) as u128;
+groth16/src/field.rs,100,square,"index or slice, arithmetic",Groth16 field,let v = m * p[j] as u128 + t[i + j] as u128 + c;
+groth16/src/field.rs,101,square,"index or slice, arithmetic",Groth16 field,t[i + j] = v as u64;
+groth16/src/field.rs,102,square,arithmetic,Groth16 field,c = v >> 64;
+groth16/src/field.rs,104,square,"index or slice, arithmetic",Groth16 field,let v = c + t[i + 4] as u128 + high;
+groth16/src/field.rs,105,square,"index or slice, arithmetic",Groth16 field,t[i + 4] = v as u64;
+groth16/src/field.rs,106,square,arithmetic,Groth16 field,high = v >> 64;
+groth16/src/field.rs,108,square,index or slice,Groth16 field,"reduce([t[4], t[5], t[6], t[7]], p)"
+groth16/src/field.rs,119,split,"index or slice, arithmetic",Groth16 field,d[2 * i] = a[i] as u32;
+groth16/src/field.rs,120,split,"index or slice, arithmetic",Groth16 field,d[2 * i + 1] = (a[i] >> 32) as u32;
+groth16/src/field.rs,130,split,"index or slice, arithmetic",Groth16 field,let v = a[j] as u64 * digit as u64 + t[j] as u64 + c;
+groth16/src/field.rs,131,split,index or slice,Groth16 field,t[j] = v as u32;
+groth16/src/field.rs,132,split,arithmetic,Groth16 field,c = v >> 32;
+groth16/src/field.rs,134,split,index or slice,Groth16 field,let m = t[0].wrapping_mul(inv as u32) as u64;
+groth16/src/field.rs,135,split,"index or slice, arithmetic",Groth16 field,let mut d = (m * modulus[0] as u64 + t[0] as u64) >> 32;
+groth16/src/field.rs,137,split,"index or slice, arithmetic",Groth16 field,let v = m * modulus[j] as u64 + t[j] as u64 + d;
+groth16/src/field.rs,138,split,"index or slice, arithmetic",Groth16 field,t[j - 1] = v as u32;
+groth16/src/field.rs,139,split,arithmetic,Groth16 field,d = v >> 32;
+groth16/src/field.rs,141,split,"index or slice, arithmetic",Groth16 field,t[7] = (c + d) as u32;
+groth16/src/field.rs,145,split,"index or slice, arithmetic",Groth16 field,out[i] = t[2 * i] as u64 | ((t[2 * i + 1] as u64) << 32);
+groth16/src/field.rs,163,decode,"index or slice, arithmetic",Groth16 field,word.copy_from_slice(&bytes[i * 8..i * 8 + 8]);
+groth16/src/field.rs,164,decode,index or slice,Groth16 field,out[i] = u64::from_le_bytes(word);
+groth16/src/field.rs,171,encode,"index or slice, arithmetic",Groth16 field,out[i * 8..i * 8 + 8].copy_from_slice(&a[i].to_le_bytes());
+groth16/src/field.rs,186,eq,index or slice,Groth16 field,diff |= self.0[i] ^ other.0[i];
+groth16/src/field.rs,197,conditional_swap,arithmetic,Groth16 field,let x = *a;
+groth16/src/field.rs,198,conditional_swap,arithmetic,Groth16 field,"*a = x.select(*b, choice);"
+groth16/src/field.rs,199,conditional_swap,arithmetic,Groth16 field,"*b = b.select(x, choice);"
+groth16/src/field.rs,245,pow,"index or slice, arithmetic",Groth16 field,"v = v.select(v * self, ((exp[i / 64] >> (i % 64)) & 1) != 0);"
+groth16/src/field.rs,276,neg,arithmetic,Groth16 field,Self::ZERO - self
+groth16/src/g1.rs,6,,arithmetic,g1.rs,Copy + Eq + Add<Output = Self> + Sub<Output = Self> + Mul<Output = Self> + Neg<Output = Self>
+groth16/src/g1.rs,73,scale,arithmetic,g1.rs,"v = v + Jacobian::lookup(&table, words, i);"
+groth16/src/g1.rs,79,multiples,index or slice,g1.rs,table[1] = self.jacobian();
+groth16/src/g1.rs,81,multiples,"index or slice, arithmetic",g1.rs,table[2 * i] = table[i].double();
+groth16/src/g1.rs,82,multiples,"index or slice, arithmetic",g1.rs,table[2 * i + 1] = table[2 * i].add_mixed(self);
+groth16/src/g1.rs,105,lookup,"index or slice, arithmetic",g1.rs,let d = (words[window / 16] >> (4 * (window % 16))) & 15;
+groth16/src/g1.rs,106,lookup,index or slice,g1.rs,let mut p = table[0];
+groth16/src/g1.rs,108,lookup,index or slice,g1.rs,"p = p.select(table[i], d == i as u64);"
+groth16/src/g1.rs,115,normalize,arithmetic,g1.rs,"x: self.x * iz2,"
+groth16/src/g1.rs,116,normalize,arithmetic,g1.rs,"y: self.y * iz2 * iz,"
+groth16/src/g1.rs,129,double,arithmetic,g1.rs,let xy = self.x * yy;
+groth16/src/g1.rs,130,double,arithmetic,g1.rs,let d = xy + xy;
+groth16/src/g1.rs,131,double,arithmetic,g1.rs,let s = d + d;
+groth16/src/g1.rs,132,double,arithmetic,g1.rs,let m = xx + xx + xx;
+groth16/src/g1.rs,133,double,arithmetic,g1.rs,let x = m.square() - s - s;
+groth16/src/g1.rs,134,double,arithmetic,g1.rs,let two = yyyy + yyyy;
+groth16/src/g1.rs,135,double,arithmetic,g1.rs,let four = two + two;
+groth16/src/g1.rs,136,double,arithmetic,g1.rs,let y = m * (s - x) - four - four;
+groth16/src/g1.rs,137,double,arithmetic,g1.rs,let yz = self.y * self.z;
+groth16/src/g1.rs,138,double,arithmetic,g1.rs,"Self { x, y, z: yz + yz }"
+groth16/src/g1.rs,144,combine,arithmetic,g1.rs,let h = u2 - u1;
+groth16/src/g1.rs,145,combine,arithmetic,g1.rs,let r = s2 - s1;
+groth16/src/g1.rs,147,combine,arithmetic,g1.rs,let hhh = h * hh;
+groth16/src/g1.rs,148,combine,arithmetic,g1.rs,let v = u1 * hh;
+groth16/src/g1.rs,149,combine,arithmetic,g1.rs,let x = r.square() - hhh - v - v;
+groth16/src/g1.rs,150,combine,arithmetic,g1.rs,let y = r * (v - x) - s1 * hhh;
+groth16/src/g1.rs,152,combine,arithmetic,g1.rs,"Self { x, y, z: z * h }.select(special, h == F::ZERO)"
+groth16/src/g1.rs,156,add_mixed,arithmetic,g1.rs,"self.combine(self.x, b.x * zz, self.y, b.y * zz * self.z, self.z)"
+groth16/src/g1.rs,167,add,arithmetic,g1.rs,"self.x * bb,"
+groth16/src/g1.rs,168,add,arithmetic,g1.rs,"b.x * aa,"
+groth16/src/g1.rs,169,add,arithmetic,g1.rs,"self.y * bb * b.z,"
+groth16/src/g1.rs,170,add,arithmetic,g1.rs,"b.y * aa * self.z,"
+groth16/src/g1.rs,171,add,arithmetic,g1.rs,"self.z * b.z,"
+groth16/src/g2.rs,21,add,arithmetic,g2.rs,"Self(self.0 + b.0, self.1 + b.1)"
+groth16/src/g2.rs,27,sub,arithmetic,g2.rs,"Self(self.0 - b.0, self.1 - b.1)"
+groth16/src/g2.rs,33,neg,arithmetic,g2.rs,"Self(-self.0, -self.1)"
+groth16/src/g2.rs,39,mul,arithmetic,g2.rs,let a0 = self.0 * b.0;
+groth16/src/g2.rs,40,mul,arithmetic,g2.rs,let a1 = self.1 * b.1;
+groth16/src/g2.rs,41,mul,arithmetic,g2.rs,"Self(a0 - a1, self.0.mul_sums(self.1, b.0, b.1) - a0 - a1)"
+groth16/src/g2.rs,49,square,arithmetic,g2.rs,"self.0.mul_sums(self.1, self.0 - self.1, Fq::ZERO),"
+groth16/src/g2.rs,54,inverse_or_zero,arithmetic,g2.rs,let d = (self.0.square() + self.1.square()).inverse_or_zero();
+groth16/src/g2.rs,55,inverse_or_zero,arithmetic,g2.rs,"Self(self.0 * d, -self.1 * d)"
+groth16/src/msm.rs,22,window_sum,arithmetic,msm.rs,"pub fn window_sum(&self, w: usize) -> Option<Jacobian<F>> {"
+groth16/src/msm.rs,28,window_sum,index or slice,msm.rs,let table = self.bases[i].multiples();
+groth16/src/msm.rs,29,window_sum,"index or slice, arithmetic",msm.rs,"sum = sum + Jacobian::lookup(&table, self.scalars[i], w);"
+groth16/src/msm.rs,47,fold,"index or slice, arithmetic",msm.rs,result = result + sums[w];
+groth16/src/msm.rs,55,evaluate,index or slice,msm.rs,let table = self.bases[i].multiples();
+groth16/src/msm.rs,57,evaluate,"index or slice, arithmetic",msm.rs,"sums[w] = sums[w] + Jacobian::lookup(&table, self.scalars[i], w);"
+groth16/src/msm.rs,67,msm,arithmetic,msm.rs,"pub fn msm<F: Coordinate>(bases: &[Affine<F>], scalars: &[[u64; 4]]) -> Option<Jacobian<F>> {"
+groth16/src/ntt.rs,18,power,arithmetic,ntt.rs,if !n.is_power_of_two() || n > 1 << 28 {
+groth16/src/ntt.rs,34,fft,"arithmetic, allocation or growth",ntt.rs,let mut twiddles = vec![Fr::ONE; n / 2];
+groth16/src/ntt.rs,35,fft,arithmetic,ntt.rs,for i in 1..n / 2 {
+groth16/src/ntt.rs,36,fft,"index or slice, arithmetic",ntt.rs,twiddles[i] = twiddles[i - 1] * w;
+groth16/src/ntt.rs,39,fft,arithmetic,ntt.rs,let j = i.reverse_bits() >> (usize::BITS - log);
+groth16/src/ntt.rs,41,fft,index or slice,ntt.rs,"a.swap(i, j);"
+groth16/src/ntt.rs,46,fft,arithmetic,ntt.rs,let stride = n / (2 * half);
+groth16/src/ntt.rs,50,fft,"index or slice, arithmetic",ntt.rs,let u = a[start + i];
+groth16/src/ntt.rs,51,fft,"index or slice, arithmetic",ntt.rs,let v = a[start + i + half] * twiddles[i * stride];
+groth16/src/ntt.rs,52,fft,"index or slice, arithmetic",ntt.rs,a[start + i] = u + v;
+groth16/src/ntt.rs,53,fft,"index or slice, arithmetic",ntt.rs,a[start + i + half] = u - v;
+groth16/src/ntt.rs,55,fft,arithmetic,ntt.rs,start += 2 * half;
+groth16/src/ntt.rs,57,fft,arithmetic,ntt.rs,half *= 2;
+groth16/src/ntt.rs,62,fft,arithmetic,ntt.rs,*x = *x * scale;
+groth16/src/ntt.rs,75,odd_coset,arithmetic,ntt.rs,root(log + 1)
+groth16/src/ntt.rs,79,odd_coset,arithmetic,ntt.rs,for x in &mut *a {
+groth16/src/ntt.rs,80,odd_coset,arithmetic,ntt.rs,*x = *x * factor;
+groth16/src/ntt.rs,81,odd_coset,arithmetic,ntt.rs,factor = factor * inc;
+groth16/src/prove.rs,29,evaluations,allocation or growth,evaluations and scalars,let mut a = vec![Fr::ZERO; n];
+groth16/src/prove.rs,30,evaluations,allocation or growth,evaluations and scalars,let mut b = vec![Fr::ZERO; n];
+groth16/src/prove.rs,32,evaluations,"index or slice, arithmetic",evaluations and scalars,let v = term.value * witness[term.signal];
+groth16/src/prove.rs,34,evaluations,"index or slice, arithmetic",evaluations and scalars,a[term.row] = a[term.row] + v;
+groth16/src/prove.rs,36,evaluations,"index or slice, arithmetic",evaluations and scalars,b[term.row] = b[term.row] + v;
+groth16/src/prove.rs,39,evaluations,allocation or growth,evaluations and scalars,let mut c = Vec::with_capacity(n);
+groth16/src/prove.rs,41,evaluations,"index or slice, arithmetic, allocation or growth",evaluations and scalars,c.push(a[i] * b[i]);
+groth16/src/prove.rs,53,h_scalars,allocation or growth,evaluations and scalars,let mut h = Vec::with_capacity(n);
+groth16/src/prove.rs,55,h_scalars,"index or slice, arithmetic, allocation or growth",evaluations and scalars,h.push((a[i] * b[i] - c[i]).limbs())
+groth16/src/prove.rs,61,scalars,allocation or growth,evaluations and scalars,let mut k = Vec::with_capacity(witness.len());
+groth16/src/prove.rs,63,scalars,allocation or growth,evaluations and scalars,k.push(x.limbs());
+groth16/src/prove.rs,89,new,"index or slice, arithmetic",queries,"c: Msm::new(&key.c, &k[key.public + 1..]).ok_or(""C length"")?,"
+groth16/src/prove.rs,96,count,arithmetic,queries,+ self.b2.windows()
+groth16/src/prove.rs,97,count,arithmetic,queries,+ self.c.windows()
+groth16/src/prove.rs,98,count,arithmetic,queries,+ self.a.windows()
+groth16/src/prove.rs,99,count,arithmetic,queries,+ self.b1.windows()
+groth16/src/prove.rs,105,run,arithmetic,queries,i -= self.h.windows();
+groth16/src/prove.rs,109,run,arithmetic,queries,i -= self.b2.windows();
+groth16/src/prove.rs,114,run,arithmetic,queries,i -= q.windows();
+groth16/src/prove.rs,130,finish,allocation or growth,queries,let mut base = Vec::new();
+groth16/src/prove.rs,131,finish,allocation or growth,queries,let mut ext = Vec::new();
+groth16/src/prove.rs,133,finish,arithmetic,queries,let is_ext = i >= self.h.windows() && i < self.h.windows() + self.b2.windows();
+groth16/src/prove.rs,135,finish,allocation or growth,queries,"Window::Base(p) if !is_ext => base.push(p),"
+groth16/src/prove.rs,136,finish,allocation or growth,queries,"Window::Extension(p) if is_ext => ext.push(p),"
+groth16/src/prove.rs,140,finish,index or slice,queries,"let (h, rest) = base.split_at(self.h.windows());"
+groth16/src/prove.rs,141,finish,index or slice,queries,"let (c, rest) = rest.split_at(self.c.windows());"
+groth16/src/prove.rs,142,finish,index or slice,queries,"let (a, b1) = rest.split_at(self.a.windows());"
+groth16/src/prove.rs,169,assemble,arithmetic,queries,let a = a.add_mixed(key.alpha) + key.delta1.scale(r);
+groth16/src/prove.rs,170,assemble,arithmetic,queries,let b1 = b1.add_mixed(key.beta1) + key.delta1.scale(s);
+groth16/src/prove.rs,171,assemble,arithmetic,queries,let b = b.add_mixed(key.beta2) + key.delta2.scale(s);
+groth16/src/prove.rs,173,assemble,arithmetic,queries,let c = c + h + a.scale(s) + b1.scale(r) + key.delta1.scale(-(r * s));
+groth16/src/prove.rs,178,assemble,"index or slice, allocation or growth",queries,"public_signals: witness[1..=key.public].to_vec(),"
+groth16/src/prove.rs,231,make_h,arithmetic,evaluations and scalars,for v in &mut *abc {
+groth16/src/prove.rs,244,decimal,"index or slice, arithmetic",JSON,let t = (rem << 64) + words[i] as u128;
+groth16/src/prove.rs,245,decimal,"index or slice, arithmetic",JSON,words[i] = (t / 10) as u64;
+groth16/src/prove.rs,246,decimal,arithmetic,JSON,rem = t % 10;
+groth16/src/prove.rs,248,decimal,"index or slice, arithmetic",JSON,digits[n] = b'0' + rem as u8;
+groth16/src/prove.rs,249,decimal,arithmetic,JSON,n += 1;
+groth16/src/prove.rs,254,decimal,allocation or growth,JSON,let mut out = String::new();
+groth16/src/prove.rs,256,decimal,"index or slice, allocation or growth",JSON,out.push(digits[i] as char);
+groth16/src/prove.rs,261,pair,allocation or growth,JSON,"format!(""[\n   \""{}\"",\n   \""{}\""\n  ]"", a, b)"
+groth16/src/prove.rs,264,triple,allocation or growth,JSON,"format!(""[\n  {},\n  {},\n  {}\n ]"", a, b, c)"
+groth16/src/prove.rs,270,g1,allocation or growth,JSON,"let x = format!(""\""{}\"""", decimal(p.x.limbs()));"
+groth16/src/prove.rs,271,g1,allocation or growth,JSON,"let y = format!(""\""{}\"""", decimal(p.y.limbs()));"
+groth16/src/prove.rs,286,proof_json,allocation or growth,JSON,format!(
+groth16/src/prove.rs,294,public_json,allocation or growth,JSON,"let mut out = String::from(""["");"
+groth16/src/prove.rs,297,public_json,allocation or growth,JSON,"out.push(',');"
+groth16/src/prove.rs,299,public_json,allocation or growth,JSON,"out.push_str(""\n \"""");"
+groth16/src/prove.rs,300,public_json,"index or slice, allocation or growth",JSON,out.push_str(&decimal(self.public_signals[i].limbs()));
+groth16/src/prove.rs,301,public_json,allocation or growth,JSON,"out.push('""');"
+groth16/src/prove.rs,304,public_json,allocation or growth,JSON,out.push('\n');
+groth16/src/prove.rs,306,public_json,allocation or growth,JSON,out.push(']');
+groth16/src/wtns.rs,6,parse,arithmetic,wtns.rs,pub fn parse(bytes: &[u8]) -> Parsed<Vec<Fr>> {
+groth16/src/wtns.rs,8,parse,index or slice,wtns.rs,let mut h = Reader(s[1]);
+groth16/src/wtns.rs,12,parse,index or slice,wtns.rs,let mut data = Reader(s[2]);
+groth16/src/wtns.rs,14,parse,allocation or growth,wtns.rs,let mut witness = Vec::with_capacity(n);
+groth16/src/wtns.rs,18,parse,allocation or growth,wtns.rs,witness.push(value);
+groth16/src/zkey.rs,77,points,arithmetic,zkey.rs,"fn points(data: &[u8], n: usize) -> Parsed<Vec<G1Affine>> {"
+groth16/src/zkey.rs,80,points,allocation or growth,zkey.rs,let mut v = Vec::with_capacity(n);
+groth16/src/zkey.rs,82,points,allocation or growth,zkey.rs,v.push(g1(&mut r)?);
+groth16/src/zkey.rs,89,parse,index or slice,zkey.rs,if s[1] != 1u32.to_le_bytes() {
+groth16/src/zkey.rs,92,parse,index or slice,zkey.rs,let mut header = Reader(s[2]);
+groth16/src/zkey.rs,98,parse,arithmetic,zkey.rs,if public >= n || !domain.is_power_of_two() || domain > 1 << 28 {
+groth16/src/zkey.rs,108,parse,index or slice,zkey.rs,let mut r = Reader(s[4]);
+groth16/src/zkey.rs,111,parse,allocation or growth,zkey.rs,let mut coeffs = Vec::new();
+groth16/src/zkey.rs,113,parse,allocation or growth,zkey.rs,.try_reserve_exact(count)
+groth16/src/zkey.rs,124,parse,allocation or growth,zkey.rs,coeffs.push(Coeff {
+groth16/src/zkey.rs,131,parse,index or slice,zkey.rs,let mut r = Reader(s[7]);
+groth16/src/zkey.rs,133,parse,allocation or growth,zkey.rs,let mut b2 = Vec::with_capacity(n);
+groth16/src/zkey.rs,135,parse,allocation or growth,zkey.rs,b2.push(g2(&mut r)?);
+groth16/src/zkey.rs,145,parse,"index or slice, arithmetic",zkey.rs,"ic: points(s[3], public + 1)?,"
+groth16/src/zkey.rs,147,parse,index or slice,zkey.rs,"a: points(s[5], n)?,"
+groth16/src/zkey.rs,148,parse,index or slice,zkey.rs,"b1: points(s[6], n)?,"
+groth16/src/zkey.rs,150,parse,"index or slice, arithmetic",zkey.rs,"c: points(s[8], n - public - 1)?,"
+groth16/src/zkey.rs,151,parse,index or slice,zkey.rs,"h: points(s[9], domain)?,"
+poseidon/src/field.rs,12,choose,index or slice,Poseidon field,out[i] = a[i] ^ ((a[i] ^ b[i]) & mask);
+poseidon/src/field.rs,38,sum,"index or slice, arithmetic",Poseidon field,let x = a[i] as u128 + b[i] as u128 + carry;
+poseidon/src/field.rs,39,sum,index or slice,Poseidon field,out[i] = x as u64;
+poseidon/src/field.rs,40,sum,arithmetic,Poseidon field,carry = x >> 64;
+poseidon/src/field.rs,50,difference,index or slice,Poseidon field,"let (v, first) = a[i].overflowing_sub(b[i]);"
+poseidon/src/field.rs,52,difference,index or slice,Poseidon field,out[i] = w;
+poseidon/src/field.rs,68,mac,arithmetic,Poseidon field,let v = x as u128 * y as u128 + z as u128 + carry as u128;
+poseidon/src/field.rs,69,mac,arithmetic,Poseidon field,"(v as u64, (v >> 64) as u64)"
+poseidon/src/field.rs,78,mac,arithmetic,Poseidon field,"let (a, b) = (x & MASK, x >> 32);"
+poseidon/src/field.rs,79,mac,arithmetic,Poseidon field,"let (c, d) = (y & MASK, y >> 32);"
+poseidon/src/field.rs,80,mac,arithmetic,Poseidon field,let lo = a * c + (z & MASK) + (carry & MASK);
+poseidon/src/field.rs,81,mac,arithmetic,Poseidon field,let mid = b * c + (lo >> 32) + (z >> 32);
+poseidon/src/field.rs,82,mac,arithmetic,Poseidon field,let upper = a * d + (mid & MASK) + (carry >> 32);
+poseidon/src/field.rs,84,mac,arithmetic,Poseidon field,"(upper << 32) | (lo & MASK),"
+poseidon/src/field.rs,85,mac,arithmetic,Poseidon field,"b * d + (mid >> 32) + (upper >> 32),"
+poseidon/src/field.rs,97,montgomery,index or slice,Poseidon field,"let (lo, mut carry) = mac(a[0], b[i], t[0], 0);"
+poseidon/src/field.rs,99,montgomery,index or slice,Poseidon field,"let (_, mut correction) = mac(m, MODULUS[0], lo, 0);"
+poseidon/src/field.rs,101,montgomery,index or slice,Poseidon field,"let (v, c) = mac(a[j], b[i], t[j], carry);"
+poseidon/src/field.rs,103,montgomery,index or slice,Poseidon field,"let (w, d) = mac(m, MODULUS[j], v, correction);"
+poseidon/src/field.rs,105,montgomery,"index or slice, arithmetic",Poseidon field,t[j - 1] = w;
+poseidon/src/field.rs,107,montgomery,"index or slice, arithmetic",Poseidon field,t[3] = carry + correction;
+poseidon/src/field.rs,130,neg,arithmetic,Poseidon field,Self::ZERO - self
+poseidon/src/field.rs,145,eq,index or slice,Poseidon field,diff |= self.0[i] ^ other.0[i];
+poseidon/src/field.rs,156,conditional_swap,arithmetic,Poseidon field,let x = *a;
+poseidon/src/field.rs,157,conditional_swap,arithmetic,Poseidon field,"*a = x.select(*b, choice);"
+poseidon/src/field.rs,158,conditional_swap,arithmetic,Poseidon field,"*b = b.select(x, choice);"
+poseidon/src/field.rs,174,dot,assertion or extraction,Poseidon field,assert!(N <= 5 && b.len() >= N);
+poseidon/src/field.rs,181,dot,index or slice,Poseidon field,"(t[j], carry) = mac(a[k].0[j], b[k].0[i], t[j], carry);"
+poseidon/src/field.rs,183,dot,arithmetic,Poseidon field,top += carry as u128;
+poseidon/src/field.rs,185,dot,index or slice,Poseidon field,let m = t[0].wrapping_mul(NEG_INV);
+poseidon/src/field.rs,186,dot,index or slice,Poseidon field,"let (_, mut carry) = mac(m, MODULUS[0], t[0], 0);"
+poseidon/src/field.rs,188,dot,"index or slice, arithmetic",Poseidon field,"(t[j - 1], carry) = mac(m, MODULUS[j], t[j], carry);"
+poseidon/src/field.rs,190,dot,arithmetic,Poseidon field,top += carry as u128;
+poseidon/src/field.rs,191,dot,index or slice,Poseidon field,t[3] = top as u64;
+poseidon/src/field.rs,192,dot,arithmetic,Poseidon field,top >>= 64;
+poseidon/src/field.rs,209,square,arithmetic,Poseidon field,for j in i + 1..4 {
+poseidon/src/field.rs,210,square,"index or slice, arithmetic",Poseidon field,"(t[i + j], carry) = mac(a[i], a[j], t[i + j], carry);"
+poseidon/src/field.rs,212,square,"index or slice, arithmetic",Poseidon field,t[i + 4] = carry;
+poseidon/src/field.rs,215,square,"index or slice, arithmetic",Poseidon field,t[i] = (t[i] << 1) | (t[i - 1] >> 63);
+poseidon/src/field.rs,221,square,"index or slice, arithmetic",Poseidon field,"let (low, high) = mac(a[i], a[i], t[2 * i], bit as u64);"
+poseidon/src/field.rs,222,square,"index or slice, arithmetic",Poseidon field,t[2 * i] = low;
+poseidon/src/field.rs,223,square,"index or slice, arithmetic",Poseidon field,"(t[2 * i + 1], bit) = t[2 * i + 1].overflowing_add(high);"
+poseidon/src/field.rs,228,square,index or slice,Poseidon field,let m = t[i].wrapping_mul(NEG_INV);
+poseidon/src/field.rs,231,square,"index or slice, arithmetic",Poseidon field,"(t[i + j], carry) = mac(m, MODULUS[j], t[i + j], carry);"
+poseidon/src/field.rs,233,square,"index or slice, arithmetic",Poseidon field,let high = t[i + 4] as u128 + carry as u128 + bit as u128;
+poseidon/src/field.rs,234,square,"index or slice, arithmetic",Poseidon field,t[i + 4] = high as u64;
+poseidon/src/field.rs,235,square,arithmetic,Poseidon field,bit = high >> 64 != 0;
+poseidon/src/field.rs,237,square,index or slice,Poseidon field,"Self(reduce_once([t[4], t[5], t[6], t[7]]))"
+poseidon/src/field.rs,246,pow,"index or slice, arithmetic",Poseidon field,"acc = acc.select(acc * base, ((exponent[i] >> j) & 1) != 0);"
+poseidon/src/field.rs,255,inverse_or_zero,"index or slice, arithmetic",Poseidon field,exponent[0] -= 2;
+poseidon/src/field.rs,274,from_be_bytes_mod_order,"index or slice, arithmetic",Poseidon field,words[i / 8] |= (bytes[31 - i] as u64) << (8 * (i % 8));
+poseidon/src/field.rs,283,from_le_bytes,"index or slice, arithmetic",Poseidon field,words[i / 8] |= (bytes[i] as u64) << (8 * (i % 8));
+poseidon/src/field.rs,296,to_le_bytes,"index or slice, arithmetic",Poseidon field,bytes[i] = (words[i / 8] >> (8 * (i % 8))) as u8;
+poseidon/src/field.rs,309,from_decimal,arithmetic,Decimal and binary conversion,valid &= numeric | ((i == 0) & (byte == b'+')) | (seen & (byte == b'_'));
+poseidon/src/field.rs,314,from_decimal,index or slice,Decimal and binary conversion,"(next[j], carry) = mac(words[j], 10, carry, 0);"
+poseidon/src/field.rs,328,decimal_fixed,"index or slice, arithmetic",Decimal and binary conversion,halves[j * 2] = words[j] as u32;
+poseidon/src/field.rs,329,decimal_fixed,"index or slice, arithmetic",Decimal and binary conversion,halves[j * 2 + 1] = (words[j] >> 32) as u32;
+poseidon/src/field.rs,335,decimal_fixed,"index or slice, arithmetic",Decimal and binary conversion,let v = (remainder << 32) | halves[j] as u64;
+poseidon/src/field.rs,336,decimal_fixed,"index or slice, arithmetic",Decimal and binary conversion,halves[j] = (v / 10) as u32;
+poseidon/src/field.rs,337,decimal_fixed,arithmetic,Decimal and binary conversion,remainder = v % 10;
+poseidon/src/field.rs,339,decimal_fixed,"index or slice, arithmetic",Decimal and binary conversion,out[i] = b'0' + remainder as u8;
+poseidon/src/field.rs,346,write_decimal,arithmetic,Decimal and binary conversion,*out = self.decimal_fixed();
+poseidon/src/field.rs,348,write_decimal,index or slice,Decimal and binary conversion,while start < 76 && out[start] == b'0' {
+poseidon/src/field.rs,349,write_decimal,arithmetic,Decimal and binary conversion,start += 1;
+poseidon/src/field.rs,351,write_decimal,index or slice,Decimal and binary conversion,"std::str::from_utf8(&out[start..]).unwrap_or("""")"
+poseidon/src/field.rs,355,to_decimal,allocation or growth,Decimal and binary conversion,String::from(self.write_decimal(&mut [0; 77]))
+poseidon/src/note.rs,13,mint_field,index or slice,"address, mint and path",native[31] = 1;
+poseidon/src/note.rs,16,mint_field,index or slice,"address, mint and path",diff |= bytes[i] ^ native[i];
+poseidon/src/note.rs,21,mint_field,"index or slice, arithmetic","address, mint and path",value[i + 1] = bytes[i];
+poseidon/src/note.rs,34,decode_address,allocation or growth,"address, mint and path","state.push(byte, true);"
+poseidon/src/note.rs,61,push,index or slice,"address, mint and path",let hit = alphabet[i] == byte;
+poseidon/src/note.rs,65,push,arithmetic,"address, mint and path",self.leading += (active & (digit == 0) & (self.leading == self.count)) as usize;
+poseidon/src/note.rs,66,push,arithmetic,"address, mint and path",self.count += active as usize;
+poseidon/src/note.rs,70,push,"index or slice, arithmetic","address, mint and path",let x = self.bytes[j] as u16 * 58 + carry;
+poseidon/src/note.rs,71,push,index or slice,"address, mint and path",self.bytes[j] ^= (self.bytes[j] ^ x as u8) & mask;
+poseidon/src/note.rs,72,push,arithmetic,"address, mint and path",carry = x >> 8;
+poseidon/src/note.rs,79,finish,"index or slice, arithmetic","address, mint and path",zeros += ((self.bytes[i] == 0) & (zeros == i)) as usize;
+poseidon/src/note.rs,123,zero_values,arithmetic,"address, mint and path",pub fn zero_values() -> [Fr; DEPTH + 1] {
+poseidon/src/note.rs,124,zero_values,arithmetic,"address, mint and path",let mut zeros = [Fr::ZERO; DEPTH + 1];
+poseidon/src/note.rs,126,zero_values,"index or slice, arithmetic","address, mint and path","zeros[i + 1] = hash2(zeros[i], zeros[i]);"
+poseidon/src/note.rs,143,root,index or slice,tree,let mut other = self.elements[i];
+poseidon/src/note.rs,144,root,index or slice,tree,valid &= self.indices[i] <= 1;
+poseidon/src/note.rs,145,root,index or slice,tree,"Fr::conditional_swap(&mut value, &mut other, self.indices[i] == 1);"
+poseidon/src/note.rs,157,verify,arithmetic,"address, mint and path","layers: Vec<Vec<Fr>>,"
+poseidon/src/note.rs,158,verify,arithmetic,"address, mint and path","zeros: [Fr; DEPTH + 1],"
+poseidon/src/note.rs,168,new,"arithmetic, allocation or growth",tree,let mut layers = Vec::with_capacity(DEPTH + 1);
+poseidon/src/note.rs,169,new,allocation or growth,tree,layers.push(leaves);
+poseidon/src/note.rs,171,new,index or slice,tree,let prev = &layers[level];
+poseidon/src/note.rs,172,new,"arithmetic, allocation or growth",tree,let mut parents = Vec::with_capacity((prev.len() + 1) / 2);
+poseidon/src/note.rs,175,new,arithmetic,tree,let right = if i + 1 < prev.len() {
+poseidon/src/note.rs,176,new,"index or slice, arithmetic",tree,prev[i + 1]
+poseidon/src/note.rs,178,new,index or slice,tree,zeros[level]
+poseidon/src/note.rs,180,new,"index or slice, allocation or growth",tree,"parents.push(hash2(prev[i], right));"
+poseidon/src/note.rs,181,new,arithmetic,tree,i += 2;
+poseidon/src/note.rs,183,new,allocation or growth,tree,layers.push(parents);
+poseidon/src/note.rs,189,root,index or slice,tree,if self.layers[DEPTH].is_empty() {
+poseidon/src/note.rs,190,root,index or slice,tree,self.zeros[DEPTH]
+poseidon/src/note.rs,192,root,index or slice,tree,self.layers[DEPTH][0]
+poseidon/src/note.rs,197,path,index or slice,tree,if index >= self.layers[0].len() {
+poseidon/src/note.rs,206,path,index or slice,tree,path.indices[i] = (index & 1) as u8;
+poseidon/src/note.rs,207,path,index or slice,tree,path.elements[i] = if other < self.layers[i].len() {
+poseidon/src/note.rs,208,path,index or slice,tree,self.layers[i][other]
+poseidon/src/note.rs,210,path,index or slice,tree,self.zeros[i]
+poseidon/src/note.rs,212,path,arithmetic,tree,index >>= 1;
+poseidon/src/poseidon.rs,3,,arithmetic,poseidon.rs,use crate::params::*;
+poseidon/src/poseidon.rs,7,fifth,arithmetic,poseidon.rs,x.square().square() * x
+poseidon/src/poseidon.rs,11,plain,arithmetic,poseidon.rs,for r in 0..partial + 8 {
+poseidon/src/poseidon.rs,13,plain,"index or slice, arithmetic",poseidon.rs,let x = state[j] + c[r * T + j];
+poseidon/src/poseidon.rs,14,plain,"index or slice, arithmetic",poseidon.rs,state[j] = if j == 0 || r < 4 || r >= partial + 4 {
+poseidon/src/poseidon.rs,22,plain,"index or slice, arithmetic",poseidon.rs,let mut value = state[0] * m[row * T];
+poseidon/src/poseidon.rs,24,plain,"index or slice, arithmetic",poseidon.rs,value = value + state[j] * m[row * T + j];
+poseidon/src/poseidon.rs,26,plain,index or slice,poseidon.rs,next[row] = value;
+poseidon/src/poseidon.rs,30,plain,index or slice,poseidon.rs,state[0]
+poseidon/src/poseidon.rs,47,mix,"index or slice, arithmetic",poseidon.rs,"next[i] = Fr::dot(state, &m[i * T..]);"
+poseidon/src/poseidon.rs,62,permute,"index or slice, arithmetic",poseidon.rs,state[j] = fifth(state[j] + c[r * T + j]);
+poseidon/src/poseidon.rs,67,permute,"index or slice, arithmetic",poseidon.rs,state[j] = state[j] + k[j];
+poseidon/src/poseidon.rs,75,permute,arithmetic,poseidon.rs,let partial = k.len() - T;
+poseidon/src/poseidon.rs,78,permute,"index or slice, arithmetic",poseidon.rs,let s = &sparse[r * (2 * T - 1)..];
+poseidon/src/poseidon.rs,79,permute,"index or slice, arithmetic",poseidon.rs,state[0] = fifth(state[0]) + k[T + r];
+poseidon/src/poseidon.rs,82,permute,"index or slice, arithmetic",poseidon.rs,state[j] = state[j] + state[0] * s[T + j - 1];
+poseidon/src/poseidon.rs,84,permute,index or slice,poseidon.rs,state[0] = first;
+poseidon/src/poseidon.rs,91,permute,"index or slice, arithmetic",poseidon.rs,state[j] = state[j] + c[(4 + partial + r) * T + j];
+poseidon/src/poseidon.rs,93,permute,index or slice,poseidon.rs,state[j] = fifth(state[j]);
+poseidon/src/poseidon.rs,100,permute,index or slice,poseidon.rs,state[0]
+poseidon/src/poseidon.rs,118,hash,index or slice,poseidon.rs,"1 => Some(hash1(inputs[0])),"
+poseidon/src/poseidon.rs,119,hash,index or slice,poseidon.rs,"2 => Some(hash2(inputs[0], inputs[1])),"
+poseidon/src/poseidon.rs,120,hash,index or slice,poseidon.rs,"3 => Some(hash3(inputs[0], inputs[1], inputs[2])),"
+poseidon/src/poseidon.rs,121,hash,index or slice,poseidon.rs,"4 => Some(hash4(inputs[0], inputs[1], inputs[2], inputs[3])),"
+poseidon/src/poseidon.rs,132,hash_decimal,index or slice,poseidon.rs,state[i] = Fr::from_decimal(inputs[i])?;
+poseidon/src/poseidon.rs,134,hash_decimal,index or slice,poseidon.rs,hash(&state[..inputs.len()])
+scan/src/aes.rs,9,planes,"index or slice, arithmetic",aes.rs,q[j] |= (((x[i] >> j) & 1) as u16) << i;
+scan/src/aes.rs,18,bytes,"index or slice, arithmetic",aes.rs,x[i] |= (((q[j] >> i) & 1) as u8) << j;
+scan/src/aes.rs,149,mix,index or slice,aes.rs,let a = q[j];
+scan/src/aes.rs,150,mix,arithmetic,aes.rs,let b = a ^ ((a >> 1) & 0x7777) ^ ((a << 3) & 0x8888);
+scan/src/aes.rs,151,mix,index or slice,aes.rs,d[j] = b;
+scan/src/aes.rs,152,mix,"index or slice, arithmetic",aes.rs,q[j] ^= b ^ ((b >> 2) & 0x3333) ^ ((b << 2) & 0xcccc);
+scan/src/aes.rs,155,mix,"index or slice, arithmetic",aes.rs,q[j] ^= d[j - 1];
+scan/src/aes.rs,158,mix,index or slice,aes.rs,q[j] ^= d[7];
+scan/src/aes.rs,171,new,arithmetic,aes.rs,let n = key.len() / 4;
+scan/src/aes.rs,172,new,arithmetic,aes.rs,let rounds = n + 6;
+scan/src/aes.rs,174,new,index or slice,aes.rs,expanded[..key.len()].copy_from_slice(key);
+scan/src/aes.rs,176,new,arithmetic,aes.rs,for i in n..4 * (rounds + 1) {
+scan/src/aes.rs,178,new,"index or slice, arithmetic",aes.rs,w.copy_from_slice(&expanded[4 * i - 4..4 * i]);
+scan/src/aes.rs,179,new,arithmetic,aes.rs,if i % n == 0 || (n == 8 && i % n == 4) {
+scan/src/aes.rs,180,new,"index or slice, arithmetic",aes.rs,w.copy_from_slice(&bytes(sub(planes(&expanded[4 * i - 4..4 * i])))[..4]);
+scan/src/aes.rs,181,new,arithmetic,aes.rs,if i % n == 0 {
+scan/src/aes.rs,182,new,index or slice,aes.rs,"w = [w[1] ^ rc, w[2], w[3], w[0]];"
+scan/src/aes.rs,183,new,arithmetic,aes.rs,rc = (rc << 1) ^ (0x1b & 0u8.wrapping_sub(rc >> 7));
+scan/src/aes.rs,187,new,"index or slice, arithmetic",aes.rs,expanded[i * 4 + j] = expanded[(i - n) * 4 + j] ^ w[j];
+scan/src/aes.rs,192,new,"index or slice, arithmetic",aes.rs,keys[i] = planes(&expanded[i * 16..i * 16 + 16]);
+scan/src/aes.rs,202,block,index or slice,aes.rs,q[j] ^= self.keys[0][j];
+scan/src/aes.rs,207,block,index or slice,aes.rs,let a = q[j];
+scan/src/aes.rs,208,block,index or slice,aes.rs,q[j] = (a & 0x1111)
+scan/src/aes.rs,217,block,index or slice,aes.rs,q[j] ^= self.keys[i][j];
+scan/src/aes.rs,230,ctr_masked,arithmetic,aes.rs,for chunk in data.chunks_mut(16) {
+scan/src/aes.rs,233,ctr_masked,index or slice,aes.rs,chunk[i] ^= pad[i] & mask;
+scan/src/aes.rs,244,step,arithmetic,GHASH,(x >> 1) ^ ((0xe1 << 120) & 0u128.wrapping_sub(x & 1))
+scan/src/aes.rs,249,product,arithmetic,GHASH,z ^= y & 0u128.wrapping_sub((x >> (127 - i)) & 1);
+scan/src/aes.rs,264,new,assertion or extraction,GHASH,let aes = Aes::new(key).unwrap();
+scan/src/aes.rs,266,new,allocation or growth,GHASH,let mut powers = Vec::with_capacity(11);
+scan/src/aes.rs,273,new,arithmetic,GHASH,for j in (0..16).step_by(2 * bit) {
+scan/src/aes.rs,274,new,"index or slice, arithmetic",GHASH,table[i][bit + j] = table[i][j] ^ v;
+scan/src/aes.rs,279,new,allocation or growth,GHASH,powers.push(table);
+scan/src/aes.rs,286,hash,arithmetic,GHASH,let blocks = c.len().div_ceil(16);
+scan/src/aes.rs,289,hash,arithmetic,GHASH,for chunk in c.chunks(16) {
+scan/src/aes.rs,291,hash,index or slice,GHASH,b[..chunk.len()].copy_from_slice(chunk);
+scan/src/aes.rs,298,hash,"index or slice, arithmetic",GHASH,z ^= self.powers[0][31 - i][((size >> (i * 4)) & 15) as usize];
+scan/src/aes.rs,300,hash,arithmetic,GHASH,"for (i, chunk) in c.chunks(16).enumerate() {"
+scan/src/aes.rs,301,hash,"index or slice, arithmetic",GHASH,let table = &self.powers[blocks - i];
+scan/src/aes.rs,303,hash,"index or slice, arithmetic",GHASH,z ^= table[j * 2][(chunk[j] >> 4) as usize]
+scan/src/aes.rs,304,hash,"index or slice, arithmetic",GHASH,^ table[j * 2 + 1][(chunk[j] & 15) as usize];
+scan/src/aes.rs,311,open,arithmetic,GHASH,if data.len().div_ceil(16) > 0xffff_fffe {
+scan/src/aes.rs,316,open,index or slice,GHASH,ctr[..12].copy_from_slice(&iv);
+scan/src/aes.rs,317,open,index or slice,GHASH,ctr[15] = 2;
+scan/src/aes.rs,322,authentic,arithmetic,GHASH,if data.len().div_ceil(16) > 0xffff_fffe {
+scan/src/aes.rs,326,authentic,index or slice,GHASH,ctr[..12].copy_from_slice(&iv);
+scan/src/aes.rs,327,authentic,index or slice,GHASH,ctr[15] = 1;
+scan/src/digest.rs,18,compress,"index or slice, arithmetic, assertion or extraction",digest.rs,w[i] = u32::from_be_bytes(chunk[4 * i..4 * i + 4].try_into().unwrap());
+scan/src/digest.rs,21,compress,"index or slice, arithmetic",digest.rs,let x = w[i - 15];
+scan/src/digest.rs,22,compress,"index or slice, arithmetic",digest.rs,let y = w[i - 2];
+scan/src/digest.rs,23,compress,"index or slice, arithmetic",digest.rs,w[i] = w[i - 16]
+scan/src/digest.rs,24,compress,"index or slice, arithmetic",digest.rs,.wrapping_add(w[i - 7])
+scan/src/digest.rs,25,compress,arithmetic,digest.rs,.wrapping_add(x.rotate_right(7) ^ x.rotate_right(18) ^ (x >> 3))
+scan/src/digest.rs,26,compress,arithmetic,digest.rs,.wrapping_add(y.rotate_right(17) ^ y.rotate_right(19) ^ (y >> 10));
+scan/src/digest.rs,28,compress,arithmetic,digest.rs,"let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut h] = *state;"
+scan/src/digest.rs,33,compress,index or slice,digest.rs,.wrapping_add(K[i])
+scan/src/digest.rs,34,compress,index or slice,digest.rs,.wrapping_add(w[i]);
+scan/src/digest.rs,48,compress,index or slice,digest.rs,state[i] = state[i].wrapping_add(result[i]);
+scan/src/digest.rs,54,finish,index or slice,digest.rs,"compress(&mut state, &data[..64]);"
+scan/src/digest.rs,55,finish,index or slice,digest.rs,data = &data[64..];
+scan/src/digest.rs,58,finish,index or slice,digest.rs,end[..data.len()].copy_from_slice(data);
+scan/src/digest.rs,59,finish,index or slice,digest.rs,end[data.len()] = 128;
+scan/src/digest.rs,64,finish,index or slice,digest.rs,end[56..].copy_from_slice(&bits.to_be_bytes());
+scan/src/digest.rs,68,finish,"index or slice, arithmetic",digest.rs,out[4 * i..4 * i + 4].copy_from_slice(&state[i].to_be_bytes());
+scan/src/digest.rs,83,new,index or slice,digest.rs,pad[..32].copy_from_slice(&sha256(key));
+scan/src/digest.rs,85,new,index or slice,digest.rs,pad[..key.len()].copy_from_slice(key);
+scan/src/digest.rs,90,new,index or slice,digest.rs,pad[i] ^= 0x36;
+scan/src/digest.rs,94,new,index or slice,digest.rs,pad[i] ^= 0x36 ^ 0x5c;
+scan/src/digest.rs,103,tag_iv,index or slice,digest.rs,first[..16].copy_from_slice(&iv);
+scan/src/digest.rs,105,tag_iv,"index or slice, arithmetic",digest.rs,first[16..16 + data.len()].copy_from_slice(data);
+scan/src/digest.rs,106,tag_iv,"index or slice, arithmetic",digest.rs,return self.tag(&first[..16 + data.len()]);
+scan/src/digest.rs,108,tag_iv,index or slice,digest.rs,first[16..].copy_from_slice(&data[..48]);
+scan/src/digest.rs,111,tag_iv,index or slice,digest.rs,"finish(self.outer, 64, &finish(state, 128, &data[48..]))"
+scan/src/digest.rs,151,permute,"index or slice, arithmetic",digest.rs,c[x] = a[x] ^ a[x + 5] ^ a[x + 10] ^ a[x + 15] ^ a[x + 20];
+scan/src/digest.rs,155,permute,"index or slice, arithmetic",digest.rs,let d = c[(x + 4) % 5] ^ c[(x + 1) % 5].rotate_left(1);
+scan/src/digest.rs,157,permute,arithmetic,digest.rs,let i = x + 5 * y;
+scan/src/digest.rs,158,permute,"index or slice, arithmetic",digest.rs,b[y + 5 * ((2 * x + 3 * y) % 5)] = (a[i] ^ d).rotate_left(ROT[i]);
+scan/src/digest.rs,163,permute,"index or slice, arithmetic",digest.rs,a[x + 5 * y] = b[x + 5 * y] ^ (!b[(x + 1) % 5 + 5 * y] & b[(x + 2) % 5 + 5 * y]);
+scan/src/digest.rs,166,permute,index or slice,digest.rs,a[0] ^= rc;
+scan/src/digest.rs,173,keccak256,"index or slice, arithmetic",digest.rs,a[pos / 8] ^= (data[i] as u64) << (8 * (pos % 8));
+scan/src/digest.rs,174,keccak256,arithmetic,digest.rs,pos += 1;
+scan/src/digest.rs,180,keccak256,"index or slice, arithmetic",digest.rs,a[pos / 8] ^= 1u64 << (8 * (pos % 8));
+scan/src/digest.rs,181,keccak256,"index or slice, arithmetic",digest.rs,a[16] ^= 1 << 63;
+scan/src/digest.rs,185,keccak256,"index or slice, arithmetic",digest.rs,out[8 * i..8 * i + 8].copy_from_slice(&a[i].to_le_bytes());
+scan/src/field.rs,12,choose,index or slice,Poseidon field,out[i] = a[i] ^ ((a[i] ^ b[i]) & mask);
+scan/src/field.rs,38,sum,"index or slice, arithmetic",Poseidon field,let x = a[i] as u128 + b[i] as u128 + carry;
+scan/src/field.rs,39,sum,index or slice,Poseidon field,out[i] = x as u64;
+scan/src/field.rs,40,sum,arithmetic,Poseidon field,carry = x >> 64;
+scan/src/field.rs,50,difference,index or slice,Poseidon field,"let (v, first) = a[i].overflowing_sub(b[i]);"
+scan/src/field.rs,52,difference,index or slice,Poseidon field,out[i] = w;
+scan/src/field.rs,68,mac,arithmetic,Poseidon field,let v = x as u128 * y as u128 + z as u128 + carry as u128;
+scan/src/field.rs,69,mac,arithmetic,Poseidon field,"(v as u64, (v >> 64) as u64)"
+scan/src/field.rs,78,mac,arithmetic,Poseidon field,"let (a, b) = (x & MASK, x >> 32);"
+scan/src/field.rs,79,mac,arithmetic,Poseidon field,"let (c, d) = (y & MASK, y >> 32);"
+scan/src/field.rs,80,mac,arithmetic,Poseidon field,let lo = a * c + (z & MASK) + (carry & MASK);
+scan/src/field.rs,81,mac,arithmetic,Poseidon field,let mid = b * c + (lo >> 32) + (z >> 32);
+scan/src/field.rs,82,mac,arithmetic,Poseidon field,let upper = a * d + (mid & MASK) + (carry >> 32);
+scan/src/field.rs,84,mac,arithmetic,Poseidon field,"(upper << 32) | (lo & MASK),"
+scan/src/field.rs,85,mac,arithmetic,Poseidon field,"b * d + (mid >> 32) + (upper >> 32),"
+scan/src/field.rs,97,montgomery,index or slice,Poseidon field,"let (lo, mut carry) = mac(a[0], b[i], t[0], 0);"
+scan/src/field.rs,99,montgomery,index or slice,Poseidon field,"let (_, mut correction) = mac(m, MODULUS[0], lo, 0);"
+scan/src/field.rs,101,montgomery,index or slice,Poseidon field,"let (v, c) = mac(a[j], b[i], t[j], carry);"
+scan/src/field.rs,103,montgomery,index or slice,Poseidon field,"let (w, d) = mac(m, MODULUS[j], v, correction);"
+scan/src/field.rs,105,montgomery,"index or slice, arithmetic",Poseidon field,t[j - 1] = w;
+scan/src/field.rs,107,montgomery,"index or slice, arithmetic",Poseidon field,t[3] = carry + correction;
+scan/src/field.rs,130,neg,arithmetic,Poseidon field,Self::ZERO - self
+scan/src/field.rs,145,eq,index or slice,Poseidon field,diff |= self.0[i] ^ other.0[i];
+scan/src/field.rs,156,conditional_swap,arithmetic,Poseidon field,let x = *a;
+scan/src/field.rs,157,conditional_swap,arithmetic,Poseidon field,"*a = x.select(*b, choice);"
+scan/src/field.rs,158,conditional_swap,arithmetic,Poseidon field,"*b = b.select(x, choice);"
+scan/src/field.rs,174,dot,assertion or extraction,Poseidon field,assert!(N <= 5 && b.len() >= N);
+scan/src/field.rs,181,dot,index or slice,Poseidon field,"(t[j], carry) = mac(a[k].0[j], b[k].0[i], t[j], carry);"
+scan/src/field.rs,183,dot,arithmetic,Poseidon field,top += carry as u128;
+scan/src/field.rs,185,dot,index or slice,Poseidon field,let m = t[0].wrapping_mul(NEG_INV);
+scan/src/field.rs,186,dot,index or slice,Poseidon field,"let (_, mut carry) = mac(m, MODULUS[0], t[0], 0);"
+scan/src/field.rs,188,dot,"index or slice, arithmetic",Poseidon field,"(t[j - 1], carry) = mac(m, MODULUS[j], t[j], carry);"
+scan/src/field.rs,190,dot,arithmetic,Poseidon field,top += carry as u128;
+scan/src/field.rs,191,dot,index or slice,Poseidon field,t[3] = top as u64;
+scan/src/field.rs,192,dot,arithmetic,Poseidon field,top >>= 64;
+scan/src/field.rs,209,square,arithmetic,Poseidon field,for j in i + 1..4 {
+scan/src/field.rs,210,square,"index or slice, arithmetic",Poseidon field,"(t[i + j], carry) = mac(a[i], a[j], t[i + j], carry);"
+scan/src/field.rs,212,square,"index or slice, arithmetic",Poseidon field,t[i + 4] = carry;
+scan/src/field.rs,215,square,"index or slice, arithmetic",Poseidon field,t[i] = (t[i] << 1) | (t[i - 1] >> 63);
+scan/src/field.rs,221,square,"index or slice, arithmetic",Poseidon field,"let (low, high) = mac(a[i], a[i], t[2 * i], bit as u64);"
+scan/src/field.rs,222,square,"index or slice, arithmetic",Poseidon field,t[2 * i] = low;
+scan/src/field.rs,223,square,"index or slice, arithmetic",Poseidon field,"(t[2 * i + 1], bit) = t[2 * i + 1].overflowing_add(high);"
+scan/src/field.rs,228,square,index or slice,Poseidon field,let m = t[i].wrapping_mul(NEG_INV);
+scan/src/field.rs,231,square,"index or slice, arithmetic",Poseidon field,"(t[i + j], carry) = mac(m, MODULUS[j], t[i + j], carry);"
+scan/src/field.rs,233,square,"index or slice, arithmetic",Poseidon field,let high = t[i + 4] as u128 + carry as u128 + bit as u128;
+scan/src/field.rs,234,square,"index or slice, arithmetic",Poseidon field,t[i + 4] = high as u64;
+scan/src/field.rs,235,square,arithmetic,Poseidon field,bit = high >> 64 != 0;
+scan/src/field.rs,237,square,index or slice,Poseidon field,"Self(reduce_once([t[4], t[5], t[6], t[7]]))"
+scan/src/field.rs,246,pow,"index or slice, arithmetic",Poseidon field,"acc = acc.select(acc * base, ((exponent[i] >> j) & 1) != 0);"
+scan/src/field.rs,255,inverse_or_zero,"index or slice, arithmetic",Poseidon field,exponent[0] -= 2;
+scan/src/field.rs,278,from_be_bytes_mod_order,"index or slice, arithmetic",Poseidon field,words[i / 8] |= (bytes[31 - i] as u64) << (8 * (i % 8));
+scan/src/field.rs,287,from_le_bytes,"index or slice, arithmetic",Poseidon field,words[i / 8] |= (bytes[i] as u64) << (8 * (i % 8));
+scan/src/field.rs,300,to_le_bytes,"index or slice, arithmetic",Poseidon field,bytes[i] = (words[i / 8] >> (8 * (i % 8))) as u8;
+scan/src/field.rs,313,from_decimal,arithmetic,Decimal and binary conversion,valid &= numeric | ((i == 0) & (byte == b'+')) | (seen & (byte == b'_'));
+scan/src/field.rs,318,from_decimal,index or slice,Decimal and binary conversion,"(next[j], carry) = mac(words[j], 10, carry, 0);"
+scan/src/field.rs,332,decimal_fixed,"index or slice, arithmetic",Decimal and binary conversion,halves[j * 2] = words[j] as u32;
+scan/src/field.rs,333,decimal_fixed,"index or slice, arithmetic",Decimal and binary conversion,halves[j * 2 + 1] = (words[j] >> 32) as u32;
+scan/src/field.rs,339,decimal_fixed,"index or slice, arithmetic",Decimal and binary conversion,let v = (remainder << 32) | halves[j] as u64;
+scan/src/field.rs,340,decimal_fixed,"index or slice, arithmetic",Decimal and binary conversion,halves[j] = (v / 10) as u32;
+scan/src/field.rs,341,decimal_fixed,arithmetic,Decimal and binary conversion,remainder = v % 10;
+scan/src/field.rs,343,decimal_fixed,"index or slice, arithmetic",Decimal and binary conversion,out[i] = b'0' + remainder as u8;
+scan/src/field.rs,350,write_decimal,arithmetic,Decimal and binary conversion,*out = self.decimal_fixed();
+scan/src/field.rs,352,write_decimal,index or slice,Decimal and binary conversion,while start < 76 && out[start] == b'0' {
+scan/src/field.rs,353,write_decimal,arithmetic,Decimal and binary conversion,start += 1;
+scan/src/field.rs,355,write_decimal,index or slice,Decimal and binary conversion,"std::str::from_utf8(&out[start..]).unwrap_or("""")"
+scan/src/field.rs,359,to_decimal,allocation or growth,Decimal and binary conversion,String::from(self.write_decimal(&mut [0; 77]))
+scan/src/lib.rs,12,,arithmetic,lib.rs,pub use scanner::*;
+scan/src/note.rs,13,mint_field,index or slice,"address, mint and path",native[31] = 1;
+scan/src/note.rs,16,mint_field,index or slice,"address, mint and path",diff |= bytes[i] ^ native[i];
+scan/src/note.rs,21,mint_field,"index or slice, arithmetic","address, mint and path",value[i + 1] = bytes[i];
+scan/src/note.rs,34,decode_address,allocation or growth,"address, mint and path","state.push(byte, true);"
+scan/src/note.rs,61,push,index or slice,"address, mint and path",let hit = alphabet[i] == byte;
+scan/src/note.rs,65,push,arithmetic,"address, mint and path",self.leading += (active & (digit == 0) & (self.leading == self.count)) as usize;
+scan/src/note.rs,66,push,arithmetic,"address, mint and path",self.count += active as usize;
+scan/src/note.rs,70,push,"index or slice, arithmetic","address, mint and path",let x = self.bytes[j] as u16 * 58 + carry;
+scan/src/note.rs,71,push,index or slice,"address, mint and path",self.bytes[j] ^= (self.bytes[j] ^ x as u8) & mask;
+scan/src/note.rs,72,push,arithmetic,"address, mint and path",carry = x >> 8;
+scan/src/note.rs,79,finish,"index or slice, arithmetic","address, mint and path",zeros += ((self.bytes[i] == 0) & (zeros == i)) as usize;
+scan/src/note.rs,123,zero_values,arithmetic,"address, mint and path",pub fn zero_values() -> [Fr; DEPTH + 1] {
+scan/src/note.rs,124,zero_values,arithmetic,"address, mint and path",let mut zeros = [Fr::ZERO; DEPTH + 1];
+scan/src/note.rs,126,zero_values,"index or slice, arithmetic","address, mint and path","zeros[i + 1] = hash2(zeros[i], zeros[i]);"
+scan/src/note.rs,143,root,index or slice,tree,let mut other = self.elements[i];
+scan/src/note.rs,144,root,index or slice,tree,valid &= self.indices[i] <= 1;
+scan/src/note.rs,145,root,index or slice,tree,"Fr::conditional_swap(&mut value, &mut other, self.indices[i] == 1);"
+scan/src/note.rs,157,verify,arithmetic,"address, mint and path","layers: Vec<Vec<Fr>>,"
+scan/src/note.rs,158,verify,arithmetic,"address, mint and path","zeros: [Fr; DEPTH + 1],"
+scan/src/note.rs,168,new,"arithmetic, allocation or growth",tree,let mut layers = Vec::with_capacity(DEPTH + 1);
+scan/src/note.rs,169,new,allocation or growth,tree,layers.push(leaves);
+scan/src/note.rs,171,new,index or slice,tree,let prev = &layers[level];
+scan/src/note.rs,172,new,"arithmetic, allocation or growth",tree,let mut parents = Vec::with_capacity((prev.len() + 1) / 2);
+scan/src/note.rs,175,new,arithmetic,tree,let right = if i + 1 < prev.len() {
+scan/src/note.rs,176,new,"index or slice, arithmetic",tree,prev[i + 1]
+scan/src/note.rs,178,new,index or slice,tree,zeros[level]
+scan/src/note.rs,180,new,"index or slice, allocation or growth",tree,"parents.push(hash2(prev[i], right));"
+scan/src/note.rs,181,new,arithmetic,tree,i += 2;
+scan/src/note.rs,183,new,allocation or growth,tree,layers.push(parents);
+scan/src/note.rs,189,root,index or slice,tree,if self.layers[DEPTH].is_empty() {
+scan/src/note.rs,190,root,index or slice,tree,self.zeros[DEPTH]
+scan/src/note.rs,192,root,index or slice,tree,self.layers[DEPTH][0]
+scan/src/note.rs,197,path,index or slice,tree,if index >= self.layers[0].len() {
+scan/src/note.rs,206,path,index or slice,tree,path.indices[i] = (index & 1) as u8;
+scan/src/note.rs,207,path,index or slice,tree,path.elements[i] = if other < self.layers[i].len() {
+scan/src/note.rs,208,path,index or slice,tree,self.layers[i][other]
+scan/src/note.rs,210,path,index or slice,tree,self.zeros[i]
+scan/src/note.rs,212,path,arithmetic,tree,index >>= 1;
+scan/src/poseidon.rs,3,,arithmetic,poseidon.rs,use crate::params::*;
+scan/src/poseidon.rs,7,fifth,arithmetic,poseidon.rs,x.square().square() * x
+scan/src/poseidon.rs,11,plain,arithmetic,poseidon.rs,for r in 0..partial + 8 {
+scan/src/poseidon.rs,13,plain,"index or slice, arithmetic",poseidon.rs,let x = state[j] + c[r * T + j];
+scan/src/poseidon.rs,14,plain,"index or slice, arithmetic",poseidon.rs,state[j] = if j == 0 || r < 4 || r >= partial + 4 {
+scan/src/poseidon.rs,22,plain,"index or slice, arithmetic",poseidon.rs,let mut value = state[0] * m[row * T];
+scan/src/poseidon.rs,24,plain,"index or slice, arithmetic",poseidon.rs,value = value + state[j] * m[row * T + j];
+scan/src/poseidon.rs,26,plain,index or slice,poseidon.rs,next[row] = value;
+scan/src/poseidon.rs,30,plain,index or slice,poseidon.rs,state[0]
+scan/src/poseidon.rs,47,mix,"index or slice, arithmetic",poseidon.rs,"next[i] = Fr::dot(state, &m[i * T..]);"
+scan/src/poseidon.rs,62,permute,"index or slice, arithmetic",poseidon.rs,state[j] = fifth(state[j] + c[r * T + j]);
+scan/src/poseidon.rs,67,permute,"index or slice, arithmetic",poseidon.rs,state[j] = state[j] + k[j];
+scan/src/poseidon.rs,75,permute,arithmetic,poseidon.rs,let partial = k.len() - T;
+scan/src/poseidon.rs,78,permute,"index or slice, arithmetic",poseidon.rs,let s = &sparse[r * (2 * T - 1)..];
+scan/src/poseidon.rs,79,permute,"index or slice, arithmetic",poseidon.rs,state[0] = fifth(state[0]) + k[T + r];
+scan/src/poseidon.rs,82,permute,"index or slice, arithmetic",poseidon.rs,state[j] = state[j] + state[0] * s[T + j - 1];
+scan/src/poseidon.rs,84,permute,index or slice,poseidon.rs,state[0] = first;
+scan/src/poseidon.rs,91,permute,"index or slice, arithmetic",poseidon.rs,state[j] = state[j] + c[(4 + partial + r) * T + j];
+scan/src/poseidon.rs,93,permute,index or slice,poseidon.rs,state[j] = fifth(state[j]);
+scan/src/poseidon.rs,100,permute,index or slice,poseidon.rs,state[0]
+scan/src/poseidon.rs,118,hash,index or slice,poseidon.rs,"1 => Some(hash1(inputs[0])),"
+scan/src/poseidon.rs,119,hash,index or slice,poseidon.rs,"2 => Some(hash2(inputs[0], inputs[1])),"
+scan/src/poseidon.rs,120,hash,index or slice,poseidon.rs,"3 => Some(hash3(inputs[0], inputs[1], inputs[2])),"
+scan/src/poseidon.rs,121,hash,index or slice,poseidon.rs,"4 => Some(hash4(inputs[0], inputs[1], inputs[2], inputs[3])),"
+scan/src/poseidon.rs,132,hash_decimal,index or slice,poseidon.rs,state[i] = Fr::from_decimal(inputs[i])?;
+scan/src/poseidon.rs,134,hash_decimal,index or slice,poseidon.rs,hash(&state[..inputs.len()])
+scan/src/scanner.rs,84,decode,index or slice,decode,for &byte in &data[..len] {
+scan/src/scanner.rs,90,decode,index or slice,decode,valid &= !(active & zero[j]);
+scan/src/scanner.rs,91,decode,index or slice,decode,zero[j] |= active & (counts[j] == 0) & (d == 0);
+scan/src/scanner.rs,92,decode,"index or slice, arithmetic",decode,counts[j] += active as usize;
+scan/src/scanner.rs,95,decode,arithmetic,decode,let value = amount as u128 * 10 + d as u128;
+scan/src/scanner.rs,101,decode,arithmetic,decode,let v = *word as u128 * 10 + carry;
+scan/src/scanner.rs,102,decode,arithmetic,decode,"*word = select(*word, v as u64, active);"
+scan/src/scanner.rs,103,decode,arithmetic,decode,carry = v >> 64;
+scan/src/scanner.rs,111,decode,allocation or growth,decode,"address.push(byte, (field == 3) & !next);"
+scan/src/scanner.rs,112,decode,arithmetic,decode,field += next as usize;
+scan/src/scanner.rs,117,decode,index or slice,decode,"valid &= (counts[i] > 0) & (counts[i] <= [20, 78, 10][i]);"
+scan/src/scanner.rs,126,decode,index or slice,decode,"diff |= data[i] ^ b""WiSP""[i];"
+scan/src/scanner.rs,129,decode,"index or slice, assertion or extraction",decode,let value = u64::from_le_bytes(data[5..13].try_into().unwrap());
+scan/src/scanner.rs,130,decode,"index or slice, assertion or extraction",decode,let cursor = u32::from_le_bytes(data[44..48].try_into().unwrap());
+scan/src/scanner.rs,131,decode,index or slice,decode,let layout = data[4];
+scan/src/scanner.rs,137,decode,index or slice,decode,bytes[0] = 0;
+scan/src/scanner.rs,138,decode,index or slice,decode,bytes[1..].copy_from_slice(&data[13..44]);
+scan/src/scanner.rs,141,decode,"index or slice, arithmetic",decode,mint[i] ^= (mint[i] ^ data[48 + i]) & 0u8.wrapping_sub(binary as u8);
+scan/src/scanner.rs,160,frame,arithmetic,frame and trial,let data = *bytes;
+scan/src/scanner.rs,164,frame,"index or slice, assertion or extraction",frame and trial,let pos = u32::from_le_bytes(data[..4].try_into().unwrap());
+scan/src/scanner.rs,165,frame,"index or slice, assertion or extraction",frame and trial,let len = u32::from_le_bytes(data[4..8].try_into().unwrap()) as usize;
+scan/src/scanner.rs,166,frame,arithmetic,frame and trial,if len > data.len() - 8 {
+scan/src/scanner.rs,169,frame,index or slice,frame and trial,"let (row, tail) = data[8..].split_at(len);"
+scan/src/scanner.rs,170,frame,arithmetic,frame and trial,*bytes = tail;
+scan/src/scanner.rs,182,frame_count,arithmetic,frame and trial,next = pos + 1;
+scan/src/scanner.rs,183,frame_count,arithmetic,frame and trial,count += 1;
+scan/src/scanner.rs,192,new,index or slice,frame and trial,"Fr::from_be_bytes_mod_order(sha256(&signature[..31])),"
+scan/src/scanner.rs,196,new,"index or slice, assertion or extraction",frame and trial,"legacy: Aes::new(&signature[..16]).unwrap(),"
+scan/src/scanner.rs,197,new,index or slice,frame and trial,"mac: Hmac::new(&signature[16..31]),"
+scan/src/scanner.rs,199,new,index or slice,frame and trial,"public: [note::public_key(secrets[0]), note::public_key(secrets[1])],"
+scan/src/scanner.rs,226,trial_padded,"index or slice, assertion or extraction",frame and trial,let iv = record[8..20].try_into().unwrap();
+scan/src/scanner.rs,227,trial_padded,"index or slice, assertion or extraction",frame and trial,let tag = record[20..36].try_into().unwrap();
+scan/src/scanner.rs,228,trial_padded,index or slice,frame and trial,let data = &record[36..];
+scan/src/scanner.rs,237,trial_padded,index or slice,frame and trial,buf[..len].copy_from_slice(data);
+scan/src/scanner.rs,238,trial_padded,index or slice,frame and trial,"authenticated = self.current.open(iv, tag, &mut buf[..len]);"
+scan/src/scanner.rs,244,trial_padded,"index or slice, assertion or extraction",frame and trial,let iv = record[..16].try_into().unwrap();
+scan/src/scanner.rs,245,trial_padded,index or slice,frame and trial,let data = &record[32..];
+scan/src/scanner.rs,250,trial_padded,"index or slice, arithmetic",frame and trial,diff |= tag[i] ^ record[i + 16];
+scan/src/scanner.rs,256,trial_padded,index or slice,frame and trial,buf[..len].copy_from_slice(data);
+scan/src/scanner.rs,257,trial_padded,index or slice,frame and trial,"self.legacy.ctr_masked(iv, &mut buf[..len], authenticated);"
+scan/src/scanner.rs,267,trial_padded,arithmetic,frame and trial,*byte &= 0u8.wrapping_sub(matched as u8);
+scan/src/scanner.rs,279,scan_padded,allocation or growth,frame and trial,let mut out = Vec::new();
+scan/src/scanner.rs,280,scan_padded,allocation or growth,frame and trial,out.try_reserve_exact(count).map_err(|_| Error::Frame)?;
+scan/src/scanner.rs,284,scan_padded,allocation or growth,frame and trial,"out.push(self.trial_padded(index, record)?);"
+scan/src/scanner.rs,292,scan,allocation or growth,frame and trial,let mut hits = Vec::new();
+scan/src/scanner.rs,293,scan,allocation or growth,frame and trial,hits.try_reserve_exact(count).map_err(|_| Error::Frame)?;
+scan/src/scanner.rs,298,scan,allocation or growth,frame and trial,hits.push(hit);
+scan/src/scanner.rs,309,hashes,arithmetic,"hashes, encode, balance",let k = (hit.version - 1) as usize;
+scan/src/scanner.rs,316,hashes,index or slice,"hashes, encode, balance",let commitment = u.commitment(self.public[k]);
+scan/src/scanner.rs,319,hashes,index or slice,"hashes, encode, balance","nullifier: note::nullifier(self.secrets[k], commitment, hit.index),"
+scan/src/scanner.rs,327,encode,allocation or growth,"hashes, encode, balance",out.try_reserve_exact(size).map_err(|_| Error::Frame)?;
+scan/src/scanner.rs,330,encode,allocation or growth,"hashes, encode, balance",out.extend_from_slice(&h.index.to_le_bytes());
+scan/src/scanner.rs,331,encode,allocation or growth,"hashes, encode, balance",out.push(h.version);
+scan/src/scanner.rs,332,encode,allocation or growth,"hashes, encode, balance",out.extend_from_slice(&h.prediction.to_le_bytes());
+scan/src/scanner.rs,333,encode,allocation or growth,"hashes, encode, balance",out.extend_from_slice(&h.amount.to_le_bytes());
+scan/src/scanner.rs,334,encode,allocation or growth,"hashes, encode, balance",out.extend_from_slice(&h.blinding.to_le_bytes());
+scan/src/scanner.rs,335,encode,allocation or growth,"hashes, encode, balance",out.extend_from_slice(&h.mint);
+scan/src/scanner.rs,336,encode,allocation or growth,"hashes, encode, balance",out.extend_from_slice(&pair.commitment.to_le_bytes());
+scan/src/scanner.rs,337,encode,allocation or growth,"hashes, encode, balance",out.extend_from_slice(&pair.nullifier.to_le_bytes());
+scan/src/scanner.rs,357,balance,"index or slice, arithmetic","hashes, encode, balance",if hits[i].index >= 67108864 || (i > 0 && hits[i - 1].index >= hits[i].index) {
+scan/src/scanner.rs,362,balance,index or slice,"hashes, encode, balance",diff |= hits[i].mint[j] ^ mint[j];
+scan/src/scanner.rs,364,balance,index or slice,"hashes, encode, balance",let relevant = (diff == 0) & (hits[i].amount != 0);
+scan/src/scanner.rs,366,balance,index or slice,"hashes, encode, balance",duplicate |= relevant & (hashes[i].commitment == hashes[j].commitment);
+scan/src/scanner.rs,368,balance,index or slice,"hashes, encode, balance",let include = relevant & !spent[i][0] & !spent[i][1];
+scan/src/scanner.rs,369,balance,"index or slice, arithmetic","hashes, encode, balance","total += select(0, hits[i].amount, include) as u128;"

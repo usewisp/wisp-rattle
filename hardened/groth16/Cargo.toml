@@ -1,0 +1,10 @@
+[package]
+name = "wisp_groth16"
+version = "0.1.0"
+edition = "2024"
+
+[profile.test]
+opt-level = 2
+
+[features]
+wasm-u128 = []

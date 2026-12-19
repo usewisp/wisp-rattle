@@ -1,0 +1,2004 @@
+[
+  {
+    "item": "bulk build",
+    "config": "native full N=100000 workers=1",
+    "today": null,
+    "new": 1828.7323,
+    "unit": "ms"
+  },
+  {
+    "item": "retained tree",
+    "config": "native full N=100000",
+    "today": null,
+    "new": 6802936,
+    "unit": "bytes"
+  },
+  {
+    "item": "one path",
+    "config": "native full N=100000",
+    "today": null,
+    "new": 0.10044,
+    "unit": "us"
+  },
+  {
+    "item": "lookup last",
+    "config": "native full N=100000",
+    "today": null,
+    "new": 0.07132,
+    "unit": "us"
+  },
+  {
+    "item": "snapshot size",
+    "config": "native full N=100000",
+    "today": null,
+    "new": 6400504,
+    "unit": "bytes"
+  },
+  {
+    "item": "snapshot save",
+    "config": "native full N=100000",
+    "today": null,
+    "new": 15.0952,
+    "unit": "ms"
+  },
+  {
+    "item": "snapshot load",
+    "config": "native full N=100000",
+    "today": null,
+    "new": 35.27157,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000",
+    "config": "native full N=100000",
+    "today": null,
+    "new": 18.4528,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000 growth",
+    "config": "native full N=100000",
+    "today": null,
+    "new": 68064,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000 allocator calls",
+    "config": "native full N=100000",
+    "today": null,
+    "new": 13,
+    "unit": "calls"
+  },
+  {
+    "item": "append 1000 requested",
+    "config": "native full N=100000",
+    "today": null,
+    "new": 6866592,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000",
+    "config": "native full N=100000",
+    "today": null,
+    "new": 353.94846,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000 growth",
+    "config": "native full N=100000",
+    "today": null,
+    "new": 1359936,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000 allocator calls",
+    "config": "native full N=100000",
+    "today": null,
+    "new": 16,
+    "unit": "calls"
+  },
+  {
+    "item": "append 20000 requested",
+    "config": "native full N=100000",
+    "today": null,
+    "new": 8159904,
+    "unit": "bytes"
+  },
+  {
+    "item": "bulk build",
+    "config": "native full N=100000 workers=2",
+    "today": null,
+    "new": 956.49497,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "native full N=100000 workers=4",
+    "today": null,
+    "new": 511.79101,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "native full N=100000 workers=8",
+    "today": null,
+    "new": 478.90671,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "native compact N=100000 workers=1",
+    "today": null,
+    "new": 1744.00649,
+    "unit": "ms"
+  },
+  {
+    "item": "retained tree",
+    "config": "native compact N=100000",
+    "today": null,
+    "new": 3615272,
+    "unit": "bytes"
+  },
+  {
+    "item": "one path",
+    "config": "native compact N=100000",
+    "today": null,
+    "new": 0.04801,
+    "unit": "us"
+  },
+  {
+    "item": "lookup last",
+    "config": "native compact N=100000",
+    "today": null,
+    "new": 0.06572,
+    "unit": "us"
+  },
+  {
+    "item": "snapshot size",
+    "config": "native compact N=100000",
+    "today": null,
+    "new": 3214264,
+    "unit": "bytes"
+  },
+  {
+    "item": "snapshot save",
+    "config": "native compact N=100000",
+    "today": null,
+    "new": 7.79251,
+    "unit": "ms"
+  },
+  {
+    "item": "snapshot load",
+    "config": "native compact N=100000",
+    "today": null,
+    "new": 28.02755,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000",
+    "config": "native compact N=100000",
+    "today": null,
+    "new": 22.8385,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000 growth",
+    "config": "native compact N=100000",
+    "today": null,
+    "new": 36840,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000 allocator calls",
+    "config": "native compact N=100000",
+    "today": null,
+    "new": 3,
+    "unit": "calls"
+  },
+  {
+    "item": "append 1000 requested",
+    "config": "native compact N=100000",
+    "today": null,
+    "new": 3650280,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000",
+    "config": "native compact N=100000",
+    "today": null,
+    "new": 362.96256,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000 growth",
+    "config": "native compact N=100000",
+    "today": null,
+    "new": 720840,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000 allocator calls",
+    "config": "native compact N=100000",
+    "today": null,
+    "new": 3,
+    "unit": "calls"
+  },
+  {
+    "item": "append 20000 requested",
+    "config": "native compact N=100000",
+    "today": null,
+    "new": 4334280,
+    "unit": "bytes"
+  },
+  {
+    "item": "bulk build",
+    "config": "native compact N=100000 workers=2",
+    "today": null,
+    "new": 910.79797,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "native compact N=100000 workers=4",
+    "today": null,
+    "new": 510.58742,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "native compact N=100000 workers=8",
+    "today": null,
+    "new": 343.87117,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "node full N=100000 workers=1",
+    "today": 17564.54321,
+    "new": 4747.51425,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node full N=100000 workers=1",
+    "today": null,
+    "new": 39.42673,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "node full N=100000 workers=2",
+    "today": 17564.54321,
+    "new": 2556.2118,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node full N=100000 workers=2",
+    "today": null,
+    "new": 31.69852,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "node full N=100000 workers=4",
+    "today": 17564.54321,
+    "new": 1357.98942,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node full N=100000 workers=4",
+    "today": null,
+    "new": 33.38936,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "node full N=100000 workers=8",
+    "today": 17564.54321,
+    "new": 841.69425,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node full N=100000 workers=8",
+    "today": null,
+    "new": 46.19416,
+    "unit": "ms"
+  },
+  {
+    "item": "retained tree",
+    "config": "node full N=100000",
+    "today": 23167864,
+    "new": 6802576,
+    "unit": "bytes"
+  },
+  {
+    "item": "one path",
+    "config": "node full N=100000",
+    "today": 0.56816,
+    "new": 4.84747,
+    "unit": "us"
+  },
+  {
+    "item": "lookup last",
+    "config": "node full N=100000",
+    "today": 455.90075,
+    "new": 0.6981,
+    "unit": "us"
+  },
+  {
+    "item": "snapshot size",
+    "config": "node full N=100000",
+    "today": null,
+    "new": 6400504,
+    "unit": "bytes"
+  },
+  {
+    "item": "snapshot save",
+    "config": "node full N=100000",
+    "today": null,
+    "new": 38.72133,
+    "unit": "ms"
+  },
+  {
+    "item": "snapshot load",
+    "config": "node full N=100000",
+    "today": null,
+    "new": 50.45916,
+    "unit": "ms"
+  },
+  {
+    "item": "wasm mainHeap",
+    "config": "node full N=100000 workers=8",
+    "today": null,
+    "new": 17563648,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm workerHeap",
+    "config": "node full N=100000 workers=8",
+    "today": null,
+    "new": 18939904,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm endHeap",
+    "config": "node full N=100000 workers=8",
+    "today": null,
+    "new": 23986176,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000",
+    "config": "node full N=100000",
+    "today": 5180.31756,
+    "new": 45.18975,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000 growth",
+    "config": "node full N=100000",
+    "today": null,
+    "new": 68064,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000",
+    "config": "node full N=100000",
+    "today": null,
+    "new": 953.99157,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000 growth",
+    "config": "node full N=100000",
+    "today": null,
+    "new": 1359936,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000 vs bulkInsert",
+    "config": "node full N=100000",
+    "today": 19350.18054,
+    "new": 45.18975,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "node compact N=100000 workers=1",
+    "today": 17564.54321,
+    "new": 4999.79879,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node compact N=100000 workers=1",
+    "today": null,
+    "new": 35.40618,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "node compact N=100000 workers=2",
+    "today": 17564.54321,
+    "new": 2514.48461,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node compact N=100000 workers=2",
+    "today": null,
+    "new": 34.84718,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "node compact N=100000 workers=4",
+    "today": 17564.54321,
+    "new": 1424.4461,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node compact N=100000 workers=4",
+    "today": null,
+    "new": 37.78199,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "node compact N=100000 workers=8",
+    "today": 17564.54321,
+    "new": 879.81647,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node compact N=100000 workers=8",
+    "today": null,
+    "new": 74.42475,
+    "unit": "ms"
+  },
+  {
+    "item": "retained tree",
+    "config": "node compact N=100000",
+    "today": 23167864,
+    "new": 3615224,
+    "unit": "bytes"
+  },
+  {
+    "item": "one path",
+    "config": "node compact N=100000",
+    "today": 0.56816,
+    "new": 4.30958,
+    "unit": "us"
+  },
+  {
+    "item": "lookup last",
+    "config": "node compact N=100000",
+    "today": 455.90075,
+    "new": 0.4605,
+    "unit": "us"
+  },
+  {
+    "item": "snapshot size",
+    "config": "node compact N=100000",
+    "today": null,
+    "new": 3214264,
+    "unit": "bytes"
+  },
+  {
+    "item": "snapshot save",
+    "config": "node compact N=100000",
+    "today": null,
+    "new": 18.27464,
+    "unit": "ms"
+  },
+  {
+    "item": "snapshot load",
+    "config": "node compact N=100000",
+    "today": null,
+    "new": 45.08053,
+    "unit": "ms"
+  },
+  {
+    "item": "wasm mainHeap",
+    "config": "node compact N=100000 workers=8",
+    "today": null,
+    "new": 8060928,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm workerHeap",
+    "config": "node compact N=100000 workers=8",
+    "today": null,
+    "new": 16252928,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm endHeap",
+    "config": "node compact N=100000 workers=8",
+    "today": null,
+    "new": 15204352,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000",
+    "config": "node compact N=100000",
+    "today": 5180.31756,
+    "new": 57.33019,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000 growth",
+    "config": "node compact N=100000",
+    "today": null,
+    "new": 36840,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000",
+    "config": "node compact N=100000",
+    "today": null,
+    "new": 917.44425,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000 growth",
+    "config": "node compact N=100000",
+    "today": null,
+    "new": 720840,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000 vs bulkInsert",
+    "config": "node compact N=100000",
+    "today": 19350.18054,
+    "new": 57.33019,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium full N=100000 workers=1",
+    "today": 23788.5,
+    "new": 5107,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium full N=100000 workers=1",
+    "today": null,
+    "new": 13,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium full N=100000 workers=2",
+    "today": 23788.5,
+    "new": 2568.5,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium full N=100000 workers=2",
+    "today": null,
+    "new": 9.5,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium full N=100000 workers=4",
+    "today": 23788.5,
+    "new": 1505.9,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium full N=100000 workers=4",
+    "today": null,
+    "new": 20.4,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium full N=100000 workers=8",
+    "today": 23788.5,
+    "new": 1293.4,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium full N=100000 workers=8",
+    "today": null,
+    "new": 22.2,
+    "unit": "ms"
+  },
+  {
+    "item": "retained tree",
+    "config": "chromium full N=100000",
+    "today": 20232068,
+    "new": 6802576,
+    "unit": "bytes"
+  },
+  {
+    "item": "one path",
+    "config": "chromium full N=100000",
+    "today": 0.57,
+    "new": 6.35,
+    "unit": "us"
+  },
+  {
+    "item": "lookup last",
+    "config": "chromium full N=100000",
+    "today": 1195,
+    "new": 1.43,
+    "unit": "us"
+  },
+  {
+    "item": "snapshot size",
+    "config": "chromium full N=100000",
+    "today": null,
+    "new": 6400504,
+    "unit": "bytes"
+  },
+  {
+    "item": "snapshot save",
+    "config": "chromium full N=100000",
+    "today": null,
+    "new": 52.9,
+    "unit": "ms"
+  },
+  {
+    "item": "snapshot load",
+    "config": "chromium full N=100000",
+    "today": null,
+    "new": 61.2,
+    "unit": "ms"
+  },
+  {
+    "item": "wasm mainHeap",
+    "config": "chromium full N=100000 workers=8",
+    "today": null,
+    "new": 17563648,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm workerHeap",
+    "config": "chromium full N=100000 workers=8",
+    "today": null,
+    "new": 18939904,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm endHeap",
+    "config": "chromium full N=100000 workers=8",
+    "today": null,
+    "new": 23986176,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000",
+    "config": "chromium full N=100000",
+    "today": 6639.2,
+    "new": 74.2,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000 growth",
+    "config": "chromium full N=100000",
+    "today": null,
+    "new": 68064,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000",
+    "config": "chromium full N=100000",
+    "today": null,
+    "new": 1272.1,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000 growth",
+    "config": "chromium full N=100000",
+    "today": null,
+    "new": 1359936,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000 vs bulkInsert",
+    "config": "chromium full N=100000",
+    "today": 24227.3,
+    "new": 74.2,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium compact N=100000 workers=1",
+    "today": 23788.5,
+    "new": 5235.7,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium compact N=100000 workers=1",
+    "today": null,
+    "new": 10.6,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium compact N=100000 workers=2",
+    "today": 23788.5,
+    "new": 2675.5,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium compact N=100000 workers=2",
+    "today": null,
+    "new": 13.6,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium compact N=100000 workers=4",
+    "today": 23788.5,
+    "new": 1463.5,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium compact N=100000 workers=4",
+    "today": null,
+    "new": 13.7,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium compact N=100000 workers=8",
+    "today": 23788.5,
+    "new": 899.3,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium compact N=100000 workers=8",
+    "today": null,
+    "new": 27.4,
+    "unit": "ms"
+  },
+  {
+    "item": "retained tree",
+    "config": "chromium compact N=100000",
+    "today": 20232068,
+    "new": 3615224,
+    "unit": "bytes"
+  },
+  {
+    "item": "one path",
+    "config": "chromium compact N=100000",
+    "today": 0.57,
+    "new": 6.14,
+    "unit": "us"
+  },
+  {
+    "item": "lookup last",
+    "config": "chromium compact N=100000",
+    "today": 1195,
+    "new": 0.6,
+    "unit": "us"
+  },
+  {
+    "item": "snapshot size",
+    "config": "chromium compact N=100000",
+    "today": null,
+    "new": 3214264,
+    "unit": "bytes"
+  },
+  {
+    "item": "snapshot save",
+    "config": "chromium compact N=100000",
+    "today": null,
+    "new": 22.5,
+    "unit": "ms"
+  },
+  {
+    "item": "snapshot load",
+    "config": "chromium compact N=100000",
+    "today": null,
+    "new": 58.7,
+    "unit": "ms"
+  },
+  {
+    "item": "wasm mainHeap",
+    "config": "chromium compact N=100000 workers=8",
+    "today": null,
+    "new": 8060928,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm workerHeap",
+    "config": "chromium compact N=100000 workers=8",
+    "today": null,
+    "new": 16252928,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm endHeap",
+    "config": "chromium compact N=100000 workers=8",
+    "today": null,
+    "new": 15204352,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000",
+    "config": "chromium compact N=100000",
+    "today": 6639.2,
+    "new": 62.8,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000 growth",
+    "config": "chromium compact N=100000",
+    "today": null,
+    "new": 36840,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000",
+    "config": "chromium compact N=100000",
+    "today": null,
+    "new": 952.1,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000 growth",
+    "config": "chromium compact N=100000",
+    "today": null,
+    "new": 720840,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000 vs bulkInsert",
+    "config": "chromium compact N=100000",
+    "today": 24227.3,
+    "new": 62.8,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "native full N=1000000 workers=1",
+    "today": null,
+    "new": 16896.87588,
+    "unit": "ms"
+  },
+  {
+    "item": "retained tree",
+    "config": "native full N=1000000",
+    "today": null,
+    "new": 68002872,
+    "unit": "bytes"
+  },
+  {
+    "item": "one path",
+    "config": "native full N=1000000",
+    "today": null,
+    "new": 0.11467,
+    "unit": "us"
+  },
+  {
+    "item": "lookup last",
+    "config": "native full N=1000000",
+    "today": null,
+    "new": 0.57634,
+    "unit": "us"
+  },
+  {
+    "item": "snapshot size",
+    "config": "native full N=1000000",
+    "today": null,
+    "new": 64000440,
+    "unit": "bytes"
+  },
+  {
+    "item": "snapshot save",
+    "config": "native full N=1000000",
+    "today": null,
+    "new": 144.75629,
+    "unit": "ms"
+  },
+  {
+    "item": "snapshot load",
+    "config": "native full N=1000000",
+    "today": null,
+    "new": 324.44503,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000",
+    "config": "native full N=1000000",
+    "today": null,
+    "new": 21.69544,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000 growth",
+    "config": "native full N=1000000",
+    "today": null,
+    "new": 68032,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000 allocator calls",
+    "config": "native full N=1000000",
+    "today": null,
+    "new": 12,
+    "unit": "calls"
+  },
+  {
+    "item": "append 1000 requested",
+    "config": "native full N=1000000",
+    "today": null,
+    "new": 68036864,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000",
+    "config": "native full N=1000000",
+    "today": null,
+    "new": 347.1396,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000 growth",
+    "config": "native full N=1000000",
+    "today": null,
+    "new": 1360000,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000 allocator calls",
+    "config": "native full N=1000000",
+    "today": null,
+    "new": 17,
+    "unit": "calls"
+  },
+  {
+    "item": "append 20000 requested",
+    "config": "native full N=1000000",
+    "today": null,
+    "new": 69359232,
+    "unit": "bytes"
+  },
+  {
+    "item": "bulk build",
+    "config": "native full N=1000000 workers=2",
+    "today": null,
+    "new": 8510.58371,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "native full N=1000000 workers=4",
+    "today": null,
+    "new": 4536.7214,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "native full N=1000000 workers=8",
+    "today": null,
+    "new": 2768.48198,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "native compact N=1000000 workers=1",
+    "today": null,
+    "new": 16751.45079,
+    "unit": "ms"
+  },
+  {
+    "item": "retained tree",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 36015272,
+    "unit": "bytes"
+  },
+  {
+    "item": "one path",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 0.04429,
+    "unit": "us"
+  },
+  {
+    "item": "lookup last",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 0.54706,
+    "unit": "us"
+  },
+  {
+    "item": "snapshot size",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 32014264,
+    "unit": "bytes"
+  },
+  {
+    "item": "snapshot save",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 75.22154,
+    "unit": "ms"
+  },
+  {
+    "item": "snapshot load",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 227.79754,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 21.21712,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000 growth",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 36840,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000 allocator calls",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 3,
+    "unit": "calls"
+  },
+  {
+    "item": "append 1000 requested",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 36050280,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 344.09116,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000 growth",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 720840,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000 allocator calls",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 3,
+    "unit": "calls"
+  },
+  {
+    "item": "append 20000 requested",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 36734280,
+    "unit": "bytes"
+  },
+  {
+    "item": "bulk build",
+    "config": "native compact N=1000000 workers=2",
+    "today": null,
+    "new": 8929.45641,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "native compact N=1000000 workers=4",
+    "today": null,
+    "new": 5047.2281,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "native compact N=1000000 workers=8",
+    "today": null,
+    "new": 3200.81519,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "node full N=1000000 workers=1",
+    "today": 212981.52013,
+    "new": 50142.48117,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node full N=1000000 workers=1",
+    "today": null,
+    "new": 32.59509,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "node full N=1000000 workers=2",
+    "today": 212981.52013,
+    "new": 28238.26373,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node full N=1000000 workers=2",
+    "today": null,
+    "new": 28.36571,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "node full N=1000000 workers=4",
+    "today": 212981.52013,
+    "new": 15389.83425,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node full N=1000000 workers=4",
+    "today": null,
+    "new": 43.95607,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "node full N=1000000 workers=8",
+    "today": 212981.52013,
+    "new": 10149.28656,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node full N=1000000 workers=8",
+    "today": null,
+    "new": 93.35747,
+    "unit": "ms"
+  },
+  {
+    "item": "retained tree",
+    "config": "node full N=1000000",
+    "today": 236087648,
+    "new": 68002512,
+    "unit": "bytes"
+  },
+  {
+    "item": "one path",
+    "config": "node full N=1000000",
+    "today": 0.37579,
+    "new": 5.91327,
+    "unit": "us"
+  },
+  {
+    "item": "lookup last",
+    "config": "node full N=1000000",
+    "today": 16253.4052,
+    "new": 3.60565,
+    "unit": "us"
+  },
+  {
+    "item": "snapshot size",
+    "config": "node full N=1000000",
+    "today": null,
+    "new": 64000440,
+    "unit": "bytes"
+  },
+  {
+    "item": "snapshot save",
+    "config": "node full N=1000000",
+    "today": null,
+    "new": 423.0666,
+    "unit": "ms"
+  },
+  {
+    "item": "snapshot load",
+    "config": "node full N=1000000",
+    "today": null,
+    "new": 566.8872,
+    "unit": "ms"
+  },
+  {
+    "item": "wasm mainHeap",
+    "config": "node full N=1000000 workers=8",
+    "today": null,
+    "new": 165150720,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm workerHeap",
+    "config": "node full N=1000000 workers=8",
+    "today": null,
+    "new": 76546048,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm endHeap",
+    "config": "node full N=1000000 workers=8",
+    "today": null,
+    "new": 229179392,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000",
+    "config": "node full N=1000000",
+    "today": 6739.38425,
+    "new": 66.57873,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000 growth",
+    "config": "node full N=1000000",
+    "today": null,
+    "new": 68032,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000",
+    "config": "node full N=1000000",
+    "today": 130125.41139,
+    "new": 998.88993,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000 growth",
+    "config": "node full N=1000000",
+    "today": null,
+    "new": 1360000,
+    "unit": "bytes"
+  },
+  {
+    "item": "bulk build",
+    "config": "node compact N=1000000 workers=1",
+    "today": 212981.52013,
+    "new": 52668.35637,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node compact N=1000000 workers=1",
+    "today": null,
+    "new": 27.25433,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "node compact N=1000000 workers=2",
+    "today": 212981.52013,
+    "new": 26912.15368,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node compact N=1000000 workers=2",
+    "today": null,
+    "new": 127.54488,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "node compact N=1000000 workers=4",
+    "today": 212981.52013,
+    "new": 13704.90419,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node compact N=1000000 workers=4",
+    "today": null,
+    "new": 38.35261,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "node compact N=1000000 workers=8",
+    "today": 212981.52013,
+    "new": 7753.41001,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "node compact N=1000000 workers=8",
+    "today": null,
+    "new": 69.72824,
+    "unit": "ms"
+  },
+  {
+    "item": "retained tree",
+    "config": "node compact N=1000000",
+    "today": 236087648,
+    "new": 36015224,
+    "unit": "bytes"
+  },
+  {
+    "item": "one path",
+    "config": "node compact N=1000000",
+    "today": 0.37579,
+    "new": 4.63892,
+    "unit": "us"
+  },
+  {
+    "item": "lookup last",
+    "config": "node compact N=1000000",
+    "today": 16253.4052,
+    "new": 2.71685,
+    "unit": "us"
+  },
+  {
+    "item": "snapshot size",
+    "config": "node compact N=1000000",
+    "today": null,
+    "new": 32014264,
+    "unit": "bytes"
+  },
+  {
+    "item": "snapshot save",
+    "config": "node compact N=1000000",
+    "today": null,
+    "new": 190.15799,
+    "unit": "ms"
+  },
+  {
+    "item": "snapshot load",
+    "config": "node compact N=1000000",
+    "today": null,
+    "new": 362.80252,
+    "unit": "ms"
+  },
+  {
+    "item": "wasm mainHeap",
+    "config": "node compact N=1000000 workers=8",
+    "today": null,
+    "new": 69271552,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm workerHeap",
+    "config": "node compact N=1000000 workers=8",
+    "today": null,
+    "new": 73924608,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm endHeap",
+    "config": "node compact N=1000000 workers=8",
+    "today": null,
+    "new": 134021120,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000",
+    "config": "node compact N=1000000",
+    "today": 6739.38425,
+    "new": 79.61247,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000 growth",
+    "config": "node compact N=1000000",
+    "today": null,
+    "new": 36840,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000",
+    "config": "node compact N=1000000",
+    "today": 130125.41139,
+    "new": 1049.76718,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000 growth",
+    "config": "node compact N=1000000",
+    "today": null,
+    "new": 720840,
+    "unit": "bytes"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium full N=1000000 workers=1",
+    "today": 249258.8,
+    "new": 51592.7,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium full N=1000000 workers=1",
+    "today": null,
+    "new": 21.2,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium full N=1000000 workers=2",
+    "today": 249258.8,
+    "new": 27609.8,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium full N=1000000 workers=2",
+    "today": null,
+    "new": 53.8,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium full N=1000000 workers=4",
+    "today": 249258.8,
+    "new": 14675.5,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium full N=1000000 workers=4",
+    "today": null,
+    "new": 20.9,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium full N=1000000 workers=8",
+    "today": 249258.8,
+    "new": 8288,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium full N=1000000 workers=8",
+    "today": null,
+    "new": 61,
+    "unit": "ms"
+  },
+  {
+    "item": "retained tree",
+    "config": "chromium full N=1000000",
+    "today": 194883065,
+    "new": 68002512,
+    "unit": "bytes"
+  },
+  {
+    "item": "one path",
+    "config": "chromium full N=1000000",
+    "today": 0.64,
+    "new": 6.59,
+    "unit": "us"
+  },
+  {
+    "item": "lookup last",
+    "config": "chromium full N=1000000",
+    "today": 13275,
+    "new": 2.83,
+    "unit": "us"
+  },
+  {
+    "item": "snapshot size",
+    "config": "chromium full N=1000000",
+    "today": null,
+    "new": 64000440,
+    "unit": "bytes"
+  },
+  {
+    "item": "snapshot save",
+    "config": "chromium full N=1000000",
+    "today": null,
+    "new": 437.9,
+    "unit": "ms"
+  },
+  {
+    "item": "snapshot load",
+    "config": "chromium full N=1000000",
+    "today": null,
+    "new": 877.9,
+    "unit": "ms"
+  },
+  {
+    "item": "wasm mainHeap",
+    "config": "chromium full N=1000000 workers=8",
+    "today": null,
+    "new": 165150720,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm workerHeap",
+    "config": "chromium full N=1000000 workers=8",
+    "today": null,
+    "new": 76546048,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm endHeap",
+    "config": "chromium full N=1000000 workers=8",
+    "today": null,
+    "new": 229179392,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000",
+    "config": "chromium full N=1000000",
+    "today": 4799.8,
+    "new": 91.1,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000 growth",
+    "config": "chromium full N=1000000",
+    "today": null,
+    "new": 68032,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000",
+    "config": "chromium full N=1000000",
+    "today": 93817.7,
+    "new": 1105.6,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000 growth",
+    "config": "chromium full N=1000000",
+    "today": null,
+    "new": 1360000,
+    "unit": "bytes"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium compact N=1000000 workers=1",
+    "today": 249258.8,
+    "new": 47796.5,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium compact N=1000000 workers=1",
+    "today": null,
+    "new": 18.7,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium compact N=1000000 workers=2",
+    "today": 249258.8,
+    "new": 24452.2,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium compact N=1000000 workers=2",
+    "today": null,
+    "new": 15.3,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium compact N=1000000 workers=4",
+    "today": 249258.8,
+    "new": 14054.4,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium compact N=1000000 workers=4",
+    "today": null,
+    "new": 14.1,
+    "unit": "ms"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium compact N=1000000 workers=8",
+    "today": 249258.8,
+    "new": 7811.1,
+    "unit": "ms"
+  },
+  {
+    "item": "worker startup",
+    "config": "chromium compact N=1000000 workers=8",
+    "today": null,
+    "new": 22.8,
+    "unit": "ms"
+  },
+  {
+    "item": "retained tree",
+    "config": "chromium compact N=1000000",
+    "today": 194883065,
+    "new": 36015224,
+    "unit": "bytes"
+  },
+  {
+    "item": "one path",
+    "config": "chromium compact N=1000000",
+    "today": 0.64,
+    "new": 5.76,
+    "unit": "us"
+  },
+  {
+    "item": "lookup last",
+    "config": "chromium compact N=1000000",
+    "today": 13275,
+    "new": 2.93,
+    "unit": "us"
+  },
+  {
+    "item": "snapshot size",
+    "config": "chromium compact N=1000000",
+    "today": null,
+    "new": 32014264,
+    "unit": "bytes"
+  },
+  {
+    "item": "snapshot save",
+    "config": "chromium compact N=1000000",
+    "today": null,
+    "new": 196.9,
+    "unit": "ms"
+  },
+  {
+    "item": "snapshot load",
+    "config": "chromium compact N=1000000",
+    "today": null,
+    "new": 369.7,
+    "unit": "ms"
+  },
+  {
+    "item": "wasm mainHeap",
+    "config": "chromium compact N=1000000 workers=8",
+    "today": null,
+    "new": 69271552,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm workerHeap",
+    "config": "chromium compact N=1000000 workers=8",
+    "today": null,
+    "new": 73924608,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm endHeap",
+    "config": "chromium compact N=1000000 workers=8",
+    "today": null,
+    "new": 134021120,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000",
+    "config": "chromium compact N=1000000",
+    "today": 4799.8,
+    "new": 99,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000 growth",
+    "config": "chromium compact N=1000000",
+    "today": null,
+    "new": 36840,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000",
+    "config": "chromium compact N=1000000",
+    "today": 93817.7,
+    "new": 1104.2,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000 growth",
+    "config": "chromium compact N=1000000",
+    "today": null,
+    "new": 720840,
+    "unit": "bytes"
+  },
+  {
+    "item": "bulk build",
+    "config": "node compact N=100000 workers=8 chunked",
+    "today": 17564.54321,
+    "new": 1093.48185,
+    "unit": "ms"
+  },
+  {
+    "item": "wasm mainHeap",
+    "config": "node compact N=100000 workers=8 chunked",
+    "today": null,
+    "new": 5177344,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm workerHeap",
+    "config": "node compact N=100000 workers=8 chunked",
+    "today": null,
+    "new": 12058624,
+    "unit": "bytes"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium compact N=100000 workers=8 chunked",
+    "today": 23788.5,
+    "new": 892.8,
+    "unit": "ms"
+  },
+  {
+    "item": "wasm mainHeap",
+    "config": "chromium compact N=100000 workers=8 chunked",
+    "today": null,
+    "new": 5177344,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm workerHeap",
+    "config": "chromium compact N=100000 workers=8 chunked",
+    "today": null,
+    "new": 12058624,
+    "unit": "bytes"
+  },
+  {
+    "item": "bulk build",
+    "config": "node compact N=1000000 workers=8 chunked",
+    "today": 212981.52013,
+    "new": 8680.81662,
+    "unit": "ms"
+  },
+  {
+    "item": "wasm mainHeap",
+    "config": "node compact N=1000000 workers=8 chunked",
+    "today": null,
+    "new": 37617664,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm workerHeap",
+    "config": "node compact N=1000000 workers=8 chunked",
+    "today": null,
+    "new": 12058624,
+    "unit": "bytes"
+  },
+  {
+    "item": "bulk build",
+    "config": "chromium compact N=1000000 workers=8 chunked",
+    "today": 249258.8,
+    "new": 8242.7,
+    "unit": "ms"
+  },
+  {
+    "item": "wasm mainHeap",
+    "config": "chromium compact N=1000000 workers=8 chunked",
+    "today": null,
+    "new": 37617664,
+    "unit": "bytes"
+  },
+  {
+    "item": "wasm workerHeap",
+    "config": "chromium compact N=1000000 workers=8 chunked",
+    "today": null,
+    "new": 12058624,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000",
+    "config": "native full N=1000000 reserved",
+    "today": null,
+    "new": 20.02216,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000 allocator calls",
+    "config": "native full N=1000000 reserved",
+    "today": null,
+    "new": 0,
+    "unit": "calls"
+  },
+  {
+    "item": "reserve before 1000",
+    "config": "native full N=1000000 reserved",
+    "today": null,
+    "new": 1.16773,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000",
+    "config": "native full N=1000000 reserved",
+    "today": null,
+    "new": 303.77682,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000 allocator calls",
+    "config": "native full N=1000000 reserved",
+    "today": null,
+    "new": 0,
+    "unit": "calls"
+  },
+  {
+    "item": "reserve before 20000",
+    "config": "native full N=1000000 reserved",
+    "today": null,
+    "new": 0.65922,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000",
+    "config": "native compact N=1000000 reserved",
+    "today": null,
+    "new": 21.20881,
+    "unit": "ms"
+  },
+  {
+    "item": "append 1000 allocator calls",
+    "config": "native compact N=1000000 reserved",
+    "today": null,
+    "new": 0,
+    "unit": "calls"
+  },
+  {
+    "item": "reserve before 1000",
+    "config": "native compact N=1000000 reserved",
+    "today": null,
+    "new": 0.68248,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000",
+    "config": "native compact N=1000000 reserved",
+    "today": null,
+    "new": 369.80311,
+    "unit": "ms"
+  },
+  {
+    "item": "append 20000 allocator calls",
+    "config": "native compact N=1000000 reserved",
+    "today": null,
+    "new": 0,
+    "unit": "calls"
+  },
+  {
+    "item": "reserve before 20000",
+    "config": "native compact N=1000000 reserved",
+    "today": null,
+    "new": 0.47706,
+    "unit": "ms"
+  },
+  {
+    "item": "late watch",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 17659.45514,
+    "unit": "ms"
+  },
+  {
+    "item": "late watch growth",
+    "config": "native compact N=1000000",
+    "today": null,
+    "new": 840,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000 allocator calls",
+    "config": "node compact N=1000000",
+    "today": null,
+    "new": 7,
+    "unit": "calls"
+  },
+  {
+    "item": "append 1000 requested",
+    "config": "node compact N=1000000",
+    "today": null,
+    "new": 36114320,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000 allocator calls",
+    "config": "node compact N=1000000",
+    "today": null,
+    "new": 7,
+    "unit": "calls"
+  },
+  {
+    "item": "append 20000 requested",
+    "config": "node compact N=1000000",
+    "today": null,
+    "new": 38014320,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000 allocator calls",
+    "config": "node full N=1000000",
+    "today": null,
+    "new": 16,
+    "unit": "calls"
+  },
+  {
+    "item": "append 1000 requested",
+    "config": "node full N=1000000",
+    "today": null,
+    "new": 68100904,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000 allocator calls",
+    "config": "node full N=1000000",
+    "today": null,
+    "new": 21,
+    "unit": "calls"
+  },
+  {
+    "item": "append 20000 requested",
+    "config": "node full N=1000000",
+    "today": null,
+    "new": 70639272,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000 allocator calls",
+    "config": "chromium compact N=1000000",
+    "today": null,
+    "new": 7,
+    "unit": "calls"
+  },
+  {
+    "item": "append 1000 requested",
+    "config": "chromium compact N=1000000",
+    "today": null,
+    "new": 36114320,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000 allocator calls",
+    "config": "chromium compact N=1000000",
+    "today": null,
+    "new": 7,
+    "unit": "calls"
+  },
+  {
+    "item": "append 20000 requested",
+    "config": "chromium compact N=1000000",
+    "today": null,
+    "new": 38014320,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 1000 allocator calls",
+    "config": "chromium full N=1000000",
+    "today": null,
+    "new": 16,
+    "unit": "calls"
+  },
+  {
+    "item": "append 1000 requested",
+    "config": "chromium full N=1000000",
+    "today": null,
+    "new": 68100904,
+    "unit": "bytes"
+  },
+  {
+    "item": "append 20000 allocator calls",
+    "config": "chromium full N=1000000",
+    "today": null,
+    "new": 21,
+    "unit": "calls"
+  },
+  {
+    "item": "append 20000 requested",
+    "config": "chromium full N=1000000",
+    "today": null,
+    "new": 70639272,
+    "unit": "bytes"
+  }
+]

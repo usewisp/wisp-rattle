@@ -1,0 +1,19 @@
+[package]
+name = "wisp_wasm"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wisp_groth16 = { path = ".." }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[features]
+wasm-u128 = ["wisp_groth16/wasm-u128"]

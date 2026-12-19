@@ -1,0 +1,15 @@
+[package]
+name = "wisp_scan_wasm"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wisp_scan = {path = ".."}
+
+[profile.release]
+lto = true
+codegen-units = 1

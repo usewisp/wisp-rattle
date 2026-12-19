@@ -1,0 +1,251 @@
+{
+  "chromium": "153.0.8010.12",
+  "name": "current",
+  "count": 1,
+  "stages": [
+    {
+      "eval": [
+        10.400000035762787,
+        0
+      ],
+      "nttA": [
+        117.39999997615814,
+        0
+      ],
+      "nttB": [
+        104.60000002384186,
+        0
+      ],
+      "nttC": [
+        155.19999998807907,
+        0
+      ],
+      "makeH": [
+        8.699999988079071,
+        0
+      ],
+      "H": [
+        1124.5,
+        20
+      ],
+      "B2": [
+        638.9000000357628,
+        24
+      ],
+      "C": [
+        609.0999999642372,
+        22
+      ],
+      "A": [
+        310.19999998807907,
+        24
+      ],
+      "B1": [
+        207.39999997615814,
+        24
+      ],
+      "finish": [
+        5.700000047683716,
+        0
+      ]
+    },
+    {
+      "eval": [
+        8.5,
+        0
+      ],
+      "nttA": [
+        113.30000001192093,
+        0
+      ],
+      "nttB": [
+        117.19999998807907,
+        0
+      ],
+      "nttC": [
+        115.5,
+        0
+      ],
+      "makeH": [
+        13,
+        0
+      ],
+      "H": [
+        1063.5,
+        20
+      ],
+      "B2": [
+        605,
+        24
+      ],
+      "C": [
+        597,
+        22
+      ],
+      "A": [
+        311.0999999642372,
+        24
+      ],
+      "B1": [
+        213.69999998807907,
+        24
+      ],
+      "finish": [
+        7.699999988079071,
+        0
+      ]
+    },
+    {
+      "eval": [
+        8.799999952316284,
+        0
+      ],
+      "nttA": [
+        113.10000002384186,
+        0
+      ],
+      "nttB": [
+        127.5,
+        0
+      ],
+      "nttC": [
+        123.80000001192093,
+        0
+      ],
+      "makeH": [
+        12.599999964237213,
+        0
+      ],
+      "H": [
+        1199,
+        20
+      ],
+      "B2": [
+        593,
+        24
+      ],
+      "C": [
+        596.8999999761581,
+        22
+      ],
+      "A": [
+        306.5,
+        24
+      ],
+      "B1": [
+        235.39999997615814,
+        24
+      ],
+      "finish": [
+        5.900000035762787,
+        0
+      ]
+    }
+  ],
+  "hits": [
+    [
+      "_RNvXs3_NtCs6ganoC69iws_12wisp_groth162fqNtB5_2FqNtNtNtCsknUcikIyyBm_4core3ops5arith3Mul3mul",
+      6078
+    ],
+    [
+      "_RNvMNtCs6ganoC69iws_12wisp_groth163msmINtB2_3MsmNtNtB4_2fq2FqE5batchB4_",
+      2470
+    ],
+    [
+      "_RNvXNtCs6ganoC69iws_12wisp_groth162g1NtNtB4_2fq2FqNtB2_10Coordinate6square",
+      1257
+    ],
+    [
+      "_RNvXs1_NtCs6ganoC69iws_12wisp_groth162g2NtB5_3Fq2NtNtNtCsknUcikIyyBm_4core3ops5arith3Mul3mul",
+      719
+    ],
+    [
+      "_RNvMNtCs6ganoC69iws_12wisp_groth163msmINtB2_3MsmNtNtB4_2g23Fq2E5batchB4_",
+      334
+    ],
+    [
+      "_RNvXs2_NtCs6ganoC69iws_12wisp_groth162g2NtB5_3Fq2NtNtB7_2g110Coordinate6square",
+      289
+    ],
+    [
+      "_RNvMs_NtCs6ganoC69iws_12wisp_groth162fqNtB4_2Fq3pow",
+      153
+    ],
+    [
+      "_RNvMs0_NtCs6ganoC69iws_12wisp_groth162g1INtB5_8JacobianNtNtB7_2fq2FqE7combineB7_",
+      104
+    ],
+    [
+      "_RNvMs_NtCs6ganoC69iws_12wisp_groth162frNtB4_2Fr5limbs",
+      52
+    ],
+    [
+      "_RNvMNtCs6ganoC69iws_12wisp_groth163msmINtB2_3MsmNtNtB4_2fq2FqE3newB4_",
+      37
+    ],
+    [
+      "_RNvMNtCs6ganoC69iws_12wisp_groth163msmINtB2_3MsmNtNtB4_2fq2FqE10window_sumB4_",
+      32
+    ],
+    [
+      "_RNvXs_NtCs6ganoC69iws_12wisp_groth162g2NtB4_3Fq2NtNtNtCsknUcikIyyBm_4core3ops5arith3Sub3sub",
+      24
+    ],
+    [
+      "_RNvMNtCs6ganoC69iws_12wisp_groth165proveNtB2_7Queries3new",
+      14
+    ],
+    [
+      "(idle)",
+      13
+    ],
+    [
+      "phase",
+      10
+    ],
+    [
+      "_RNvMNtCs6ganoC69iws_12wisp_groth165proveNtB2_7Queries3run",
+      10
+    ],
+    [
+      "_RNvMs0_NtCs6ganoC69iws_12wisp_groth162g1INtB5_8JacobianNtNtB7_2fq2FqE9add_mixedB7_",
+      7
+    ],
+    [
+      "_RNvMs0_NtCs6ganoC69iws_12wisp_groth162g1INtB5_8JacobianNtNtB7_2g23Fq2E7combineB7_",
+      6
+    ],
+    [
+      "_RNvXs1_NtCs6ganoC69iws_12wisp_groth162g1INtB5_8JacobianNtNtB7_2fq2FqENtNtNtCsknUcikIyyBm_4core3ops5arith3Add3addB7_",
+      4
+    ],
+    [
+      "_RNvXs1_NtCs6ganoC69iws_12wisp_groth162g1INtB5_8JacobianNtNtB7_2g23Fq2ENtNtNtCsknUcikIyyBm_4core3ops5arith3Add3addB7_",
+      3
+    ],
+    [
+      "(program)",
+      2
+    ],
+    [
+      "",
+      2
+    ],
+    [
+      "_RNvMNtCs6ganoC69iws_12wisp_groth163msmINtB2_3MsmNtNtB4_2fq2FqE6signedB4_",
+      2
+    ],
+    [
+      "_RNvMs0_NtCsi6WBrLFLuLB_8dlmalloc8dlmallocINtB5_8DlmallocNtNtB7_3sys6SystemE6mallocCs7L774UPzF0f_3std",
+      2
+    ],
+    [
+      "_RNvMs0_NtCs6ganoC69iws_12wisp_groth162g1INtB5_8JacobianNtNtB7_2g23Fq2E9add_mixedB7_",
+      1
+    ],
+    [
+      "_RNvMs5_NtCs6UNhEcE2CoN_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs6ganoC69iws_12wisp_groth16",
+      1
+    ]
+  ]
+}

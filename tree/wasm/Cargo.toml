@@ -1,0 +1,18 @@
+[package]
+name = "wisp_tree_wasm"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wisp_tree = {path = ".."}
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+[features]
+measure-alloc = []

@@ -1,0 +1,27 @@
+[package]
+name = "wisp_wasm"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wisp_groth16 = { path = ".." }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[features]
+wasm-u128 = ["wisp_groth16/wasm-u128"]
+columns = ["wisp_groth16/columns"]
+radix29 = ["wisp_groth16/radix29"]
+special-square = ["wisp_groth16/special-square"]
+lazy = ["wisp_groth16/lazy"]
+mixed = ["wisp_groth16/mixed"]
+glv = ["wisp_groth16/glv"]
+split = ["wisp_groth16/split"]
+default = ["radix29"]

@@ -1,0 +1,1 @@
+{"synthetic":true,"native":true,"snarkjs":"0.7.6","wasm":["default","wide"],"workers":[2,4,8],"identical":true}

@@ -1,0 +1,35 @@
+error[E0658]: use of unstable library feature `portable_simd`
+ --> tools/simd_probe.rs:2:5
+  |
+2 | use std::simd::Simd;
+  |     ^^^^^^^^^^^^^^^
+  |
+  = note: see issue #86656 <https://github.com/rust-lang/rust/issues/86656> for more information
+
+error[E0658]: use of unstable library feature `portable_simd`
+ --> tools/simd_probe.rs:3:18
+  |
+3 | pub fn product(a:Simd<u64,2>,b:Simd<u64,2>)->Simd<u64,2>{a*b}
+  |                  ^^^^^^^^^^^
+  |
+  = note: see issue #86656 <https://github.com/rust-lang/rust/issues/86656> for more information
+
+error[E0658]: use of unstable library feature `portable_simd`
+ --> tools/simd_probe.rs:3:32
+  |
+3 | pub fn product(a:Simd<u64,2>,b:Simd<u64,2>)->Simd<u64,2>{a*b}
+  |                                ^^^^^^^^^^^
+  |
+  = note: see issue #86656 <https://github.com/rust-lang/rust/issues/86656> for more information
+
+error[E0658]: use of unstable library feature `portable_simd`
+ --> tools/simd_probe.rs:3:46
+  |
+3 | pub fn product(a:Simd<u64,2>,b:Simd<u64,2>)->Simd<u64,2>{a*b}
+  |                                              ^^^^^^^^^^^
+  |
+  = note: see issue #86656 <https://github.com/rust-lang/rust/issues/86656> for more information
+
+error: aborting due to 4 previous errors
+
+For more information about this error, try `rustc --explain E0658`.

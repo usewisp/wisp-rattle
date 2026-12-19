@@ -22,6 +22,10 @@ first to make it faster and lighter, then to prove it correct with Rattle's cont
 | [`groth16/`](groth16) | A Groth16 prover over BN254 that reads snarkjs proving keys and witnesses. Multi-threaded, with a WebAssembly build. No dependencies, no `unsafe`. | Proofs for WiSP's live circuit verify with snarkjs and match it byte for byte when the randomness is fixed. |
 | [`race/`](race) and [`page/`](page) | The prover race: today's prover against the new one, in your browser, on WiSP's live circuit. | Live at [usewisp.trade/rattle](https://usewisp.trade/rattle/); every proof on both sides is checked by snarkjs. In real Chromium the new prover is 2.1x faster at 2, 4 and default worker counts. |
 | [`contracts/`](contracts) | The Rattle side: `.rt` sources with `requires`/`ensures` contracts and AnTT specifications for the buyback rules, the BN254 field and Poseidon. | Written, **not yet checked**: our Rattle toolchain is still bootstrapping. 33 contracts, 7 proofs with open holes, listed in the folder. |
+| [`rattle/`](rattle) | **Compiled by Rattle.** The first WiSP code built by Rattle's own compiler: the buyback rules, with the exact command. | Same checksum as today's code over 100,000,000 inputs; 12.5x faster than today's JavaScript, level with rustc. Unproved build; the contracts are next. |
+| [`tree/`](tree) | A Merkle tree the wallet keeps itself: the pool's depth-26 tree in a compact form, with a lookup from commitment to position, incremental appends, snapshots. | Matches the reference tree on every size tested. One million leaves in Chromium: built in 7.8 s against 249 s, held in 36 MB against 195 MB. |
+| [`faster/`](faster) | The next round on the browser prover: 29-bit Montgomery arithmetic, optional precomputed tables, GLV. | 866 ms against 1,018 ms before (4 workers, Chromium), with less memory. We aimed for 2x and got 15%; the write-up says what did not work. |
+| [`hardened/`](hardened) | Copies of the prover, hashing and scanner rewritten so that work does not depend on secret values, with fuzzing, a panic inventory and a security note. | All tests pass, 10 minutes of fuzzing per suite with no mismatch or panic. Costs 3x on a proof. Not audited, and constant-time behaviour of the compiled code is not yet measured. |
 | [`e2e/`](e2e) | The whole wait for a private transfer, from pressing the button to the bytes the chain needs: circuit and key loading, witness, proving, encoding. One browser entry point, `prove(inputs)`, and a compact proving-key format. | In Chromium, every proof verified by snarkjs: 2.0x faster cold and 3.1x warm at browser defaults; 2.2x and 2.6x with 4 workers a side. |
 | [`scan/`](scan) | Finding your own notes among the pool's encrypted outputs, and rebuilding them: the wait before a private balance appears. No dependencies, no `unsafe`, WebAssembly build with a four-worker scanner. | Matches the reference SDK output for output on synthetic pools of 10,000 and 100,000, with no false positives. In Chromium: 100,000 outputs scanned in 33 ms against 4,105 ms today. |
 | [`poseidon/`](poseidon) | Note hashing: BN254 field arithmetic, circom-compatible Poseidon, note commitments, nullifiers and Merkle paths. No dependencies, no `unsafe`. | Matches the libraries WiSP ships today on 40,000 random hashes, 33 notes and 125 Merkle paths. |
@@ -65,6 +69,19 @@ Native, the form a phone or desktop app can ship, is 6.7x faster at 8 threads an
 What did not pay off: the compact key is 9.6 MB against 16.5 MB raw, but the original compresses to about the same size in
 transit, so it saves parsing and memory, not download. Point compression cost more time than the bytes it saved.
 
+**Holding the pool's Merkle tree in the wallet (one million leaves, in Chromium)**
+
+| | Reference tree (JavaScript) | New |
+|---|---:|---:|
+| Build | 249 s | 7.8 s |
+| Memory held | 195 MB | 36 MB |
+| Find a commitment's position | 13 ms | 3 µs |
+| Append the next 20,000 leaves | 94 s | 1.1 s |
+| Load a saved snapshot (32 MB) | | 0.37 s |
+
+A wallet that holds the tree can find where its notes are and build their Merkle paths without asking a service about
+specific notes.
+
 **Finding your notes (scanning 100,000 encrypted pool outputs, lower is better)**
 
 | | Today | New, browser build (4 workers) | New, native (1 thread) |
@@ -76,9 +93,9 @@ transit, so it saves parsing and memory, not download. Point compression cost mo
 That is compute only, on synthetic pools built with the reference SDK: a real restore also downloads the outputs and checks
 which notes are spent.
 
-How these were measured: the new code is written in Rattle's Rust dialect, which is also valid Rust, and these numbers come
-from building it with stable Rust (native and `wasm32`) and running under Node 24, while our Rattle toolchain finishes
-bootstrapping. Numbers from Rattle's own compiler, and from real browsers and phones, replace them here as they land. Each
+How these were measured: the new code is written in Rattle's Rust dialect, which is also valid Rust, and the numbers in
+these tables come from building it with stable Rust (native and `wasm32`). The first Rattle-compiled result is in
+[`rattle/`](rattle); the rest follow as each crate goes through Rattle's compiler. Numbers from Rattle's own compiler, and from real browsers and phones, replace them here as they land. Each
 folder's README has the exact commands and the raw samples.
 
 ## Log
@@ -89,9 +106,8 @@ folder's README has the exact commands and the raw samples.
 - **19 Dec, 16:10 UTC.** Note scanning: 100,000 pool outputs in 33 ms in the browser, against 4.1 s today.
 - **19 Dec, 16:25 UTC.** Button to proof: the whole wait measured stage by stage, 2.0x to 3.1x end to end.
 - **19 Dec, 16:27 UTC.** The race is live at usewisp.trade/rattle.
-- **In progress.** A faster browser prover with tables precomputed from the proving key; a Merkle tree the wallet keeps itself.
-- **In progress.** Hardening: constant-time arithmetic where secrets are involved, fuzzing, a panic-freedom inventory.
-- **In progress.** The whole "press the button to proof in hand" path, with a compact proving key.
+- **19 Dec, 17:10 UTC.** First code compiled by Rattle itself: same answers, 12.5x faster than today's. A Merkle tree the wallet keeps itself (a million leaves in 7.8 s, 36 MB). A hardened variant of everything, with fuzzing. Prover arithmetic +15%.
+- **In progress.** Compiling the prover, hashing, scanner and tree with Rattle, and checking the first contracts.
 
 ## What we are working on now
 

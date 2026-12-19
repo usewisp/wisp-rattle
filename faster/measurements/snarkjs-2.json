@@ -1,0 +1,24 @@
+{
+  "chromium": "153.0.8010.12",
+  "name": "snarkjs",
+  "count": 2,
+  "load_ms": 0,
+  "isolated": false,
+  "samples": [
+    {
+      "time": 3953.300000011921
+    },
+    {
+      "time": 3770.599999964237
+    },
+    {
+      "time": 3667
+    }
+  ],
+  "warmup": {
+    "time": 4234.800000011921
+  },
+  "peak_mib": 504.921875,
+  "prove_ms": 3770.599999964237,
+  "workers": 2
+}
