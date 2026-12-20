@@ -96,6 +96,14 @@ hung.close(); enableNewProver(null);
     const b = new Prover(module), bt = b.api.reserve(0, zkey.length); new Uint8Array(b.api.memory.buffer, bt, zkey.length).set(moved); new Uint8Array(a.api.memory.buffer).fill(0);
     b.put(1, witness.data); b.prepare(); const out = b.compute(rnd(), rnd()), dec = new TextDecoder();
     const okv = await groth16.verify(await zKey.exportVerificationKey(zkey), JSON.parse(dec.decode(out.publicSignals)), JSON.parse(dec.decode(out.proof))); if (!okv) problems.push('key move: proof on the moved key does not verify'); } }
+// A call that is not eligible for the new prover (it carries SDK options) still waits behind a running operation and its fallback.
+{ const { dispatchProve } = await import(dispatchUrl); const log = []; let release; const gate = new Promise(r => { release = r; });
+  enableNewProver(async () => { log.push('candidate'); await gate; throw Object.assign(new Error('x'), { code: 'forced' }); });
+  const a = dispatchProve({}, 'k', undefined, async () => { log.push('fallback-start'); await new Promise(r => setTimeout(r, 40)); log.push('fallback-end'); return 'a'; });
+  const b = dispatchProve({}, 'k', { some: 'option' }, async () => { log.push('direct'); return 'b'; });
+  await new Promise(r => setTimeout(r, 20)); release(); const got = await Promise.all([a, b]);
+  if (JSON.stringify(log) !== JSON.stringify(['candidate', 'fallback-start', 'fallback-end', 'direct']) || got.join() !== 'a,b') problems.push('dispatcher overlap: ' + JSON.stringify([log, got]));
+  enableNewProver(null); resetProverStats(); }
 try { witnessPublics(new Uint8Array(40)); problems.push('malformed witness accepted'); } catch (e) { if (e.code !== 'witness-format') problems.push('malformed witness: wrong error ' + e.code); }
 const same = (a, b) => JSON.stringify(Object.keys(a).sort()) === JSON.stringify(Object.keys(b).sort());
 for (const r of [fresh, forced, stalled]) if (!same(r.result, standard.result)) problems.push('result shape differs between provers');

@@ -9,7 +9,8 @@ on only in an internal lab build, where it has been through four rounds of indep
 - **`scripts/prover-hook.mjs`**: the wallet's privacy SDK calls one function to make a proof. The build rewrites that one file so
   the call goes through a dispatcher. The rewrite refuses to run unless the SDK file is byte for byte the reviewed one, and the
   SDK's own function is kept intact as the fallback.
-- **`src/wisp-prover-dispatch.mjs`**: off by default. One proving operation at a time, fallback included. Any failure of the new
+- **`src/wisp-prover-dispatch.mjs`**: off by default. One proving operation at a time, fallback included. Once the switch has been used in a
+  worker, every proof waits its turn, including calls the new prover is not eligible for. Any failure of the new
   prover is counted under a closed list of codes and the SDK's own prover makes the proof instead. Switching the prover off
   retires anything queued or running.
 - **`src/prover-supervisor.mjs`**: the new prover runs in its own worker under a deadline held outside it. A stalled or failed
