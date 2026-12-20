@@ -15,13 +15,13 @@ globalThis.Deno = { wispSingleThreadHarness: true }; // same single-thread snark
 __testAllowSingleThreadEnvironment(true);            // the dispatcher otherwise keeps this environment on the SDK's prover
 const base = new URL('../public/circuit2', import.meta.url).pathname;
 const run = async () => { const t = performance.now(); const result = await sdkRoundTrip(phrase, base, () => {}); return { ms: Math.round(performance.now() - t), result }; };
-const problems = [], PROOFS = 3; let candidateStarted = 0, candidateCompleted = 0;
+const problems = [], PROOFS = 3; let candidateStarted = 0, candidateCompleted = 0, capturedInput = null;
 const expectStats = (label, candidate, fallback, reason) => { const s = proverStats(); const r = JSON.stringify(s.reasons);
   if (s.candidate !== candidate || s.fallback !== fallback || (reason ? r !== JSON.stringify({ [reason]: fallback }) : r !== '{}')) problems.push(`${label}: candidate ${s.candidate}/${candidate}, fallback ${s.fallback}/${fallback}, reasons ${r}`); resetProverStats(); };
 
 const supervised = createSupervisedProver();
 enableNewProver(async (input, keyBasePath) => {            // supervised candidate + differential against snarkjs on the identical inputs
-  candidateStarted++; const out = await supervised(input, keyBasePath); candidateCompleted++;
+  candidateStarted++; capturedInput ??= utils.stringifyBigInts(input); const out = await supervised(input, keyBasePath); candidateCompleted++;
   const ref = await groth16.fullProve(utils.stringifyBigInts(input), `${keyBasePath}.wasm`, `${keyBasePath}.zkey`, undefined, { singleThread: true }, { singleThread: true });
   if (ref.publicSignals.length !== 7 || ref.publicSignals.some((v, i) => v !== out.publicSignals[i])) problems.push('public signals differ from snarkjs on the same inputs');
   return out;
@@ -55,6 +55,47 @@ hung.close(); enableNewProver(null);
   const first = await two({}, 'k').then(() => 'resolved', e => e.code); const old = made[0]; const second = two({}, 'k'); await new Promise(res => setTimeout(res, 5)); old.err?.();   // a late error from the retired worker
   const sr = await second.then(() => 'resolved', e => e.code); if (first !== 'timeout' || sr !== 'resolved' || two.state().strikes !== 1) problems.push('stale error: ' + JSON.stringify([first, sr, two.state()]));
   two.close(); const bad = createSupervisedProver({ spawn: fake(m => ({ id: m.id, proof: pf, publicSignals: ['1'] })) }); const br = await bad({}, 'k').then(() => 'resolved', e => e.code); if (br !== 'worker-error') problems.push('malformed answer accepted: ' + br); bad.close(); }
+// Review r4. A sparse answer is refused; a reason from the worker costs a strike; a discrepancy ends the new prover at once.
+{ const sig = ['1', '2', '3', '4', '5', '6', '7'], pf = { pi_a: ['1', '2', '1'], pi_b: [['1', '2'], ['3', '4'], ['1', '0']], pi_c: ['1', '2', '1'] };
+  const ended = []; const fake = answer => async () => { const w = { ended: false, on: null, post(m) { setTimeout(() => { if (!w.ended) w.on?.(answer(m)); }, 10); }, listen(a) { w.on = a; }, end() { w.ended = true; } }; ended.push(w); return w; };
+  const holes = new Array(7); holes[0] = '1';
+  const sparse = createSupervisedProver({ spawn: fake(m => ({ id: m.id, proof: pf, publicSignals: holes })) }); const sr = await sparse({}, 'k').then(() => 'resolved', e => e.code);
+  if (sr !== 'worker-error' || sparse.state().proved !== 0) problems.push('sparse public signals accepted: ' + sr); sparse.close();
+  const coded = createSupervisedProver({ spawn: fake(m => ({ id: m.id, code: 'key-load' })) }); const c1 = await coded({}, 'k').catch(e => e.code), c2 = await coded({}, 'k').catch(e => e.code), c3 = await coded({}, 'k').catch(e => e.code);
+  if (c1 !== 'key-load' || c2 !== 'key-load' || c3 !== 'retired' || !coded.state().refusing || coded.state().discrepancy) problems.push('coded failures: ' + JSON.stringify([c1, c2, c3, coded.state()])); coded.close();
+  ended.length = 0; const wrong = createSupervisedProver({ maxStrikes: 5, spawn: fake(m => ({ id: m.id, code: 'verify-rejected' })) }); const w1 = await wrong({}, 'k').catch(e => e.code), w2 = await wrong({}, 'k').catch(e => e.code);
+  if (w1 !== 'verify-rejected' || w2 !== 'retired' || wrong.state().discrepancy !== 'verify-rejected' || !wrong.state().closed || !ended[0].ended || ended.length !== 1) problems.push('discrepancy: ' + JSON.stringify([w1, w2, wrong.state(), ended.map(w => w.ended)])); }
+// The pool's contract, with controlled stage workers: a failed construction terminates what it created; a failed or silent
+// cleanup terminates the pool (the proof is still returned) within the cleanup bound; a stage failure terminates the pool.
+{ const { createPool } = await import('../src/rattle/pool.mjs');
+  const stage = behave => { const made = []; const make = id => { if (behave.failMake === id) throw new Error('no worker'); const L = {}; const w = { id, terminated: false, addEventListener(n, f) { L[n] = f; }, terminate() { w.terminated = true; },
+      postMessage({ name }) { const reply = behave[name]?.(id); if (reply === undefined) return; setTimeout(() => { if (!w.terminated) L.message({ data: reply }); }, 2); } }; made.push(w); return w; }; return { made, make }; };
+  const ok = { init: () => ({ result: undefined }), witness: () => ({ result: undefined }), compute: () => ({ result: 'proof' }), forget: () => ({ result: 'forgotten' }),
+    coset: () => ({ result: new Uint8Array(1) }), makeH: () => ({ result: new Uint8Array(1) }), windows: () => ({ result: new Uint8Array(193) }), finish: () => ({ result: 'proof' }) };
+  let s = stage({ ...ok, failMake: 2 }); const built = await createPool(null, null, 3, { make: s.make }).then(() => 'built', () => 'failed');
+  if (built !== 'failed' || s.made.length !== 2 || !s.made.every(w => w.terminated)) problems.push('pool: partial construction left workers: ' + JSON.stringify([built, s.made.map(w => w.terminated)]));
+  s = stage(ok); let pool = await createPool(null, null, 2, { make: s.make }); const r1 = await pool.prove(new Uint8Array(4), new Uint8Array(32), new Uint8Array(32)), r2 = await pool.prove(new Uint8Array(4), new Uint8Array(32), new Uint8Array(32));
+  if (r1 !== 'proof' || r2 !== 'proof' || !pool.alive() || s.made.some(w => w.terminated)) problems.push('pool: healthy pool not reusable'); pool.close(); if (!s.made.every(w => w.terminated)) problems.push('pool: close left workers');
+  s = stage({ ...ok, forget: id => (id === 1 ? { error: true } : { result: 'forgotten' }) }); pool = await createPool(null, null, 2, { make: s.make }); const r3 = await pool.prove(new Uint8Array(4), new Uint8Array(32), new Uint8Array(32));
+  const again = await pool.prove(new Uint8Array(4), new Uint8Array(32), new Uint8Array(32)).then(() => 'proved', () => 'refused');
+  if (r3 !== 'proof' || pool.alive() || !s.made.every(w => w.terminated) || again !== 'refused') problems.push('pool: failed cleanup kept the pool: ' + JSON.stringify([r3, pool.alive(), again]));
+  s = stage({ ...ok, forget: id => (id === 0 ? undefined : { result: 'forgotten' }) }); pool = await createPool(null, null, 2, { make: s.make, cleanupMs: 80 }); const t = performance.now(); const r4 = await pool.prove(new Uint8Array(4), new Uint8Array(32), new Uint8Array(32)); const took = performance.now() - t;
+  if (r4 !== 'proof' || pool.alive() || !s.made.every(w => w.terminated) || took > 1000) problems.push('pool: silent cleanup: ' + JSON.stringify([r4, pool.alive(), Math.round(took)]));
+  s = stage({ ...ok, forget: () => ({ result: undefined }) }); pool = await createPool(null, null, 2, { make: s.make }); await pool.prove(new Uint8Array(4), new Uint8Array(32), new Uint8Array(32)); if (pool.alive()) problems.push('pool: unacknowledged cleanup accepted');
+  s = stage({ ...ok, windows: id => (id === 1 ? { error: true } : { result: new Uint8Array(193) }) }); pool = await createPool(null, null, 2, { make: s.make }); const r5 = await pool.prove(new Uint8Array(4), new Uint8Array(32), new Uint8Array(32)).then(() => 'proved', () => 'failed');
+  if (r5 !== 'failed' || pool.alive() || !s.made.every(w => w.terminated)) problems.push('pool: stage failure kept the pool: ' + JSON.stringify([r5, pool.alive()])); }
+// The stage worker's cleanup moves the proving key into a fresh instance from the old one's memory: the key bytes must be
+// exactly what was loaded after a proof has run on them, and a proof on the moved key must verify.
+{ const { readFile } = await import('node:fs/promises'); const { Prover } = await import('../src/rattle/prover.mjs'); const { wtns, zKey } = await import('snarkjs');
+  const zkey = new Uint8Array(await readFile(base + '.zkey')), module = await WebAssembly.compile(await readFile(new URL('../src/rattle/prover.wasm', import.meta.url)));
+  const input = capturedInput;   // the circuit inputs of the first proof of the supervised run above (test vault, memory only)
+  if (!input) problems.push('key move: no circuit input was captured');
+  else { const witness = { type: 'mem' }; await wtns.calculate(input, base + '.wasm', witness); const rnd = () => { const b = crypto.getRandomValues(new Uint8Array(32)); b[31] &= 15; return b; };
+    const a = new Prover(module), at = a.api.reserve(0, zkey.length); new Uint8Array(a.api.memory.buffer, at, zkey.length).set(zkey); a.put(1, witness.data); a.prepare(); a.compute(rnd(), rnd());
+    const moved = new Uint8Array(a.api.memory.buffer, at, zkey.length); if (moved.length !== zkey.length || moved.some((v, i) => v !== zkey[i])) problems.push('key move: proving changed the key bytes in place');
+    const b = new Prover(module), bt = b.api.reserve(0, zkey.length); new Uint8Array(b.api.memory.buffer, bt, zkey.length).set(moved); new Uint8Array(a.api.memory.buffer).fill(0);
+    b.put(1, witness.data); b.prepare(); const out = b.compute(rnd(), rnd()), dec = new TextDecoder();
+    const okv = await groth16.verify(await zKey.exportVerificationKey(zkey), JSON.parse(dec.decode(out.publicSignals)), JSON.parse(dec.decode(out.proof))); if (!okv) problems.push('key move: proof on the moved key does not verify'); } }
 try { witnessPublics(new Uint8Array(40)); problems.push('malformed witness accepted'); } catch (e) { if (e.code !== 'witness-format') problems.push('malformed witness: wrong error ' + e.code); }
 const same = (a, b) => JSON.stringify(Object.keys(a).sort()) === JSON.stringify(Object.keys(b).sort());
 for (const r of [fresh, forced, stalled]) if (!same(r.result, standard.result)) problems.push('result shape differs between provers');

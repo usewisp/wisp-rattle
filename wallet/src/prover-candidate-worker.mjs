@@ -6,7 +6,7 @@ import { codeOf } from './prover-policy.mjs';
 const post = message => self.postMessage(message);
 self.addEventListener('message', async ({ data }) => {
   const id = data?.id;
-  try { const timings = {}; const { proof, publicSignals } = await wispProve(data.input, data.keyBasePath, timings); post({ id, proof, publicSignals, workers: timings.workers, proveMs: Math.round(timings.prove) }); }
+  try { const timings = {}; const { proof, publicSignals } = await wispProve(data.input, data.keyBasePath, timings); post({ id, proof, publicSignals, workers: timings.workers, poolFailed: timings.poolFailed, proveMs: Math.round(timings.prove) }); }
   catch (error) { post({ id, code: codeOf(error) }); }
 });
 post({ ready: true });

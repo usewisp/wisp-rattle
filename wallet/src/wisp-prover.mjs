@@ -64,8 +64,11 @@ export function witnessPublics(data, count = N_PUBLIC) {
 }
 
 let loading = null; // one key per process: Promise<{ base, zkey, module, verificationKey }>
+const drop = key => { try { key?.pool?.close(); } catch { /* gone */ } if (key) key.pool = null; };
+function forgetKey(key) { drop(key); if (loading?.base === key?.base) loading = null; }   // the next proof loads and checks everything again
 function load(keyBasePath) {
   if (loading?.base === keyBasePath) return loading.promise;
+  if (loading) loading.promise.then(drop, () => {});   // a different key: the previous pool is closed, never just dereferenced
   const promise = (async () => {
     const [zkey, wasm] = await Promise.all([read(`${keyBasePath}.zkey`, 'key-load'), read(moduleLocation(), 'prover-load')]);
     if (await sha256(wasm) !== PROVER_WASM_SHA256) throw fail('prover-identity');
@@ -75,9 +78,9 @@ function load(keyBasePath) {
     try { if (!globalThis.curve_bn128) globalThis.curve_bn128 = await buildBn128(true); verificationKey = await zKey.exportVerificationKey(zkey); } catch { throw fail('key-export'); }
     if (verificationKey.nPublic !== N_PUBLIC || await sha256(new TextEncoder().encode(stable(verificationKey))) !== APPROVED_VK_SHA256) throw fail('key-identity');
     let module; try { module = await WebAssembly.compile(wasm); } catch { throw fail('prover-compile'); }
-    let pool = null;
-    if (!node && typeof Worker === 'function' && POOL_WORKERS() > 1) { try { pool = await (await import('./rattle/pool.mjs')).createPool(module, zkey, POOL_WORKERS()); } catch { pool = null; } }   // no pool: one instance
-    return { base: keyBasePath, zkey, module, verificationKey, pool };
+    let pool = null, poolFailed = false;
+    if (!node && typeof Worker === 'function' && POOL_WORKERS() > 1) { try { pool = await (await import('./rattle/pool.mjs')).createPool(module, zkey, POOL_WORKERS()); } catch { pool = null; poolFailed = true; } }   // no pool: one instance, and say so
+    return { base: keyBasePath, zkey, module, verificationKey, pool, poolFailed };
   })();
   loading = { base: keyBasePath, promise }; promise.catch(() => { if (loading?.promise === promise) loading = null; });
   return promise;
@@ -88,15 +91,17 @@ export async function wispProve(input, keyBasePath, timings = {}) {
   const key = await load(keyBasePath);
   const t1 = performance.now();
   const witness = { type: 'mem' };
-  let prover, proof, publicSignals, expected, t2;
+  let prover, proof, publicSignals, expected, t2, workers = 1;
   try {
     try { await wtns.calculate(utils.stringifyBigInts(input), `${keyBasePath}.wasm`, witness); } catch { throw fail('witness'); }
     t2 = performance.now();
     expected = witnessPublics(witness.data);
     let out;
     if (key.pool) {
-      try { out = await key.pool.prove(witness.data, blinder(), blinder()); }
-      catch { try { key.pool.close(); } catch { /* gone */ } key.pool = null; loading = null; throw fail('prove'); }   // a failed pool is never reused
+      const pool = key.pool; workers = pool.count;
+      try { out = await pool.prove(witness.data, blinder(), blinder()); }
+      catch { forgetKey(key); throw fail('prove'); }   // a failed pool is never reused
+      if (!pool.alive()) forgetKey(key);                // it could not show its cleanup: it has been terminated; this proof is still checked below
     } else { prover = new Prover(key.module); out = prover.prove(key.zkey, witness.data, blinder(), blinder()); }
     proof = JSON.parse(decoder.decode(out.proof)); publicSignals = JSON.parse(decoder.decode(out.publicSignals));
   } catch (error) { throw error?.code ? error : fail('prove'); }
@@ -105,9 +110,10 @@ export async function wispProve(input, keyBasePath, timings = {}) {
     try { if (prover) new Uint8Array(prover.api.memory.buffer).fill(0); } catch { /* memory already detached */ }
   }
   const t3 = performance.now();
-  if (!Array.isArray(publicSignals) || publicSignals.length !== N_PUBLIC || publicSignals.some((v, i) => v !== expected[i])) throw fail('signals-mismatch');
-  let ok = false; try { ok = await groth16.verify(key.verificationKey, expected, proof); } catch { throw fail('verify-error'); }
-  if (!ok) throw fail('verify-rejected');
-  Object.assign(timings, { load: t1 - t0, witness: t2 - t1, prove: t3 - t2, verify: performance.now() - t3, workers: key.pool ? key.pool.count : 1 });
+  // A wrong answer is never retried in the environment that produced it: the pool and the loaded key go with it.
+  if (!Array.isArray(publicSignals) || publicSignals.length !== N_PUBLIC || publicSignals.some((v, i) => v !== expected[i])) { forgetKey(key); throw fail('signals-mismatch'); }
+  let ok = false; try { ok = await groth16.verify(key.verificationKey, expected, proof); } catch { forgetKey(key); throw fail('verify-error'); }
+  if (!ok) { forgetKey(key); throw fail('verify-rejected'); }
+  Object.assign(timings, { load: t1 - t0, witness: t2 - t1, prove: t3 - t2, verify: performance.now() - t3, workers, poolFailed: !!key.poolFailed });
   return { proof, publicSignals: expected };
 }

@@ -25,7 +25,12 @@ try {
     runs.push(proof.prover); await page.locator('#status').evaluate(e => { e.textContent = ''; });
   }
   const last = runs.at(-1); assert.equal(last.build, expected, 'build flag');
-  if (expected === 'new') { assert.equal(last.candidate, 9, `candidate proofs ${JSON.stringify(last)}`); assert.equal(last.fallback, 0, `fallbacks ${JSON.stringify(last.reasons)}`); }
+  if (expected === 'new') { assert.equal(last.candidate, 9, `candidate proofs ${JSON.stringify(last)}`); assert.equal(last.fallback, 0, `fallbacks ${JSON.stringify(last.reasons)}`);
+    // the pool must really have run: the size it reports is the policy's size for this machine, it did not fall back to one
+    // instance, and the browser started that many stage workers
+    const want = Math.max(1, Math.min(4, await page.evaluate(() => navigator.hardwareConcurrency || 1))), stages = workers.filter(w => /prover-stage-worker/.test(w)).length;
+    assert.equal(last.last?.workers, want, `pool size ${JSON.stringify(last.last)}`); assert.equal(last.last?.poolFailed, false, 'pool fell back to one instance');
+    if (want > 1) assert.ok(stages >= want, `stage workers started: ${stages}, wanted ${want}`); assert.equal(last.state, 'new', 'switch state'); }
   else { assert.equal(last.candidate, 0); assert.equal(last.fallback, 0); }
   assert.deepEqual(external, [], 'requests left the origin'); assert.deepEqual(errors, [], 'page errors');
   console.log(JSON.stringify({ expected, roundTripMs: runs.map(r => r.ms), stats: { candidate: last.candidate, fallback: last.fallback, reasons: last.reasons }, state: last.state, lastProof: last.last, workers: [...new Set(workers.map(w => w.replace(/-[\w-]{8}\.js$/, '')))].slice(0, 12) }));

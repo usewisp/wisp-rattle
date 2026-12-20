@@ -4,7 +4,7 @@
 // simply proves with the SDK's own prover ('sdk-only'). Removal while installation is pending wins.
 import { enableNewProver } from './wisp-prover-dispatch.mjs';
 let supervised = null, state = 'off', generation = 0;
-export const newProverState = () => state;   // 'off' | 'installing' | 'new' | 'sdk-only'
+export const newProverState = () => (state === 'new' && supervised?.state().refusing ? 'retired' : state);   // 'off' | 'installing' | 'new' | 'retired' (struck out or a discrepancy) | 'sdk-only'
 export const newProverLast = () => supervised?.state().last ?? null;   // { workers, proveMs } of the last proof by the new prover
 export async function installNewProver({ withinMs = 10_000 } = {}) {
   if (__WISP_NEW_PROVER__) {
