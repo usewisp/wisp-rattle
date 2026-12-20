@@ -1,0 +1,28 @@
+low % b -> low % 1
+error: `wide` has goals that its tactic doesn't prove
+ --> triggers/src/lib.rt:4:1
+  |
+4 | pub fn wide(x: u128, factor: u32) -> (u128, u64)
+  | ^
+      this-call : ThisCall
+      args : { x : ℕ; factor : ℕ; }
+      ranges : { x : args.x < (2 ^ 128); factor : args.factor < (2 ^ 32); }
+      low : { result : ℕ; is : low.result ≡ (args.x % 18446744073709551616) * args.factor; range : low.result < (2 ^ 128); }
+      high : { result : ℕ; is : high.result ≡ ((args.x / 18446744073709551616) * args.factor) + (low.result / 18446744073709551616); range : high.result < (2 ^ 128); }
+    goal returns, line 10 : ⟦result.0 * 18446744073709551616 + result.1 ≡ x * factor⟧ where x = args.x, factor = args.factor, result = (high.result, low.result % 1)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.triggers.contracts.wide-ensures-as-written {𝓁} record {} known.this-call known.args.x known.args.factor (known.high.result, Prim.Native.Nat.◌%◌ known.low.result 1)`
+      -- at `Prim.Native.Nat.◌*◌ known.args.x known.args.factor` = `1`, `Prim.Native.Nat.◌%◌ known.low.result 1` = `0`, `known.args.x` = `1`, `known.args.factor` = `1`, `known.low.result` = `1`, `known.high.result` = `0`, `Prim.Native.Nat.◌/◌ known.low.result 1` = `1`, `Prim.Native.Nat.◌%◌ known.args.x 18446744073709551616` = `1`,
+      -- `Prim.Native.Nat.◌%◌ known.low.result 18446744073709551616`
+      -- = `1`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌%◌ known.args.x 18446744073709551616) known.args.factor` = `1`
+      -- `Prim.Native.Nat.◌*◌ known.args.factor (Prim.Native.Nat.◌%◌ known.args.x 18446744073709551616)` = `1`, `Prim.Native.Nat.◌/◌ known.args.x 18446744073709551616` = `0`, and 3 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.triggers.crate.needs use wide-returns-goal
+      pub wide-returns {𝓁} : wide-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      wide-returns known = grind_qf
+
+found 1 error

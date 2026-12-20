@@ -1,0 +1,37 @@
+tp < 500 -> tp <= 500
+error: `valid` has goals that its tactic doesn't prove
+   --> triggers/src/lib.rt:155:1
+    |
+155 | pub fn valid(has_tp: bool, tp: u32, has_sl: bool, sl: u16, has_net: bool,
+    | ^
+      this-call : ThisCall
+      args : { has_tp : Bool; tp : ℕ; has_sl : Bool; sl : ℕ; has_net : Bool; net : ℕ; share : ℕ; slip : ℕ; }
+      ranges : { tp : args.tp < (2 ^ 32); sl : args.sl < (2 ^ 16); net : args.net < (2 ^ 64); share : args.share < (2 ^ 16); slip : args.slip < (2 ^ 16); }
+      if-has_tp : { is : args.has_tp ≡ true; }
+      after-if-has_net : { branch :
+      | inl way
+        after-if-has_net-then-has_tp : { branch :
+        | inl way
+          if-has_net : { is : args.has_net ≡ true; }
+        | inr way
+          if-has_net : { is : args.has_net ≡ false; }
+          if-tp-le500 : { is : args.tp ≤ 500; }
+        }
+      | inr way
+        if-has_net : { is : args.has_net ≡ false; }
+        if-tp-le500 : { is : 500 < args.tp; }
+        if-tp-gt1000000 : { is : 1000000 < args.tp; }
+      }
+    goal returns-then-tp-gt1000000, line 166 : ⟦(result ≡ true) ↔ (((has_tp ≡ true) ⊎ (has_net ≡ true) ⊎ (has_sl ≡ true)) × (has_tp ≡ true → (has_net ≡ false) × (500 ≤ tp) × (tp ≤ 1000000)) × (has_sl ≡ true → (500 ≤ sl) × (sl ≤ 9500)) × (has_net ≡ true → (10000000 ≤ net) × (net ≤ 1000000000000000)) × (((has_tp ≡ true) ⊎ (has_net ≡ true)) → ((share ≡ 2500) ⊎ (share ≡ 5000) ⊎ (share ≡ 7500) ⊎ (share ≡ 10000))) × (100 ≤ slip) × (slip ≤ 1000))⟧ where has_tp = args.has_tp, tp = args.tp, has_sl = args.has_sl, sl = args.sl, has_net = args.has_net, net = args.net, share = args.share, slip = args.slip, result = false
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ std.Bool.false std.Bool.true`, at `known.args.slip` = `100`, `known.args.has_tp` = `std.Bool.true`, `known.args.tp` = `500`, `known.args.share` = `2500`, `known.args.has_net` = `std.Bool.false`, `known.args.has_sl` = `std.Bool.false`, `known.args.sl` = `0`, `known.args.net` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.triggers.crate.needs use valid-returns-then-tp-gt1000000-goal
+      pub valid-returns-then-tp-gt1000000 {𝓁} : valid-returns-then-tp-gt1000000-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      valid-returns-then-tp-gt1000000 known = grind_qf
+
+found 1 error

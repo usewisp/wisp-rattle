@@ -1,0 +1,40 @@
+>= target -> > target
+error: `net_hint` has goals that its tactic doesn't prove
+  --> triggers/src/lib.rt:30:1
+   |
+30 | pub fn net_hint(v: u64, tokens: u64, share: u16, target: u64) -> bool
+   | ^
+      this-call : ThisCall
+      args : { v : ℕ; tokens : ℕ; share : ℕ; target : ℕ; }
+      ranges : { v : args.v < (2 ^ 64); tokens : args.tokens < (2 ^ 64); share : args.share < (2 ^ 16); target : args.target < (2 ^ 64); }
+      if-tokens-gt0 : { is : 0 < args.tokens; }
+      -- no longer known: if-tokens-gt0
+      after-if-tokens-gt0 : { value : Bool; branch :
+      | inl way
+        if-tokens-gt0 : { is : 0 < args.tokens; }
+        if-v-target : { is : (args.target * 10000) < (args.v * args.share); }
+        value-is : after-if-tokens-gt0.value ≡ true
+      | inr way
+        not-then-tokens-gt0 : { branch :
+        | inl way
+          if-tokens-gt0 : { is : args.tokens ≤ 0; }
+        | inr way
+          if-tokens-gt0 : { is : 0 < args.tokens; }
+          if-v-target : { is : (args.v * args.share) ≤ (args.target * 10000); }
+        }
+        value-is : after-if-tokens-gt0.value ≡ false
+      }
+    goal returns, line 33 : ⟦(result ≡ true) ↔ ((0 < tokens) × (target * 10000 ≤ v * share))⟧ where v = args.v, tokens = args.tokens, share = args.share, target = args.target, result = after-if-tokens-gt0.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.after-if-tokens-gt0.value std.Bool.true`, at `known.after-if-tokens-gt0.value` = `std.Bool.false`
+      -- `known.args.tokens` = `1`, `known.args.v` = `0`, `known.args.share` = `0`, `known.args.target` = `0`, `Prim.Native.Nat.◌*◌ known.args.v known.args.share` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.triggers.crate.needs use net_hint-returns-goal
+      pub net_hint-returns {𝓁} : net_hint-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      net_hint-returns known = grind_qf
+
+found 1 error

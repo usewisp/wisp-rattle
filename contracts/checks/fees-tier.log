@@ -1,0 +1,72 @@
+locked >= 250  -> locked > 250 
+error: `tier` has goals that its tactic doesn't prove
+  --> fees/src/lib.rt:45:1
+   |
+45 | pub fn tier(held: u64, locked: u64) -> u16
+   | ^
+      this-call : ThisCall
+      args : { held : ℕ; locked : ℕ; }
+      ranges : { held : args.held < (2 ^ 64); locked : args.locked < (2 ^ 64); }
+      if-locked-ge10000 : { value : ℕ; branch :
+      | inl way
+        if-locked-ge10000 : { is : 10000 ≤ args.locked; }
+        value-is : if-locked-ge10000.value ≡ 10
+      | inr way
+        if-locked-ge10000 : { is : args.locked < 10000; }
+        if-locked-ge2500 : { value : ℕ; branch :
+        | inl way
+          if-locked-ge2500 : { is : 2500 ≤ args.locked; }
+          value-is : if-locked-ge2500.value ≡ 15
+        | inr way
+          if-locked-ge2500 : { is : args.locked < 2500; }
+          after-if-locked-gt250 : { value : ℕ; branch :
+          | inl way
+            after-if-locked-gt250-else-locked-ge2500 : { branch :
+            | inl way
+              if-locked-gt250 : { is : 250 < args.locked; }
+            | inr way
+              if-locked-gt250 : { is : args.locked ≤ 250; }
+              if-held-ge10000 : { is : 10000 ≤ args.held; }
+            }
+            value-is : after-if-locked-gt250.value ≡ 25
+          | inr way
+            if-locked-gt250 : { is : args.locked ≤ 250; }
+            if-held-ge10000 : { is : args.held < 10000; }
+            if-held-ge2500 : { value : ℕ; branch :
+            | inl way
+              if-held-ge2500 : { is : 2500 ≤ args.held; }
+              value-is : if-held-ge2500.value ≡ 30
+            | inr way
+              if-held-ge2500 : { is : args.held < 2500; }
+              if-held-ge250 : { value : ℕ; branch :
+              | inl way
+                if-held-ge250 : { is : 250 ≤ args.held; }
+                value-is : if-held-ge250.value ≡ 40
+              | inr way
+                if-held-ge250 : { is : args.held < 250; }
+                value-is : if-held-ge250.value ≡ 50
+              }
+              ranges-if-held-ge250 : { value : if-held-ge250.value < (2 ^ 16); }
+              value-is : if-held-ge2500.value ≡ if-held-ge250.value
+            }
+            ranges-if-held-ge2500 : { value : if-held-ge2500.value < (2 ^ 16); }
+            value-is : after-if-locked-gt250.value ≡ if-held-ge2500.value
+          }
+          ranges-after-if-locked-gt250 : { value : after-if-locked-gt250.value < (2 ^ 16); }
+          value-is : if-locked-ge2500.value ≡ after-if-locked-gt250.value
+        }
+        ranges-if-locked-ge2500 : { value : if-locked-ge2500.value < (2 ^ 16); }
+        value-is : if-locked-ge10000.value ≡ if-locked-ge2500.value
+      }
+      ranges-if-locked-ge10000 : { value : if-locked-ge10000.value < (2 ^ 16); }
+    goal returns, line 53 : ⟦(result ≡ specs.rate held locked) × (result ≤ 50)⟧ where held = args.held, locked = args.locked, result = if-locked-ge10000.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use tier-returns-goal
+      pub tier-returns {𝓁} : tier-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      tier-returns known = grind_qf
+
+found 1 error

@@ -553,3 +553,86 @@ Fq2 inversion passed the [G1](checks/gap-batch.log) and [tower](checks/gap-tower
 [Live G1 batch round](checks/gap-buckets.log) passed. [denominator](checks/g1-denominator.log) marks skipped slots, [complete](checks/g1-complete.log) uses the individual inverse to recover the affine sum, and [batch_add](checks/g1-batch_add.log) proves all N pairs at once by applying batch to the denominator array. The links record rejected changes. Replay with `tools/check-batch`. The [window driver](buckets/src/main.rt) has no functional IO or scheduling contract.
 
 [Combined verification](checks/all-gaps.log) passed all 25 targets. This section links 78 distinct rejected mutations. The stream drivers for pairing and bucket rounds use Rust dialect IO without functional claims. The checked libraries and sample use total contracts. See [build and replay instructions](BUILDING.md#prover-and-verifier-extensions).
+
+## Wallet arithmetic
+
+[Combined build](checks/money-build.log) and [replay commands](BUILDING.md#wallet-arithmetic). Each row covers the total Rattle function on its stated types and preconditions. Each link records a separate false variant and the checker diagnostic. [Findings](FINDINGS.md) gives the input representations and the outstanding JavaScript cases. A zero refusal sentinel is distinct from a valid positive amount. All rates are per 10,000 unless specified.
+
+### [fees](fees/src/lib.rt)
+
+| Function | Contract | Status | Command | Mutation |
+|---|---|---|---|---|
+| `withdrawal` | Negative safe external amount, nonnegative safe fee, and priority price from zero through 200,000 | proved | `CRATE=fees tools/trial withdrawal` | [Rejected](checks/fees-withdrawal.log) `price <= 200_000 -> price < 200_000` |
+| `band` | Accept 1, 25 and 50, plus 10, 15, 30 and 40 for tiers or historic settlement | proved | `CRATE=fees tools/trial band` | [Rejected](checks/fees-band.log) `bps == 50 -> bps == 51` |
+| `basis` | Only a positive safe basis and a payer distinct from both recipients | proved | `CRATE=fees tools/trial basis` | [Rejected](checks/fees-basis.log) `value > 0 -> value > 1` |
+| `charge` | Floor of amount times bps divided by 10,000, at most the amount through 100% | proved | `CRATE=fees tools/trial charge` | [Rejected](checks/fees-charge.log) `/ 10_000 -> / 10_001` |
+| `split` | Buyback gets 30% rounded down, and treasury plus buyback is exactly the fee | proved | `CRATE=fees tools/trial split` | [Rejected](checks/fees-split.log) `u128 * 30 / -> u128 * 29 /` |
+| `transfers` | Treasury first, buyback second only when positive, with the exact split of the total | proved | `CRATE=fees tools/trial transfers` | [Rejected](checks/fees-transfers.log) `b == 0 -> b == 1` |
+| `capacity` | A safe balance plus this share must cover positive safe rent | proved | `CRATE=fees tools/trial capacity` | [Rejected](checks/fees-capacity.log) `>= minimum as -> > minimum as` |
+| `tier` | Lowest rate at the inclusive held and locked USD thresholds, never above 50 | proved | `CRATE=fees tools/trial tier` | [Rejected](checks/fees-tier.log) `locked >= 250  -> locked > 250` |
+| `upgrade` | Increasing either or both holdings cannot raise the tier rate | proved | `CRATE=fees tools/trial upgrade` | [Rejected](checks/fees-upgrade.log) `tier(more_h, more_l) -> tier(h, more_l)` |
+| `choice` | Promo before expiry, otherwise the lower of tier and the applicable 30-day invite rate | proved | `CRATE=fees tools/trial choice` | [Rejected](checks/fees-choice.log) `now < 1_795 -> now <= 1_795` |
+| `vest` | Exact escrow total and unlocked amount through the cliff and capped whole periods, never above total | proved | `CRATE=fees tools/trial vest` | [Rejected](checks/fees-vest.log) `now < cliff -> now <= cliff` |
+| `locked` | Remaining after the greater of claimed and unlocked, floored at zero and capped by the vault | proved | `CRATE=fees tools/trial locked` | [Rejected](checks/fees-locked.log) `left as u64 -> 0` |
+| `eligible` | Positive locked balance, safe positive creation, at most one hour early, start by cliff, cliff at least 90 days after creation | proved | `CRATE=fees tools/trial eligible` | [Rejected](checks/fees-eligible.log) `3_600 -> 3_599` |
+| `change` | Exact next cliff or period boundary strictly in the future, zero if none | proved | `CRATE=fees tools/trial change` | [Rejected](checks/fees-change.log) `if now < cliff -> if now <= cliff` |
+| `budget` | Floor of total × 10,000 / (10,000 + bps), with input plus rounded fee within total | proved | `CRATE=fees tools/trial budget` | [Rejected](checks/fees-budget.log) `* 10_000 -> * 9_999` |
+| `sized` | After reserves, speed, rent and extra rent, the capped size fits including its fee, or fails below a million | proved | `CRATE=fees tools/trial sized` | [Rejected](checks/fees-sized.log) `5_250_000u128 -> 5_250_001u128` |
+| `priority` | Smallest lamport charge covering units times micro-lamport price | proved | `CRATE=fees tools/trial priority` | [Rejected](checks/fees-priority.log) `999_999 -> 999_998` |
+| `speed` | Clip the estimate or fallback 1 to preset and remaining room, refuse when even 1 cannot fit | proved | `CRATE=fees tools/trial speed` | [Rejected](checks/fees-speed.log) `45_000_000_000 -> 44_000_000_000` |
+| `compute` | Direct limit is ceiling of 6/5 of units through 400,000, zero for missing or excessive use | proved | `CRATE=fees tools/trial compute` | [Rejected](checks/fees-compute.log) `(units * 6 + 4 -> (units * 6 + 3` |
+| `debit` | Direct maximum includes buy input only on buys, fee on input or sell minimum, rent, tip and the greater network ceiling | proved | `CRATE=fees tools/trial debit` | [Rejected](checks/fees-debit.log) `5_000u128 -> 5_001u128` |
+| `routed` | Exact maximum debit and nonnegative post-swap balance floor, counting intermediate rent | proved | `CRATE=fees tools/trial routed` | [Rejected](checks/fees-routed.log) `2_750_000 -> 2_750_001` |
+| `reviewed` | Safe gross and independent ceilings of 3,500,000 billionths and 6,000,000 lamports | proved | `CRATE=fees tools/trial reviewed` | [Rejected](checks/fees-reviewed.log) `rate <= 3_500_000 -> rate < 3_500_000` |
+| `provider` | Rent plus floor of gross times rate in billionths | proved | `CRATE=fees tools/trial provider` | [Rejected](checks/fees-provider.log) `+ rent as u64 -> + 0` |
+| `gross` | Closed-form least gross delivering exactly the positive need, with its predecessor insufficient | proved | `CRATE=fees tools/trial gross` | [Rejected](checks/fees-gross.log) `(q + 1) as u64 -> (q + 2) as u64` |
+| `needed` | Pay the debt or one above the pool minimum, whichever is greater | proved | `CRATE=fees tools/trial needed` | [Rejected](checks/fees-needed.log) `owed > least -> owed >= least` |
+| `quote` | Exact gross or refusal by desired amount, safe combined capacity and fee ceiling before the SDK veto | proved | `CRATE=fees tools/trial quote` | [Rejected](checks/fees-quote.log) `size - desired > ceiling -> size - desired >= ceiling` |
+
+### [triggers](triggers/src/lib.rt)
+
+| Function | Contract | Status | Command | Mutation |
+|---|---|---|---|---|
+| `valid` | At least one exit, only one TP type, exact share menu and inclusive gain, loss, SOL and slippage bounds | proved | `CRATE=triggers tools/trial valid` | [Rejected](checks/triggers-valid.log) `tp < 500 -> tp <= 500` |
+| `wide` | Two limbs represent the exact product of a 128-bit number and a 32-bit factor | proved | `CRATE=triggers tools/trial wide` | [Rejected](checks/triggers-wide.log) `low % b -> low % 1` |
+| `exits` | Positive token count and inclusive entry-relative TP and SL comparisons, mutually exclusive at positive cost | proved | `CRATE=triggers tools/trial exits` | [Rejected](checks/triggers-exits.log) `b >= d -> b > d` |
+| `net_hint` | Quote hint only for positive token count and display value times share reaching the SOL target | proved | `CRATE=triggers tools/trial net_hint` | [Rejected](checks/triggers-net_hint.log) `>= target -> > target` |
+| `net` | Exact worst-case debit including venue, intermediate, speed and network costs, with target met exactly when covered | proved | `CRATE=triggers tools/trial net` | [Rejected](checks/triggers-net.log) `+ 250_000 -> + 250_001` |
+| `pick` | Stop wins any overlap, otherwise take-profit wins a hit, otherwise neither | proved | `CRATE=triggers tools/trial pick` | [Rejected](checks/triggers-pick.log) `if stop -> if take` |
+| `hit` | Positive inputs and outputs meet an inclusive below or above ratio by cross multiplication | proved | `CRATE=triggers tools/trial hit` | [Rejected](checks/triggers-hit.log) `a <= b -> a < b` |
+| `divisor` | Positive greatest common divisor for a positive first argument | proved | `CRATE=triggers tools/trial divisor` | [Rejected](checks/triggers-divisor.log) `{ a } else -> { 1 } else` |
+| `cap` | Below keeps the ratio, above returns the exact reduced ratio raised by slippage | proved | `CRATE=triggers tools/trial cap` | [Rejected](checks/triggers-cap.log) `10_000 + slip -> 10_001 + slip` |
+| `moved` | Reduced price from the initial quote times the signed move factor | proved | `CRATE=triggers tools/trial moved` | [Rejected](checks/triggers-moved.log) `* 10_000 -> * 10_001` |
+| `floor` | Least positive output meeting the cap, with one unit less insufficient | proved | `CRATE=triggers tools/trial floor` | [Rejected](checks/triggers-floor.log) `l as u128 - 1 -> l as u128 - 0` |
+| `approved` | Exact budget and submitted floor, minimum at least the floor | proved | `CRATE=triggers tools/trial approved` | [Rejected](checks/triggers-approved.log) `minimum >= floor -> minimum > floor` |
+| `market` | Reduced cents × 10¹³ over micro-dollar SOL price times raw supply | proved | `CRATE=triggers tools/trial market` | [Rejected](checks/triggers-market.log) `10_000_000_000_000 -> 10_000_000_000_001` |
+| `cents` | Inverse display in cents rounded to nearest, halves up, for 32-bit micro-price and 64-bit supply | proved | `CRATE=triggers tools/trial cents` | [Rejected](checks/triggers-cents.log) `lo * m + d / 2 -> lo * m + d / 3` |
+
+### [amounts](amounts/src/lib.rt)
+
+| Function | Contract | Status | Command | Mutation |
+|---|---|---|---|---|
+| `minimum` | Floor of quote times retained bps, never above quote, zero denotes refusal | proved | `CRATE=amounts tools/trial minimum` | [Rejected](checks/amounts-minimum.log) `slip > 1_000 -> slip >= 1_000` |
+| `limited` | Raise the slippage result to the floor, reject over-quote floors or excess slippage | proved | `CRATE=amounts tools/trial limited` | [Rejected](checks/amounts-limited.log) `limit > quote -> limit >= quote` |
+| `within` | Largest allowed route slippage still meeting the floor, 1001 for a miss | proved | `CRATE=amounts tools/trial within` | [Rejected](checks/amounts-within.log) `limit > quote -> limit >= quote` |
+| `sale` | Floor of held units times share, at most the holding, reject zero at the caller | proved | `CRATE=amounts tools/trial sale` | [Rejected](checks/amounts-sale.log) `/ 10_000 -> / 10_001` |
+| `scale` | Exact floor of a units conversion with a positive denominator, in either direction | proved | `CRATE=amounts tools/trial scale` | [Rejected](checks/amounts-scale.log) `scaled ->     q` |
+| `precision` | After splitting valid digit fields, check nonzero, lengths and decimal policy | proved | `CRATE=amounts tools/trial precision` | [Rejected](checks/amounts-precision.log) `whole <= 20 -> whole < 20` |
+| `parse` | Whole plus padded fractional units combine exactly and recover both parts | proved | `CRATE=amounts tools/trial parse` | [Rejected](checks/amounts-parse.log) `+ fraction as u128 -> + 0` |
+| `format` | Quotient and remainder are exact and recombine to the input | proved | `CRATE=amounts tools/trial format` | [Rejected](checks/amounts-format.log) `raw % unit as u128 -> raw % 1u128` |
+| `trade` | Only positive amounts through safe SOL or unsigned 64-bit token maximum | proved | `CRATE=amounts tools/trial trade` | [Rejected](checks/amounts-trade.log) `raw > 0 -> raw > 1` |
+| `display` | Truncate at the display cut or round up to the least covering amount | proved | `CRATE=amounts tools/trial display` | [Rejected](checks/amounts-display.log) `q + 1 -> q + 0` |
+| `lamports` | Exact nine-place amount, zero for zero or above the safe maximum | proved | `CRATE=amounts tools/trial lamports` | [Rejected](checks/amounts-lamports.log) `raw < 9_007 -> raw <= 9_007` |
+
+### [schedule](schedule/src/lib.rt)
+
+| Function | Contract | Status | Command | Mutation |
+|---|---|---|---|---|
+| `terms` | Distinct-mint count, mode, five cadences, 2–30 rounds, two per token minimum and positive 20-digit input of at least 0.01 SOL | proved | `CRATE=schedule tools/trial terms` | [Rejected](checks/schedule-terms.log) `count <= 30 -> count < 30` |
+| `rounds` | Earlier legs receive the extra rounds, each has at least two, and prefix counts reach exactly the requested count | proved | `CRATE=schedule tools/trial rounds` | [Rejected](checks/schedule-rounds.log) `i < count % -> i <= count %` |
+| `leg` | Exact deposit, fee floor and 30 million reserve, prefix costs telescope to count times each, first leg is largest | proved | `CRATE=schedule tools/trial leg` | [Rejected](checks/schedule-leg.log) `30_000_000 -> 30_000_001` |
+| `cap` | Gross private funding cap equals one rung per mint | proved | `CRATE=schedule tools/trial cap` | [Rejected](checks/schedule-cap.log) `* k as u128 -> * 1` |
+| `fits` | Largest leg with fee and reserve fits, implying total buy input at most the combined net funding | proved | `CRATE=schedule tools/trial fits` | [Rejected](checks/schedule-fits.log) `required <= net -> required < net` |
+| `timing` | Offset, interval and round time agree with the interleaved schedule | proved | `CRATE=schedule tools/trial timing` | [Rejected](checks/schedule-timing.log) `j as u64 * step -> i as u64 * step` |
+| `deadline` | Half-interval setup grace with a 15-minute minimum, explicit first fill only beyond 60 seconds | proved | `CRATE=schedule tools/trial deadline` | [Rejected](checks/schedule-deadline.log) `begin > now -> begin >= now` |
+

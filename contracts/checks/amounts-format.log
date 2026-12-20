@@ -1,0 +1,25 @@
+raw % unit as u128 -> raw % 1u128
+error: `format` has goals that its tactic doesn't prove
+  --> amounts/src/lib.rt:81:1
+   |
+81 | pub fn format(raw: u128, unit: u64) -> (u128,u64)
+   | ^
+      this-call : ThisCall
+      args : { raw : ℕ; unit : ℕ; }
+      requires : ⟦0 < unit⟧ where unit = args.unit
+      ranges : { raw : args.raw < (2 ^ 128); unit : args.unit < (2 ^ 64); }
+    goal returns, line 87 : ⟦(result.0 ≡ raw / unit) × (result.1 ≡ raw % unit) × (result.0 * unit + result.1 ≡ raw) × (result.1 < unit)⟧ where raw = args.raw, unit = args.unit, result = (args.raw / args.unit, args.raw % 1)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Prim.Native.Nat.◌%◌ known.args.raw 1) (Prim.Native.Nat.◌%◌ known.args.raw known.args.unit)`
+      -- at `Prim.Native.Nat.◌%◌ known.args.raw known.args.unit` = `1`, `Prim.Native.Nat.◌%◌ known.args.raw 1` = `0`, `known.args.raw` = `1`, `known.args.unit` = `2`, `Prim.Native.Nat.◌/◌ known.args.raw 1` = `1`, `Prim.Native.Nat.◌/◌ known.args.raw known.args.unit` = `0`, `Prim.Native.Nat.◌*◌ known.args.unit (Prim.Native.Nat.◌/◌ known.args.raw known.args.unit)`
+      -- = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.amounts.crate.needs use format-returns-goal
+      pub format-returns {𝓁} : format-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      format-returns known = grind_qf
+
+found 1 error

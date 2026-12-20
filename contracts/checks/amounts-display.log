@@ -1,0 +1,46 @@
+q + 1 -> q + 0
+error: `display` has goals that its tactic doesn't prove
+  --> amounts/src/lib.rt:86:1
+   |
+86 | pub fn display(raw: u128, cut: u64, up: bool) -> u128
+   | ^
+      this-call : ThisCall
+      args : { raw : ℕ; cut : ℕ; up : Bool; }
+      requires : ⟦0 < cut⟧ where cut = args.cut
+      ranges : { raw : args.raw < (2 ^ 128); cut : args.cut < (2 ^ 64); }
+      q : { result : ℕ; is : q.result ≡ args.raw / args.cut; range : q.result < (2 ^ 128); }
+      if-up : { is : args.up ≡ true; }
+      if-raw-ne0 : { is : ¬ (args.raw % args.cut ≡ 0); }
+      -- no longer known: if-up, if-raw-ne0
+      after-if-up : { value : ℕ; branch :
+      | inl way
+        if-up : { is : args.up ≡ true; }
+        if-raw-ne0 : { is : ¬ (args.raw % args.cut ≡ 0); }
+        value-is : after-if-up.value ≡ q.result + 0
+      | inr way
+        not-then-up : { branch :
+        | inl way
+          if-up : { is : args.up ≡ false; }
+        | inr way
+          if-up : { is : args.up ≡ true; }
+          if-raw-ne0 : { is : args.raw % args.cut ≡ 0; }
+        }
+        value-is : after-if-up.value ≡ q.result
+      }
+      ranges-after-if-up : { value : after-if-up.value < (2 ^ 128); }
+    goal returns, line 93 : ⟦(up ≡ false → result ≡ raw / cut) × (up ≡ true → (raw ≤ result * cut) × (result * cut < raw + cut))⟧ where raw = args.raw, cut = args.cut, up = args.up, result = after-if-up.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ known.args.raw (Prim.Native.Nat.◌*◌ known.after-if-up.value known.args.cut)`
+      -- at `Prim.Native.Nat.◌*◌ known.after-if-up.value known.args.cut` = `0`, `known.args.raw` = `1`, `known.args.cut` = `2`, `known.after-if-up.value` = `0`, `known.args.up` = `std.Bool.true`
+      -- `Prim.Native.Nat.◌%◌ known.args.raw known.args.cut` = `1`, `Prim.Native.Nat.◌/◌ known.args.raw known.args.cut` = `0`, `Prim.Native.Nat.◌*◌ known.args.cut (Prim.Native.Nat.◌/◌ known.args.raw known.args.cut)`
+      -- = `0`, `known.q.result` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.amounts.crate.needs use display-returns-goal
+      pub display-returns {𝓁} : display-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      display-returns known = grind_qf
+
+found 1 error

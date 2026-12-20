@@ -1,0 +1,38 @@
+owed > least -> owed >= least
+error: `needed` has goals that its tactic doesn't prove
+  --> fees/src/lib.rt:91:1
+   |
+91 | pub fn needed(owed: u64, least: u64) -> u128
+   | ^
+      this-call : ThisCall
+      args : { owed : ℕ; least : ℕ; }
+      ranges : { owed : args.owed < (2 ^ 64); least : args.least < (2 ^ 64); }
+      if-owed-least : { is : args.least ≤ args.owed; }
+      -- no longer known: if-owed-least
+      if-owed-least : { is : args.owed < args.least; }
+      -- no longer known: if-owed-least
+      if-owed-least : { value : ℕ; branch :
+      | inl way
+        if-owed-least : { is : args.least ≤ args.owed; }
+        value-is : if-owed-least.value ≡ args.owed
+      | inr way
+        if-owed-least : { is : args.owed < args.least; }
+        value-is : if-owed-least.value ≡ args.least + 1
+      }
+      ranges-if-owed-least : { value : if-owed-least.value < (2 ^ 128); }
+    goal returns, line 94 : ⟦(result ≡ cond (ltb least owed) owed (least + 1)) × (owed ≤ result) × (least < result)⟧ where owed = args.owed, least = args.least, result = if-owed-least.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.if-owed-least.value (std.Bool.cond (native.Bool.ltb known.args.least known.args.owed) known.args.owed (Prim.Native.Nat.◌+◌ known.args.least 1))`
+      -- at `std.Bool.cond (native.Bool.ltb known.args.least known.args.owed) known.args.owed (Prim.Native.Nat.◌+◌ known.args.least 1)` = `1`, `known.if-owed-least.value` = `0`
+      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.least) known.args.owed` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.least known.args.owed` = `std.Bool.false`, `known.args.least`
+      -- = `0`, `known.args.owed` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use needed-returns-goal
+      pub needed-returns {𝓁} : needed-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      needed-returns known = grind_qf
+
+found 1 error

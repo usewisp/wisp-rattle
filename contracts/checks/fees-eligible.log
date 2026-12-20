@@ -1,0 +1,63 @@
+3_600 -> 3_599
+error: `eligible` has goals that its tactic doesn't prove
+   --> fees/src/lib.rt:160:1
+    |
+160 | pub fn eligible(start: u64, cliff: u64, created: u64, balance: u64) -> bool
+    | ^
+      this-call : ThisCall
+      args : { start : ℕ; cliff : ℕ; created : ℕ; balance : ℕ; }
+      ranges : { start : args.start < (2 ^ 64); cliff : args.cliff < (2 ^ 64); created : args.created < (2 ^ 64); balance : args.balance < (2 ^ 64); }
+      if-created-gt0 : { is : 0 < args.created; }
+      if-created-lt9007199254740992 : { is : args.created < 9007199254740992; }
+      if-start-cliff : { is : args.start ≤ args.cliff; }
+      if-start-created : { is : args.created ≤ (args.start + 3599); }
+      -- no longer known: if-created-gt0, if-created-lt9007199254740992, if-start-cliff, if-start-created
+      after-if-created-gt0 : { value : Bool; branch :
+      | inl way
+        if-created-gt0 : { is : 0 < args.created; }
+        if-created-lt9007199254740992 : { is : args.created < 9007199254740992; }
+        if-start-cliff : { is : args.start ≤ args.cliff; }
+        if-start-created : { is : args.created ≤ (args.start + 3599); }
+        if-created-cliff : { is : (args.created + 7776000) ≤ args.cliff; }
+        if-balance-gt0 : { is : 0 < args.balance; }
+        value-is : after-if-created-gt0.value ≡ true
+      | inr way
+        not-then-created-gt0 : { branch :
+        | inl way
+          if-created-gt0 : { is : args.created ≤ 0; }
+        | inr (inl way)
+          if-created-gt0 : { is : 0 < args.created; }
+          if-created-lt9007199254740992 : { is : 9007199254740992 ≤ args.created; }
+        | inr (inr (inl way))
+          -- as in the way before, through if-created-gt0
+          if-created-lt9007199254740992 : { is : args.created < 9007199254740992; }
+          if-start-cliff : { is : args.cliff < args.start; }
+        | inr (inr (inr (inl way)))
+          -- as in the way before, through if-created-lt9007199254740992
+          if-start-cliff : { is : args.start ≤ args.cliff; }
+          if-start-created : { is : (args.start + 3599) < args.created; }
+        | inr (inr (inr (inr (inl way))))
+          -- as in the way before, through if-start-cliff
+          if-start-created : { is : args.created ≤ (args.start + 3599); }
+          if-created-cliff : { is : args.cliff < (args.created + 7776000); }
+        | inr (inr (inr (inr (inr way))))
+          -- as in the way before, through if-start-created
+          if-created-cliff : { is : (args.created + 7776000) ≤ args.cliff; }
+          if-balance-gt0 : { is : args.balance ≤ 0; }
+        }
+        value-is : after-if-created-gt0.value ≡ false
+      }
+    goal returns, line 166 : ⟦(result ≡ true) ↔ ((0 < created) × (created < 2 ^ 53) × (start ≤ cliff) × (created ≤ start + 3600) × (created + 7776000 ≤ cliff) × (0 < balance))⟧ where start = args.start, cliff = args.cliff, created = args.created, balance = args.balance, result = after-if-created-gt0.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.after-if-created-gt0.value std.Bool.true`, at `known.after-if-created-gt0.value` = `std.Bool.false`
+      -- `known.args.created` = `3600`, `known.args.cliff` = `7779600`, `known.args.balance` = `1`, `known.args.start` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use eligible-returns-goal
+      pub eligible-returns {𝓁} : eligible-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      eligible-returns known = grind_qf
+
+found 1 error

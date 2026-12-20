@@ -1,0 +1,8 @@
+from Prim.Native.Nat use ℕ, ◌/◌, ◌^◌, ◌%◌
+from Prim.Native.Nat use ◌-◌, ◌+◌, ◌*◌, suc, zero
+from std.Bool use Bool, cond
+from native.Bool use ltb, eqb
+
+-- Total rounds assigned to legs [0, i).
+abbrev pub prefix : ℕ → ℕ → ℕ → ℕ
+prefix n k i = i * (n / k) + cond (ltb i (n % k)) i (n % k)

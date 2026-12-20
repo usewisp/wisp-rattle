@@ -1,0 +1,21 @@
+/ 10_000 -> / 10_001
+error: `charge` has goals that its tactic doesn't prove
+  --> fees/src/lib.rt:13:1
+   |
+13 | pub fn charge(amount: u64, bps: u16) -> u64
+   | ^
+      this-call : ThisCall
+      args : { amount : ℕ; bps : ℕ; }
+      requires : ⟦bps ≤ 10000⟧ where bps = args.bps
+      ranges : { amount : args.amount < (2 ^ 64); bps : args.bps < (2 ^ 16); }
+    goal returns, line 17 : ⟦(result ≡ amount * bps / 10000) × (result ≤ amount)⟧ where amount = args.amount, bps = args.bps, result = (args.amount * args.bps) / 10001
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use charge-returns-goal
+      pub charge-returns {𝓁} : charge-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      charge-returns known = grind_qf
+
+found 1 error

@@ -1,0 +1,100 @@
+bps == 50 -> bps == 51
+error: `band` has goals that its tactic doesn't prove
+ --> fees/src/lib.rt:3:1
+  |
+3 | pub fn band(bps: u16, tiers: bool, historic: bool) -> bool
+  | ^
+      this-call : ThisCall
+      args : { bps : ℕ; tiers : Bool; historic : Bool; }
+      ranges : { bps : args.bps < (2 ^ 16); }
+      after-if-bps-eq51 : { value : Bool; branch :
+      | inl way
+        after-if-bps-eq51-2 : { branch :
+        | inl way
+          after-if-bps-eq51-3 : { branch :
+          | inl way
+            after-if-bps-eq51-4 : { branch :
+            | inl way
+              if-bps-eq51 : { is : args.bps ≡ 51; }
+            | inr way
+              if-bps-eq51 : { is : ¬ (args.bps ≡ 51); }
+              if-bps-eq25 : { is : args.bps ≡ 25; }
+            }
+          | inr way
+            if-bps-eq51 : { is : ¬ (args.bps ≡ 51); }
+            if-bps-eq25 : { is : ¬ (args.bps ≡ 25); }
+            if-bps-eq1 : { is : args.bps ≡ 1; }
+          }
+        | inr way
+          if-bps-eq51 : { is : ¬ (args.bps ≡ 51); }
+          if-bps-eq25 : { is : ¬ (args.bps ≡ 25); }
+          if-bps-eq1 : { is : ¬ (args.bps ≡ 1); }
+          after-if-tiers : { branch :
+          | inl way
+            if-tiers : { is : args.tiers ≡ true; }
+          | inr way
+            if-tiers : { is : args.tiers ≡ false; }
+            if-historic : { is : args.historic ≡ true; }
+          }
+          after-if-bps-eq10 : { branch :
+          | inl way
+            after-if-bps-eq10-then-historic : { branch :
+            | inl way
+              after-if-bps-eq10-then-historic-2 : { branch :
+              | inl way
+                if-bps-eq10 : { is : args.bps ≡ 10; }
+              | inr way
+                if-bps-eq10 : { is : ¬ (args.bps ≡ 10); }
+                if-bps-eq15 : { is : args.bps ≡ 15; }
+              }
+            | inr way
+              if-bps-eq10 : { is : ¬ (args.bps ≡ 10); }
+              if-bps-eq15 : { is : ¬ (args.bps ≡ 15); }
+              if-bps-eq30 : { is : args.bps ≡ 30; }
+            }
+          | inr way
+            if-bps-eq10 : { is : ¬ (args.bps ≡ 10); }
+            if-bps-eq15 : { is : ¬ (args.bps ≡ 15); }
+            if-bps-eq30 : { is : ¬ (args.bps ≡ 30); }
+            if-bps-eq40 : { is : args.bps ≡ 40; }
+          }
+        }
+        value-is : after-if-bps-eq51.value ≡ true
+      | inr way
+        if-bps-eq51 : { is : ¬ (args.bps ≡ 51); }
+        if-bps-eq25 : { is : ¬ (args.bps ≡ 25); }
+        if-bps-eq1 : { is : ¬ (args.bps ≡ 1); }
+        not-then-historic : { branch :
+        | inl way
+          if-tiers : { is : args.tiers ≡ false; }
+          if-historic : { is : args.historic ≡ false; }
+        | inr way
+          after-if-tiers : { branch :
+          | inl way
+            if-tiers : { is : args.tiers ≡ true; }
+          | inr way
+            if-tiers : { is : args.tiers ≡ false; }
+            if-historic : { is : args.historic ≡ true; }
+          }
+          if-bps-eq10 : { is : ¬ (args.bps ≡ 10); }
+          if-bps-eq15 : { is : ¬ (args.bps ≡ 15); }
+          if-bps-eq30 : { is : ¬ (args.bps ≡ 30); }
+          if-bps-eq40 : { is : ¬ (args.bps ≡ 40); }
+        }
+        value-is : after-if-bps-eq51.value ≡ false
+      }
+    goal returns, line 9 : ⟦(result ≡ true) ↔ ((bps ≡ 50) ⊎ (bps ≡ 25) ⊎ (bps ≡ 1) ⊎ (((tiers ≡ true) ⊎ (historic ≡ true)) × ((bps ≡ 10) ⊎ (bps ≡ 15) ⊎ (bps ≡ 30) ⊎ (bps ≡ 40))))⟧ where bps = args.bps, tiers = args.tiers, historic = args.historic, result = after-if-bps-eq51.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Logic.◌⊎◌ (std.Path.◌≡◌ known.args.bps 50) (std.Logic.◌⊎◌ (std.Path.◌≡◌ known.args.bps 25) (std.Logic.◌⊎◌ (std.Path.◌≡◌ known.args.bps 1) (std.Logic.◌⊎◌ (std.Path.◌≡◌ known.args.tiers std.Bool.true) (std.Path.◌≡◌ known.args.historic std.Bool.true) × std.Logic.◌⊎◌
+      -- (std.Path.◌≡◌ known.args.bps 10) (std.Logic.◌⊎◌ (std.Path.…`
+      -- at `known.args.tiers` = `std.Bool.false`, `known.args.historic` = `std.Bool.true`, `known.args.bps` = `51`, `known.after-if-bps-eq51.value` = `std.Bool.true`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use band-returns-goal
+      pub band-returns {𝓁} : band-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      band-returns known = grind_qf
+
+found 1 error

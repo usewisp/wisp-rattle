@@ -1,0 +1,28 @@
+tier(more_h, more_l) -> tier(h, more_l)
+error: `upgrade` has goals that its tactic doesn't prove
+  --> fees/src/lib.rt:56:1
+   |
+56 | pub fn upgrade(h: u64, l: u64, more_h: u64, more_l: u64) -> u16
+   | ^
+      this-call : ThisCall
+      args : { h : ℕ; l : ℕ; more_h : ℕ; more_l : ℕ; }
+      requires : ⟦(h ≤ more_h) × (l ≤ more_l)⟧ where h = args.h, l = args.l, more_h = args.more_h, more_l = args.more_l
+      ranges : { h : args.h < (2 ^ 64); l : args.l < (2 ^ 64); more_h : args.more_h < (2 ^ 64); more_l : args.more_l < (2 ^ 64); }
+      tier : { result : ℕ; ensures : { value : ⟦(result ≡ specs.rate held locked) × (result ≤ 50)⟧ where held = args.h, locked = args.more_l, result = tier.result; }; range : tier.result < (2 ^ 16); }
+    goal returns, line 60 : ⟦(result ≡ specs.rate more_h more_l) × (result ≤ specs.rate h l)⟧ where h = args.h, l = args.l, more_h = args.more_h, more_l = args.more_l, result = tier.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.tier.result (Rattle.fees.specs.rate known.args.more_h known.args.more_l)`
+      -- at `Rattle.fees.specs.rate known.args.more_h known.args.more_l` = `25`, `known.tier.result` = `30`, `native.Bool.ltb known.args.more_l 10000` = `std.Bool.true`, `native.Bool.ltb known.args.more_l 2500` = `std.Bool.true`, `known.args.more_h` = `10000`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.more_h) 10000`
+      -- = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.more_h 10000` = `std.Bool.false`, `native.Bool.ltb known.args.more_l 250` = `std.Bool.true`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.more_h) 2500`
+      -- = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.more_h 2500` = `std.Bool.false`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.more_h) 250` = `Prim.Native.Nat.gt`
+      -- `native.Bool.ltb known.args.more_h 250` = `std.Bool.false`, and 19 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use upgrade-returns-goal
+      pub upgrade-returns {𝓁} : upgrade-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      upgrade-returns known = grind_qf
+
+found 1 error

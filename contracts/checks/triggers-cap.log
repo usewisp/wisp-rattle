@@ -1,0 +1,27 @@
+10_000 + slip -> 10_001 + slip
+error: `cap` has goals that its tactic doesn't prove
+  --> triggers/src/lib.rt:83:1
+   |
+83 | pub fn cap(below: bool, l: u64, t: u64, slip: u16) -> (u128,u128)
+   | ^
+      this-call : ThisCall
+      args : { below : Bool; l : ℕ; t : ℕ; slip : ℕ; }
+      requires : ⟦0 < l⟧ where l = args.l
+      ranges : { l : args.l < (2 ^ 64); t : args.t < (2 ^ 64); slip : args.slip < (2 ^ 16); }
+      if-below : { is : args.below ≡ true; }
+      -- no longer known: if-below
+      if-below : { is : args.below ≡ false; }
+      x : { result : ℕ; is : x.result ≡ args.l * (10001 + args.slip); range : x.result < (2 ^ 128); }
+      y : { result : ℕ; is : y.result ≡ args.t * 10000; range : y.result < (2 ^ 128); }
+      divisor-g : { result : ℕ; ensures : { value : ⟦(0 < result) × (result ≡ specs.gcd a b)⟧ where a = x.result, b = y.result, result = divisor-g.result; }; range : divisor-g.result < (2 ^ 128); }
+    goal returns, line 95 : ⟦let x = l * (10000 + slip) in let y = t * 10000 in let g = specs.gcd x y in (result.0 ≡ cond below l (x / g)) × (result.1 ≡ cond below t (y / g))⟧ where below = args.below, l = args.l, t = args.t, slip = args.slip, result = (x.result / divisor-g.result, y.result / divisor-g.result)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.triggers.crate.needs use cap-returns-goal
+      pub cap-returns {𝓁} : cap-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cap-returns known = grind_qf
+
+found 1 error

@@ -1,0 +1,10 @@
+{ a } else -> { 1 } else
+error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+  --> triggers/proofs/Lib.antt:26:5
+   |
+26 |     grind_qf
+   |     ^^^^^^^^
+      The hypotheses hold, and the goal fails, where it asks for `known.if-b-eq0.value ≡ gcd a b`, at `gcd a b` = `2`, `known.if-b-eq0.value` = `1`, `known.args.a` = `2`, `known.args.b` = `0`, `known.args.a % known.args.b` = `2`, `gcd b (a % b)` = `2`, `known.args.a % 0` = `2`, `known.args.b * (known.args.a / known.args.b)` = `0`
+      (to paste this, add: from Prim.Native.Nat use ◌*◌, ◌/◌)
+
+found 1 error

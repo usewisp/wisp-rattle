@@ -1,0 +1,42 @@
+lo * m + d / 2 -> lo * m + d / 3
+error: `cents` has goals that its tactic doesn't prove
+   --> triggers/src/lib.rt:112:1
+    |
+112 | pub fn cents(l: u64, t: u64, micros: u32, supply: u64) -> u128
+    | ^
+      this-call : ThisCall
+      args : { l : ℕ; t : ℕ; micros : ℕ; supply : ℕ; }
+      requires : ⟦0 < t⟧ where t = args.t
+      ranges : { l : args.l < (2 ^ 64); t : args.t < (2 ^ 64); micros : args.micros < (2 ^ 32); supply : args.supply < (2 ^ 64); }
+      d : { result : ℕ; is : d.result ≡ args.t * 10000000000000; range : d.result < (2 ^ 128); }
+      m : { result : ℕ; is : m.result ≡ args.l * args.micros; range : m.result < (2 ^ 128); }
+      s : { result : ℕ; is : s.result ≡ args.supply; range : s.result < (2 ^ 128); }
+      hi : { result : ℕ; is : hi.result ≡ s.result / 4294967296; range : hi.result < (2 ^ 128); }
+      mid : { result : ℕ; is : mid.result ≡ (s.result / 65536) % 65536; range : mid.result < (2 ^ 128); }
+      lo : { result : ℕ; is : lo.result ≡ s.result % 65536; range : lo.result < (2 ^ 128); }
+      prove : cents-claim-0 args args.l args.t args.micros args.supply d.result m.result s.result hi.result mid.result lo.result
+      a : { result : ℕ; is : a.result ≡ hi.result * m.result; range : a.result < (2 ^ 128); }
+      b : { result : ℕ; is : b.result ≡ ((a.result % d.result) * 65536) + (mid.result * m.result); range : b.result < (2 ^ 128); }
+      c : { result : ℕ; is : c.result ≡ (((b.result % d.result) * 65536) + (lo.result * m.result)) + (d.result / 3); range : c.result < (2 ^ 128); }
+      prove-2 : cents-claim-1 args args.l args.t args.micros args.supply d.result m.result s.result hi.result mid.result lo.result a.result b.result c.result
+    goal prove-3, line 131 : cents-claim-2 args args.l args.t args.micros args.supply d.result m.result s.result hi.result mid.result lo.result a.result b.result c.result
+      prove-3 : cents-claim-2 args args.l args.t args.micros args.supply d.result m.result s.result hi.result mid.result lo.result a.result b.result c.result
+      q : { result : ℕ; is : q.result ≡ (((a.result / d.result) * 4294967296) + ((b.result / d.result) * 65536)) + (c.result / d.result); range : q.result < (2 ^ 128); }
+      prove-4 : cents-claim-3 args args.l args.t args.micros args.supply d.result m.result s.result hi.result mid.result lo.result a.result b.result c.result q.result
+      prove-5 : cents-claim-4 args args.l args.t args.micros args.supply d.result m.result s.result hi.result mid.result lo.result a.result b.result c.result q.result
+      prove-6 : cents-claim-5 args args.l args.t args.micros args.supply d.result m.result s.result hi.result mid.result lo.result a.result b.result c.result q.result
+    goal prove-7, line 136 : cents-claim-6 args args.l args.t args.micros args.supply d.result m.result s.result hi.result mid.result lo.result a.result b.result c.result q.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.triggers.crate.given.cents-claim-6 {𝓁} known.args known.args.l known.args.t known.args.micros known.args.supply known.d.result known.m.result known.s.result known.hi.result known.mid.result known.lo.result known.a.result known.b.result known.c.result known.q.result`
+      -- at `Prim.Native.Nat.◌*◌ known.s.result known.m.result` = `0`, `Prim.Native.Nat.◌%◌ known.c.result known.d.result` = `3333333333333`, `Prim.Native.Nat.◌*◌ known.q.result known.d.result` = `0`, `Prim.Native.Nat.◌/◌ known.d.result 2` = `5000000000000`, `known.d.result` = `10000000000000`, `known.m.result` = `0`, `known.s.result` = `65536`, `known.c.result` = `3333333333333`,
+      -- `known.q.result` = `0`, `known.mid.result` = `1`, `Prim.Native.Nat.◌/◌ known.d.result 3` = `3333333333333`, `Prim.Native.Nat.◌%◌ known.d.result 3` = `1`, and 34 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.triggers.crate.needs use cents-prove-3-goal
+      pub cents-prove-3 {𝓁} : cents-prove-3-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cents-prove-3 known = grind_qf
+
+found 1 error

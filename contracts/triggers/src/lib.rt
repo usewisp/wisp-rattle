@@ -1,0 +1,184 @@
+#![total]
+
+// Exact 128 by 32 product, base 2^64.
+pub fn wide(x: u128, factor: u32) -> (u128, u64)
+    ensures { result.0 * 18446744073709551616 + result.1 ≡ x * factor }
+{
+    let b = 18446744073709551616u128;
+    let low = (x % b) * factor as u128;
+    let high = (x / b) * factor as u128 + low / b;
+    (high, (low % b) as u64)
+}
+
+// Both legs present. A zero reference cost can produce two hits.
+pub fn exits(v: u64, n: u64, cost: u64, units: u64, tp: u32, sl: u16) -> (bool, bool)
+    requires { (0 < tp) × (tp ≤ 1000000) × (0 < sl) × (sl ≤ 9500) }
+    ensures {
+        ((result.0 ≡ true) ↔ ((0 < n) × (cost * n * (10000 + tp) ≤ v * units * 10000))) ×
+        ((result.1 ≡ true) ↔ ((0 < n) × (v * units * 10000 ≤ cost * n * (10000 - sl)))) ×
+        (0 < cost → result.0 ≡ true → result.1 ≡ false) }
+{
+    if n == 0 { return (false, false); }
+    let (a,b) = wide(v as u128 * units as u128, 10_000);
+    let basis = cost as u128 * n as u128;
+    let (c,d) = wide(basis, 10_000 + tp);
+    let (e,f) = wide(basis, 10_000 - sl as u32);
+    prove! { (0 < cost → basis * (10000 - sl) < basis * (10000 + tp)) };
+    (a > c || (a == c && b >= d), a < e || (a == e && b <= f))
+}
+
+pub fn net_hint(v: u64, tokens: u64, share: u16, target: u64) -> bool
+    ensures { (result ≡ true) ↔ ((0 < tokens) × (target * 10000 ≤ v * share)) }
+{
+    tokens > 0 && v as u128 * share as u128 >= target as u128 * 10_000
+}
+
+// Keep the sign by returning the two sides of the subtraction and the decision.
+pub fn net(minimum: u64, fee: u64, rent: u64, venue: u64, routed: bool,
+           tip: u64, priority: u64, target: u64) -> (u128, bool)
+    ensures {
+        (result.0 ≡ fee + rent + cond routed venue (cond (ltb venue 2500000) 2500000 venue) + tip + priority + 250000) ×
+        ((result.1 ≡ true) ↔ (result.0 + target ≤ minimum)) }
+{
+    let account = if routed || venue > 2_500_000 { venue } else { 2_500_000 };
+    let debit = fee as u128 + rent as u128 + account as u128 + tip as u128 + priority as u128 + 250_000;
+    (debit, minimum as u128 >= debit + target as u128)
+}
+
+pub fn hit(below: bool, l: u64, t: u64, input: u64, out: u64) -> bool
+    ensures {
+        (result ≡ true) ↔ ((0 < input) × (0 < out) ×
+            (below ≡ true → input * t ≤ out * l) × (below ≡ false → out * l ≤ input * t)) }
+{
+    if input == 0 || out == 0 { return false; }
+    let a = input as u128 * t as u128;
+    let b = out as u128 * l as u128;
+    if below { a <= b } else { a >= b }
+}
+
+pub fn floor(input: u64, l: u64, t: u64) -> u128
+    requires { (0 < input) × (0 < l) × (0 < t) }
+    ensures {
+        (result ≡ (input * t + l - 1) / l) × (0 < result) ×
+        (input * t ≤ result * l) × (result * l < input * t + l) }
+{
+    (input as u128 * t as u128 + l as u128 - 1) / l as u128
+}
+
+pub fn approved(input: u64, budget: u64, submitted: u128, floor: u128, minimum: u128) -> bool
+    ensures {
+        ((result ≡ true) ↔ ((input ≡ budget) × (submitted ≡ floor) × (floor ≤ minimum))) ×
+        (result ≡ true → input ≤ budget) }
+{
+    input == budget && submitted == floor && minimum >= floor
+}
+
+pub fn divisor(a: u128, b: u128) -> u128
+    requires { 0 < a }
+    ensures { (0 < result) × (result ≡ specs.gcd a b) }
+{
+    if b == 0 { a } else { divisor(b, a % b) }
+}
+
+pub fn cap(below: bool, l: u64, t: u64, slip: u16) -> (u128,u128)
+    requires { 0 < l }
+    ensures {
+        let x = l * (10000 + slip) in
+        let y = t * 10000 in
+        let g = specs.gcd x y in
+        (result.0 ≡ cond below l (x / g)) × (result.1 ≡ cond below t (y / g)) }
+{
+    if below { return (l as u128, t as u128); }
+    let x = l as u128 * (10_000 + slip as u128);
+    let y = t as u128 * 10_000;
+    let g = divisor(x,y);
+    (x / g, y / g)
+}
+
+pub fn market(cents: u64, micros: u64, supply: u64) -> (u128,u128)
+    requires { 0 < cents }
+    ensures {
+        let x = cents * 10000000000000 in
+        let y = micros * supply in
+        let g = specs.gcd x y in
+        (result.0 ≡ x / g) × (result.1 ≡ y / g) }
+{
+    let x = cents as u128 * 10_000_000_000_000;
+    let y = micros as u128 * supply as u128;
+    let g = divisor(x,y);
+    (x / g, y / g)
+}
+
+pub fn cents(l: u64, t: u64, micros: u32, supply: u64) -> u128
+    requires { 0 < t }
+    ensures {
+        let d = t * 10000000000000 in
+        result ≡ (l * micros * supply + d / 2) / d }
+{
+    let d = t as u128 * 10_000_000_000_000;
+    // Bring down the low two base-65536 digits one at a time. The full
+    // numerator can be 160 bits and the remainder is below 2^108.
+    let m = l as u128 * micros as u128;
+    let s = supply as u128;
+    let hi = s / 4_294_967_296;
+    let mid = s / 65_536 % 65_536;
+    let lo = s % 65_536;
+    prove! { (hi < 2 ^ 32) × (m < 2 ^ 96) × (d < 2 ^ 108) × (d / 2 + d / 2 ≡ d) };
+    let a = hi * m;
+    let b = a % d * 65_536 + mid * m;
+    let c = b % d * 65_536 + lo * m + d / 2;
+    prove! { (8796093022208 ≤ d) × (b < 2 ^ 125) × (c < 2 ^ 125) };
+    prove! { (a / d < 2 ^ 85) × (b / d < 2 ^ 82) × (c / d < 2 ^ 82) };
+    let q = a / d * 4_294_967_296 + b / d * 65_536 + c / d;
+    prove! { (a / d * d + a % d ≡ a) × (b / d * d + b % d ≡ b) × (c / d * d + c % d ≡ c) };
+    prove! { hi * 4294967296 + mid * 65536 + lo ≡ s };
+    prove! { (hi * 4294967296 + mid * 65536 + lo) * m ≡ s * m };
+    prove! { q * d + c % d ≡ s * m + d / 2 };
+    prove! { (q * d ≤ l * micros * supply + d / 2) × (l * micros * supply + d / 2 < (q + 1) * d) };
+    q
+}
+
+// factor is 10,000 plus the signed move in bps.
+pub fn moved(input: u64, out: u64, factor: u32) -> (u128,u128)
+    requires { (0 < input) × (0 < factor) }
+    ensures {
+        let x = input * factor in
+        let y = out * 10000 in
+        let g = specs.gcd x y in
+        (result.0 ≡ x / g) × (result.1 ≡ y / g) }
+{
+    let x = input as u128 * factor as u128;
+    let y = out as u128 * 10_000;
+    let g = divisor(x,y);
+    (x / g, y / g)
+}
+
+// Priority for an actual quote, including a possible net-target overlap.
+pub fn pick(stop: bool, take: bool) -> u8
+    ensures {
+        ((result ≡ 1) ↔ (stop ≡ true)) ×
+        ((result ≡ 2) ↔ ((stop ≡ false) × (take ≡ true))) ×
+        ((result ≡ 0) ↔ ((stop ≡ false) × (take ≡ false))) }
+{
+    if stop { 1 } else if take { 2 } else { 0 }
+}
+
+// Presence flags distinguish an absent leg from a zero target.
+pub fn valid(has_tp: bool, tp: u32, has_sl: bool, sl: u16, has_net: bool,
+             net: u64, share: u16, slip: u16) -> bool
+    ensures {
+        (result ≡ true) ↔ (((has_tp ≡ true) ⊎ (has_net ≡ true) ⊎ (has_sl ≡ true)) ×
+            (has_tp ≡ true → (has_net ≡ false) × (500 ≤ tp) × (tp ≤ 1000000)) ×
+            (has_sl ≡ true → (500 ≤ sl) × (sl ≤ 9500)) ×
+            (has_net ≡ true → (10000000 ≤ net) × (net ≤ 1000000000000000)) ×
+            (((has_tp ≡ true) ⊎ (has_net ≡ true)) →
+                ((share ≡ 2500) ⊎ (share ≡ 5000) ⊎ (share ≡ 7500) ⊎ (share ≡ 10000))) ×
+            (100 ≤ slip) × (slip ≤ 1000)) }
+{
+    if has_tp && (has_net || tp < 500 || tp > 1_000_000) { return false; }
+    if has_net && (net < 10_000_000 || net > 1_000_000_000_000_000) { return false; }
+    if has_sl && (sl < 500 || sl > 9_500) { return false; }
+    let ok = share == 2_500 || share == 5_000 || share == 7_500 || share == 10_000;
+    let legs = if has_tp || has_net { ok } else { has_sl };
+    legs && slip >= 100 && slip <= 1_000
+}

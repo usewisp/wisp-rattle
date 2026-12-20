@@ -1,0 +1,44 @@
++ 250_000 -> + 250_001
+error: `net` has goals that its tactic doesn't prove
+  --> triggers/src/lib.rt:37:1
+   |
+37 | pub fn net(minimum: u64, fee: u64, rent: u64, venue: u64, routed: bool,
+   | ^
+      this-call : ThisCall
+      args : { minimum : ℕ; fee : ℕ; rent : ℕ; venue : ℕ; routed : Bool; tip : ℕ; priority : ℕ; target : ℕ; }
+      ranges : { minimum : args.minimum < (2 ^ 64); fee : args.fee < (2 ^ 64); rent : args.rent < (2 ^ 64); venue : args.venue < (2 ^ 64); tip : args.tip < (2 ^ 64); priority : args.priority < (2 ^ 64); target : args.target < (2 ^ 64); }
+      after-if-routed : { account : ℕ; branch :
+      | inl way
+        after-if-routed-2 : { branch :
+        | inl way
+          if-routed : { is : args.routed ≡ true; }
+        | inr way
+          if-routed : { is : args.routed ≡ false; }
+          if-venue-gt2500000 : { is : 2500000 < args.venue; }
+        }
+        account-is : after-if-routed.account ≡ args.venue
+      | inr way
+        if-routed : { is : args.routed ≡ false; }
+        if-venue-gt2500000 : { is : args.venue ≤ 2500000; }
+        account-is : after-if-routed.account ≡ 2500000
+      }
+      ranges-after-if-routed : { account : after-if-routed.account < (2 ^ 64); }
+      debit : { result : ℕ; is : debit.result ≡ ((((args.fee + args.rent) + after-if-routed.account) + args.tip) + args.priority) + 250001; range : debit.result < (2 ^ 128); }
+    goal returns, line 45 : ⟦(result.0 ≡ fee + rent + cond routed venue (cond (ltb venue 2500000) 2500000 venue) + tip + priority + 250000) × ((result.1 ≡ true) ↔ (result.0 + target ≤ minimum))⟧ where minimum = args.minimum, fee = args.fee, rent = args.rent, venue = args.venue, routed = args.routed, tip = args.tip, priority = args.priority, target = args.target, result = (debit.result, leb (debit.result + args.target) args.minimum)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for
+      -- `std.Path.◌≡◌ known.debit.result (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ known.args.fee known.args.rent) (std.Bool.cond known.args.routed known.args.venue (std.Bool.cond (native.Bool.ltb known.args.venue 2500000) 2500000 known.args.venue))) known.args.tip) known.args.priority) 250000)`
+      -- at `std.Bool.cond known.args.routed known.args.venue (std.Bool.cond (native.Bool.ltb known.args.venue 2500000) 2500000 known.args.venue)` = `2500000`, `known.args.fee` = `0`, `known.args.rent` = `0`
+      -- `known.args.tip` = `0`, `known.args.priority` = `0`, `known.debit.result` = `2750001`, `known.args.routed` = `std.Bool.true`, `known.args.venue` = `2500000`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.venue) 2500000`
+      -- = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.venue 2500000` = `std.Bool.false`, `std.Bool.cond (native.Bool.ltb known.args.venue 2500000) 2500000 known.args.venue` = `2500000`
+      -- `known.after-if-routed.account` = `2500000`, and 2 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.triggers.crate.needs use net-returns-goal
+      pub net-returns {𝓁} : net-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      net-returns known = grind_qf
+
+found 1 error

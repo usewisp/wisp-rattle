@@ -1,0 +1,42 @@
+raw < 9_007 -> raw <= 9_007
+error: `lamports` has goals that its tactic doesn't prove
+  --> amounts/src/lib.rt:96:1
+   |
+96 | pub fn lamports(whole: u128, frac: u64) -> u64
+   | ^
+      this-call : ThisCall
+      args : { whole : ℕ; frac : ℕ; }
+      requires : ⟦frac < 1000000000⟧ where frac = args.frac
+      ranges : { whole : args.whole < (2 ^ 128); frac : args.frac < (2 ^ 64); }
+      if-whole-gt9007199 : { is : 9007199 < args.whole; }
+      -- no longer known: if-whole-gt9007199
+      if-whole-gt9007199 : { is : args.whole ≤ 9007199; }
+      parse-raw : { result : ℕ; ensures : { value : ⟦(result ≡ whole * unit + fraction) × (result / unit ≡ whole) × (result % unit ≡ fraction)⟧ where whole = args.whole, fraction = args.frac, unit = 1000000000, result = parse-raw.result; }; range : parse-raw.result < (2 ^ 128); }
+      if-raw-le9007199254740992 : { is : parse-raw.result ≤ 9007199254740992; }
+      -- no longer known: if-raw-le9007199254740992
+      if-raw-le9007199254740992 : { value : ℕ; branch :
+      | inl way
+        if-raw-le9007199254740992 : { is : parse-raw.result ≤ 9007199254740992; }
+        value-is : if-raw-le9007199254740992.value ≡ parse-raw.result
+      | inr way
+        if-raw-le9007199254740992 : { is : 9007199254740992 < parse-raw.result; }
+        value-is : if-raw-le9007199254740992.value ≡ 0
+      }
+      ranges-if-raw-le9007199254740992 : { value : if-raw-le9007199254740992.value < (2 ^ 64); }
+    goal returns, line 104 : ⟦let x = whole * 1000000000 + frac in (result ≡ cond (ltb x (2 ^ 53)) x 0) × (result < 2 ^ 53)⟧ where whole = args.whole, frac = args.frac, result = if-raw-le9007199254740992.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.if-raw-le9007199254740992.value (std.Bool.cond (native.Bool.ltb (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.whole 1000000000) known.args.frac) (Prim.Native.Nat.◌^◌ 2 53)) (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.whole 1000000000) known.args.frac) 0)`
+      -- at `std.Bool.cond (native.Bool.ltb (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.whole 1000000000) known.args.frac) (Prim.Native.Nat.◌^◌ 2 53)) (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.whole 1000000000) known.args.frac) 0`
+      -- = `0`, `known.if-raw-le9007199254740992.value` = `9007199254740992`, `known.args.whole` = `9007199`, `known.args.frac` = `254740992`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.whole 1000000000) known.args.frac)) 9007199254740992`
+      -- = `Prim.Native.Nat.gt`, `native.Bool.ltb (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.whole 1000000000) known.args.frac) (Prim.Native.Nat.◌^◌ 2 53)` = `std.Bool.false`
+      -- `known.parse-raw.result` = `9007199254740992`, `Prim.Native.Nat.◌/◌ known.parse-raw.result 1000000000` = `9007199`, `Prim.Native.Nat.◌%◌ known.parse-raw.result 1000000000` = `254740992`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.amounts.crate.needs use lamports-returns-goal
+      pub lamports-returns {𝓁} : lamports-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      lamports-returns known = grind_qf
+
+found 1 error

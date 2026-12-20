@@ -1,0 +1,27 @@
+limit > quote -> limit >= quote
+error: `within` has goals that its tactic doesn't prove
+  --> amounts/src/lib.rt:26:1
+   |
+26 | pub fn within(quote: u64, slip: u16, limit: u128) -> u16
+   | ^
+      this-call : ThisCall
+      args : { quote : ℕ; slip : ℕ; limit : ℕ; }
+      requires : ⟦slip ≤ 1000⟧ where slip = args.slip
+      ranges : { quote : args.quote < (2 ^ 64); slip : args.slip < (2 ^ 16); limit : args.limit < (2 ^ 128); }
+      if-limit-eq0 : { is : args.limit ≡ 0; }
+      -- no longer known: if-limit-eq0
+      if-limit-eq0 : { is : ¬ (args.limit ≡ 0); }
+      if-limit-quote : { is : args.quote ≤ args.limit; }
+    goal returns-then-limit-quote, line 34 : ⟦(quote < limit → result ≡ 1001) × (limit ≤ quote → (result ≤ slip) × (limit ≤ quote * (10000 - result) / 10000) × (result < slip → quote * (9999 - result) / 10000 < limit))⟧ where quote = args.quote, slip = args.slip, limit = args.limit, result = 1001
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ 1001 known.args.slip`, at `known.args.slip` = `0`, `known.args.quote` = `1`, `known.args.limit` = `1`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.amounts.crate.needs use within-returns-then-limit-quote-goal
+      pub within-returns-then-limit-quote {𝓁} : within-returns-then-limit-quote-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      within-returns-then-limit-quote known = grind_qf
+
+found 1 error

@@ -1,0 +1,52 @@
+>= minimum as -> > minimum as
+error: `capacity` has goals that its tactic doesn't prove
+   --> fees/src/lib.rt:251:1
+    |
+251 | pub fn capacity(balance: u64, share: u64, minimum: u64) -> bool
+    | ^
+      this-call : ThisCall
+      args : { balance : ℕ; share : ℕ; minimum : ℕ; }
+      ranges : { balance : args.balance < (2 ^ 64); share : args.share < (2 ^ 64); minimum : args.minimum < (2 ^ 64); }
+      if-balance-le9007199254740991 : { is : args.balance ≤ 9007199254740991; }
+      if-minimum-gt0 : { is : 0 < args.minimum; }
+      if-minimum-le9007199254740991 : { is : args.minimum ≤ 9007199254740991; }
+      -- no longer known: if-balance-le9007199254740991, if-minimum-gt0, if-minimum-le9007199254740991
+      after-if-balance-le9007199254740991 : { value : Bool; branch :
+      | inl way
+        if-balance-le9007199254740991 : { is : args.balance ≤ 9007199254740991; }
+        if-minimum-gt0 : { is : 0 < args.minimum; }
+        if-minimum-le9007199254740991 : { is : args.minimum ≤ 9007199254740991; }
+        if-balance-minimum : { is : args.minimum < (args.balance + args.share); }
+        value-is : after-if-balance-le9007199254740991.value ≡ true
+      | inr way
+        not-then-balance-le9007199254740991 : { branch :
+        | inl way
+          if-balance-le9007199254740991 : { is : 9007199254740991 < args.balance; }
+        | inr (inl way)
+          if-balance-le9007199254740991 : { is : args.balance ≤ 9007199254740991; }
+          if-minimum-gt0 : { is : args.minimum ≤ 0; }
+        | inr (inr (inl way))
+          -- as in the way before, through if-balance-le9007199254740991
+          if-minimum-gt0 : { is : 0 < args.minimum; }
+          if-minimum-le9007199254740991 : { is : 9007199254740991 < args.minimum; }
+        | inr (inr (inr way))
+          -- as in the way before, through if-minimum-gt0
+          if-minimum-le9007199254740991 : { is : args.minimum ≤ 9007199254740991; }
+          if-balance-minimum : { is : (args.balance + args.share) ≤ args.minimum; }
+        }
+        value-is : after-if-balance-le9007199254740991.value ≡ false
+      }
+    goal returns, line 257 : ⟦(result ≡ true) ↔ ((balance < 2 ^ 53) × (0 < minimum) × (minimum < 2 ^ 53) × (minimum ≤ balance + share))⟧ where balance = args.balance, share = args.share, minimum = args.minimum, result = after-if-balance-le9007199254740991.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.after-if-balance-le9007199254740991.value std.Bool.true`, at `known.after-if-balance-le9007199254740991.value`
+      -- = `std.Bool.false`, `known.args.balance` = `1`, `known.args.minimum` = `1`, `known.args.share` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use capacity-returns-goal
+      pub capacity-returns {𝓁} : capacity-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      capacity-returns known = grind_qf
+
+found 1 error

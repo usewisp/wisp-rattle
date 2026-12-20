@@ -1,0 +1,287 @@
+#![total]
+
+pub fn band(bps: u16, tiers: bool, historic: bool) -> bool
+    ensures {
+        (result ≡ true) ↔ ((bps ≡ 50) ⊎ (bps ≡ 25) ⊎ (bps ≡ 1) ⊎
+        (((tiers ≡ true) ⊎ (historic ≡ true)) × ((bps ≡ 10) ⊎ (bps ≡ 15) ⊎ (bps ≡ 30) ⊎ (bps ≡ 40)))) }
+{
+    bps == 50 || bps == 25 || bps == 1 ||
+        ((tiers || historic) && (bps == 10 || bps == 15 || bps == 30 || bps == 40))
+}
+
+// The arithmetic after band validation, also used for each DCA leg.
+pub fn charge(amount: u64, bps: u16) -> u64
+    requires { bps ≤ 10000 }
+    ensures { (result ≡ amount * bps / 10000) × (result ≤ amount) }
+{
+    (amount as u128 * bps as u128 / 10_000) as u64
+}
+
+pub fn split(fee: u64) -> (u64, u64)
+    ensures { (result.1 ≡ fee * 30 / 100) × (result.0 + result.1 ≡ fee) }
+{
+    let burn = (fee as u128 * 30 / 100) as u64;
+    (fee - burn, burn)
+}
+
+pub fn transfers(base: u64, bps: u16) -> (u64, u64, u8)
+    requires { (0 < base) × (base < 2 ^ 53) × (bps ≤ 10000) }
+    ensures {
+        (result.0 + result.1 ≡ base * bps / 10000) ×
+        (result.1 ≡ base * bps / 10000 * 30 / 100) ×
+        (result.2 ≡ cond (eqb result.1 0) 1 2) }
+{
+    let (a,b) = split(charge(base, bps));
+    (a,b,if b == 0 { 1 } else { 2 })
+}
+
+pub fn budget(total: u64, bps: u16) -> u64
+    ensures { (result ≡ total * 10000 / (10000 + bps)) × (result + result * bps / 10000 ≤ total) }
+{
+    (total as u128 * 10_000 / (10_000 + bps as u128)) as u64
+}
+
+// Whole dollars after valuation. Null is represented by the base rate.
+pub fn tier(held: u64, locked: u64) -> u16
+    ensures { (result ≡ specs.rate held locked) × (result ≤ 50) }
+{
+    if locked >= 10_000 { 10 }
+    else if locked >= 2_500 { 15 }
+    else if locked >= 250 || held >= 10_000 { 25 }
+    else if held >= 2_500 { 30 }
+    else if held >= 250 { 40 }
+    else { 50 }
+}
+
+pub fn upgrade(h: u64, l: u64, more_h: u64, more_l: u64) -> u16
+    requires { (h ≤ more_h) × (l ≤ more_l) }
+    ensures { (result ≡ specs.rate more_h more_l) × (result ≤ specs.rate h l) }
+{
+    tier(more_h, more_l)
+}
+
+pub fn provider(gross: u64, rate: u32, rent: u32) -> u64
+    requires { (gross < 2 ^ 53) × (rate ≤ 3500000) × (rent ≤ 6000000) }
+    ensures { result ≡ gross * rate / 1000000000 + rent }
+{
+    (gross as u128 * rate as u128 / 1_000_000_000) as u64 + rent as u64
+}
+
+// Invert the rounded fee. Delivery is ceil(gross * (D - rate) / D) - rent.
+// A result at or above 2^53 cannot be submitted to withdrawalFee.
+pub fn gross(need: u64, rate: u32, rent: u32) -> u64
+    requires { (0 < need) × (need < 2 ^ 53) × (rate ≤ 3500000) × (rent ≤ 6000000) }
+    ensures {
+        (result ≡ (need + rent - 1) * 1000000000 / (1000000000 - rate) + 1) ×
+        (result ≡ need + (result * rate / 1000000000) + rent) ×
+        (result - 1 < need + ((result - 1) * rate / 1000000000) + rent) }
+{
+    let x = (need as u128 + rent as u128 - 1) * 1_000_000_000;
+    let q = x / (1_000_000_000 - rate as u128);
+    prove! { ((1000000000 - rate) + rate ≡ 1000000000) };
+    prove! { q * ((1000000000 - rate) + rate) ≡ q * 1000000000 };
+    prove! { q * (1000000000 - rate) + q * rate ≡ q * 1000000000 };
+    prove! { (q * (1000000000 - rate) ≤ x) × (x < (q + 1) * (1000000000 - rate)) };
+    prove! {
+        (q * 1000000000 ≤ x + q * rate) ×
+        (x + (q + 1) * rate < (q + 1) * 1000000000) };
+    (q + 1) as u64
+}
+
+pub fn needed(owed: u64, least: u64) -> u128
+    ensures { (result ≡ cond (ltb least owed) owed (least + 1)) × (owed ≤ result) × (least < result) }
+{
+    if owed > least { owed as u128 } else { least as u128 + 1 }
+}
+
+pub fn priority(units: u64, price: u64) -> u128
+    ensures {
+        (result ≡ (units * price + 999999) / 1000000) ×
+        (units * price ≤ result * 1000000) × (result * 1000000 < units * price + 1000000) }
+{
+    (units as u128 * price as u128 + 999_999) / 1_000_000
+}
+
+pub fn choice(now: u64, accepted: u64, tier_rate: u16) -> u16
+    requires { (0 < tier_rate) × (tier_rate ≤ 50) }
+    ensures {
+        (result ≤ tier_rate) ×
+        (result ≡ cond (ltb now 1795737600000) 1
+            (cond (ltb now accepted) tier_rate (cond (ltb now (accepted + 2592000000))
+                (cond (ltb tier_rate 25) tier_rate 25) tier_rate))) }
+{
+    if now < 1_795_737_600_000 { 1 }
+    else if now >= accepted && now - accepted < 2_592_000_000 && tier_rate > 25 { 25 }
+    else { tier_rate }
+}
+
+// Estimate zero denotes fallback to one. Price zero denotes refusal.
+pub fn speed(faster: bool, units: u64, estimate: u64) -> u64
+    requires { 0 < units }
+    ensures {
+        let available = cond faster 1000000000000 45000000000 in
+        let ceiling = cond faster 3000000 1000000 in
+        let wanted = cond (eqb estimate 0) 1 estimate in
+        let bound = cond (ltb wanted ceiling) wanted ceiling in
+        (result ≡ cond (ltb (available / units) bound) (available / units) bound) ×
+        (result * units ≤ available) × ((result ≡ 0) ↔ (available < units)) }
+{
+    let room = (if faster { 1_000_000_000_000u64 } else { 45_000_000_000 }) / units;
+    let max = if faster { 3_000_000 } else { 1_000_000 };
+    let wanted = if estimate == 0 { 1 } else if estimate > max { max } else { estimate };
+    if wanted < room { wanted } else { room }
+}
+
+pub fn vest(cliff: u64, frequency: u64, periods: u64, initial: u64, step: u64, now: u64) -> (u128,u128)
+    ensures {
+        let elapsed = cond (eqb frequency 0) periods ((now - cliff) / frequency) in
+        let n = cond (ltb elapsed periods) elapsed periods in
+        (result.0 ≡ initial + step * periods) ×
+        (result.1 ≡ cond (ltb now cliff) 0 (initial + step * n)) × (result.1 ≤ result.0) }
+{
+    let total = initial as u128 + step as u128 * periods as u128;
+    if now < cliff { return (total,0); }
+    let n = if frequency == 0 { periods } else { (now - cliff) / frequency };
+    let count = if n < periods { n } else { periods };
+    (total, initial as u128 + step as u128 * count as u128)
+}
+
+pub fn locked(total: u128, unlocked: u128, claimed: u64, balance: u64) -> u64
+    ensures {
+        let left = total - cond (ltb unlocked claimed) claimed unlocked in
+        (result ≡ cond (ltb left balance) left balance) × (result ≤ balance) × (result ≤ total) }
+{
+    let gone = if unlocked > claimed as u128 { unlocked } else { claimed as u128 };
+    if total <= gone { return 0; }
+    let left = total - gone;
+    if left < balance as u128 { left as u64 } else { balance }
+}
+
+pub fn eligible(start: u64, cliff: u64, created: u64, balance: u64) -> bool
+    ensures {
+        (result ≡ true) ↔ ((0 < created) × (created < 2 ^ 53) × (start ≤ cliff) ×
+            (created ≤ start + 3600) × (created + 7776000 ≤ cliff) × (0 < balance)) }
+{
+    created > 0 && created < 9_007_199_254_740_992 && start <= cliff &&
+        start as u128 + 3_600 >= created as u128 && created as u128 + 7_776_000 <= cliff as u128 && balance > 0
+}
+
+// Desired net, combined capacity of the largest two notes, user fee cap.
+// Check the independent SDK floating-point veto outside this integer rule.
+pub fn quote(desired: u64, capacity: u128, ceiling: u64, rate: u32, rent: u32) -> u64
+    requires { (rate ≤ 3500000) × (rent ≤ 6000000) }
+    ensures {
+        let size = (desired + rent - 1) * 1000000000 / (1000000000 - rate) + 1 in
+        ((0 < result) ↔ ((0 < desired) × (capacity < 2 ^ 53) × (size ≤ capacity) ×
+            (size ≤ desired + ceiling))) ×
+        (0 < result → (result ≡ size) × (result ≤ capacity) ×
+            (result ≡ desired + result * rate / 1000000000 + rent)) }
+{
+    if desired == 0 || capacity >= 9_007_199_254_740_992 || desired as u128 > capacity { return 0; }
+    let size = gross(desired,rate,rent);
+    if size as u128 > capacity || size - desired > ceiling { 0 } else { size }
+}
+
+pub fn change(cliff: u64, frequency: u64, periods: u64, now: u64) -> u128
+    ensures {
+        let j = (now - cliff) / frequency + 1 in
+        (now < cliff → result ≡ cliff) ×
+        (cliff ≤ now → result ≡ cond (eqb frequency 0) 0
+            (cond (ltb periods j) 0 (cliff + j * frequency))) ×
+        (0 < result → now < result) }
+{
+    if now < cliff { return cliff as u128; }
+    if frequency == 0 { return 0; }
+    let j = ((now - cliff) / frequency) as u128 + 1;
+    if j > periods as u128 { 0 } else { cliff as u128 + j * frequency as u128 }
+}
+
+// One initial sizing or rent requote. cap is u64::MAX if absent.
+// extra is zero or the additional rent required by the first quote.
+pub fn sized(balance: u64, rent: u32, speed_cap: u32, extra: u64, cap: u64, bps: u16) -> u64
+    ensures {
+        let reserve = 5250000 + rent + speed_cap + extra in
+        let available = (balance - reserve) * 10000 / (10000 + bps) in
+        let size = cond (ltb cap available) cap available in
+        (result ≡ cond (ltb size 1000000) 0 size) × (result ≤ cap) ×
+        (0 < result → result + result * bps / 10000 + reserve ≤ balance) }
+{
+    let reserve = 5_250_000u128 + rent as u128 + speed_cap as u128 + extra as u128;
+    if balance as u128 <= reserve { return 0; }
+    let x = budget(balance - reserve as u64, bps);
+    let size = if cap < x { cap } else { x };
+    if size < 1_000_000 { 0 } else { size }
+}
+
+// Direct plan. Zero tip and priority give the standard network ceiling.
+pub fn debit(buy: bool, input: u64, output: u64, bps: u16, rent: u64, tip: u64, priority: u64) -> u128
+    requires { bps ≤ 10000 }
+    ensures {
+        let network = cond (ltb (5000 + priority) 250000) 250000 (5000 + priority) in
+        result ≡ cond buy input 0 + cond buy input output * bps / 10000 + network + rent + tip }
+{
+    let fee = charge(if buy { input } else { output }, bps);
+    let network = 5_000u128 + priority as u128;
+    let ceiling = if network > 250_000 { network } else { 250_000 };
+    (if buy { input } else { 0 }) as u128 + fee as u128 + ceiling + rent as u128 + tip as u128
+}
+
+pub fn routed(buy: bool, input: u64, output: u64, bps: u16, balance: u64,
+              position: u64, intermediate: u64) -> (u128,u128)
+    requires { bps ≤ 10000 }
+    ensures {
+        let fee = cond buy input output * bps / 10000 in
+        let total = cond buy input 0 + fee + 2750000 + position + intermediate in
+        (result.0 ≡ total) × (result.1 ≡ cond buy (balance - total)
+            (balance + output - (250000 + fee + intermediate))) }
+{
+    let fee = charge(if buy { input } else { output }, bps) as u128;
+    let total = (if buy { input } else { 0 }) as u128 + fee + 2_750_000 + position as u128 + intermediate as u128;
+    let credit = balance as u128 + (if buy { 0 } else { output }) as u128;
+    let spent = if buy { total } else { 250_000 + fee + intermediate as u128 };
+    (total, if credit > spent { credit - spent } else { 0 })
+}
+
+pub fn basis(value: u64, recipient: bool) -> bool
+    ensures { (result ≡ true) ↔ ((0 < value) × (value < 2 ^ 53) × (recipient ≡ false)) }
+{
+    value > 0 && value <= 9_007_199_254_740_991 && !recipient
+}
+
+pub fn capacity(balance: u64, share: u64, minimum: u64) -> bool
+    ensures {
+        (result ≡ true) ↔ ((balance < 2 ^ 53) × (0 < minimum) ×
+            (minimum < 2 ^ 53) × (minimum ≤ balance + share)) }
+{
+    balance <= 9_007_199_254_740_991 && minimum > 0 && minimum <= 9_007_199_254_740_991 &&
+        balance as u128 + share as u128 >= minimum as u128
+}
+
+pub fn reviewed(gross: u64, rate: u32, rent: u32) -> bool
+    ensures { (result ≡ true) ↔ ((gross < 2 ^ 53) × (rate ≤ 3500000) × (rent ≤ 6000000)) }
+{
+    gross <= 9_007_199_254_740_991 && rate <= 3_500_000 && rent <= 6_000_000
+}
+
+// Headroom for the direct venue, zero for refusal.
+pub fn compute(units: u64) -> u64
+    ensures {
+        let n = (units * 6 + 4) / 5 in
+        (result ≡ cond (ltb 400000 n) 0 n) × (result ≤ 400000) }
+{
+    if units > 333_333 { return 0; }
+    (units * 6 + 4) / 5
+}
+
+// Signs are supplied separately to keep the magnitudes unsigned.
+pub fn withdrawal(ext: u64, negative: bool, fee: u64, fee_negative: bool,
+                  price: u64, price_negative: bool) -> bool
+    ensures {
+        (result ≡ true) ↔ ((negative ≡ true) × (0 < ext) × (ext < 2 ^ 53) ×
+            (fee < 2 ^ 53) × (fee_negative ≡ true → fee ≡ 0) ×
+            (price ≤ 200000) × (price_negative ≡ true → price ≡ 0)) }
+{
+    negative && ext > 0 && ext < 9_007_199_254_740_992 &&
+        (!fee_negative || fee == 0) && fee < 9_007_199_254_740_992 &&
+        (!price_negative || price == 0) && price <= 200_000
+}

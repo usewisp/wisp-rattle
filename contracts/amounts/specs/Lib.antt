@@ -1,0 +1,4 @@
+from Prim.Native.Nat use ℕ, ◌/◌, ◌^◌, ◌%◌
+from Prim.Native.Nat use ◌-◌, ◌+◌, ◌*◌, suc, zero
+from std.Bool use Bool, cond
+from native.Bool use ltb, eqb

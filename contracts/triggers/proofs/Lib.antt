@@ -1,0 +1,31 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from native.Nat use div-eq_of_lt-le
+from Rattle.triggers.crate.needs use cents-returns-goal
+
+from Prim.Native.Nat use ℕ, ◌%◌
+from native.Nat use dvd_antisymm, dvd-mod_iff
+from native.Gcd use gcd, dvd-gcd, gcd-dvd_left, gcd-dvd_right
+from std.Path use ◌≡◌, refl
+from Rattle.triggers.crate.needs use divisor-returns-goal
+
+pub divisor-returns {𝓁} : divisor-returns-goal {𝓁}
+unfolding gcd
+divisor-returns known =
+    let a = known.args.a in
+    let b = known.args.b in
+    let h = gcd-dvd_right a b in
+    let p = gcd-dvd_left b (a % b) in
+    let step : gcd a b ≡ gcd b (a % b) =
+        dvd_antisymm
+            (dvd-gcd _ b (a % b) h ((dvd-mod_iff _ h).1 (gcd-dvd_left a b)))
+            (dvd-gcd _ a b ((dvd-mod_iff _ p).0 (gcd-dvd_right b (a % b))) p) in
+    let base : gcd a 0 ≡ a = refl in
+    grind_qf
+
+pub cents-returns {𝓁} : cents-returns-goal {𝓁}
+cents-returns k =
+    let e = div-eq_of_lt-le k.d.result k.prove-8.0 k.prove-8.1 in
+    grind_qf

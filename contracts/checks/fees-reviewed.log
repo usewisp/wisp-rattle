@@ -1,0 +1,43 @@
+rate <= 3_500_000 -> rate < 3_500_000
+error: `reviewed` has goals that its tactic doesn't prove
+   --> fees/src/lib.rt:260:1
+    |
+260 | pub fn reviewed(gross: u64, rate: u32, rent: u32) -> bool
+    | ^
+      this-call : ThisCall
+      args : { gross : ℕ; rate : ℕ; rent : ℕ; }
+      ranges : { gross : args.gross < (2 ^ 64); rate : args.rate < (2 ^ 32); rent : args.rent < (2 ^ 32); }
+      after-if-gross-le9007199254740991 : { value : Bool; branch :
+      | inl way
+        if-gross-le9007199254740991 : { is : args.gross ≤ 9007199254740991; }
+        if-rate-lt3500000 : { is : args.rate < 3500000; }
+        if-rent-le6000000 : { is : args.rent ≤ 6000000; }
+        value-is : after-if-gross-le9007199254740991.value ≡ true
+      | inr way
+        not-then-gross-le9007199254740991 : { branch :
+        | inl way
+          if-gross-le9007199254740991 : { is : 9007199254740991 < args.gross; }
+        | inr (inl way)
+          if-gross-le9007199254740991 : { is : args.gross ≤ 9007199254740991; }
+          if-rate-lt3500000 : { is : 3500000 ≤ args.rate; }
+        | inr (inr way)
+          -- as in the way before, through if-gross-le9007199254740991
+          if-rate-lt3500000 : { is : args.rate < 3500000; }
+          if-rent-le6000000 : { is : 6000000 < args.rent; }
+        }
+        value-is : after-if-gross-le9007199254740991.value ≡ false
+      }
+    goal returns, line 263 : ⟦(result ≡ true) ↔ ((gross < 2 ^ 53) × (rate ≤ 3500000) × (rent ≤ 6000000))⟧ where gross = args.gross, rate = args.rate, rent = args.rent, result = after-if-gross-le9007199254740991.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.after-if-gross-le9007199254740991.value std.Bool.true`, at `known.after-if-gross-le9007199254740991.value`
+      -- = `std.Bool.false`, `known.args.rate` = `3500000`, `known.args.gross` = `0`, `known.args.rent` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use reviewed-returns-goal
+      pub reviewed-returns {𝓁} : reviewed-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      reviewed-returns known = grind_qf
+
+found 1 error

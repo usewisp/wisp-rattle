@@ -1,0 +1,43 @@
+minimum >= floor -> minimum > floor
+error: `approved` has goals that its tactic doesn't prove
+  --> triggers/src/lib.rt:68:1
+   |
+68 | pub fn approved(input: u64, budget: u64, submitted: u128, floor: u128, minimum: u128) -> bool
+   | ^
+      this-call : ThisCall
+      args : { input : ℕ; budget : ℕ; submitted : ℕ; floor : ℕ; minimum : ℕ; }
+      ranges : { input : args.input < (2 ^ 64); budget : args.budget < (2 ^ 64); submitted : args.submitted < (2 ^ 128); floor : args.floor < (2 ^ 128); minimum : args.minimum < (2 ^ 128); }
+      after-if-input-budget : { value : Bool; branch :
+      | inl way
+        if-input-budget : { is : args.input ≡ args.budget; }
+        if-submitted-floor : { is : args.submitted ≡ args.floor; }
+        if-minimum-floor : { is : args.floor < args.minimum; }
+        value-is : after-if-input-budget.value ≡ true
+      | inr way
+        not-then-input-budget : { branch :
+        | inl way
+          if-input-budget : { is : ¬ (args.input ≡ args.budget); }
+        | inr (inl way)
+          if-input-budget : { is : args.input ≡ args.budget; }
+          if-submitted-floor : { is : ¬ (args.submitted ≡ args.floor); }
+        | inr (inr way)
+          -- as in the way before, through if-input-budget
+          if-submitted-floor : { is : args.submitted ≡ args.floor; }
+          if-minimum-floor : { is : args.minimum ≤ args.floor; }
+        }
+        value-is : after-if-input-budget.value ≡ false
+      }
+    goal returns, line 73 : ⟦((result ≡ true) ↔ ((input ≡ budget) × (submitted ≡ floor) × (floor ≤ minimum))) × (result ≡ true → input ≤ budget)⟧ where input = args.input, budget = args.budget, submitted = args.submitted, floor = args.floor, minimum = args.minimum, result = after-if-input-budget.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.after-if-input-budget.value std.Bool.true`, at `known.after-if-input-budget.value` = `std.Bool.false`
+      -- `known.args.input` = `0`, `known.args.budget` = `0`, `known.args.submitted` = `0`, `known.args.floor` = `0`, `known.args.minimum` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.triggers.crate.needs use approved-returns-goal
+      pub approved-returns {𝓁} : approved-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      approved-returns known = grind_qf
+
+found 1 error

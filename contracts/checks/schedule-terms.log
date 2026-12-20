@@ -1,0 +1,117 @@
+count <= 30 -> count < 30
+error: `terms` has goals that its tactic doesn't prove
+  --> schedule/src/lib.rt:46:1
+   |
+46 | pub fn terms(k: u8, basket: bool, count: u8, each: u128, every: u32) -> bool
+   | ^
+      this-call : ThisCall
+      args : { k : ℕ; basket : Bool; count : ℕ; each : ℕ; every : ℕ; }
+      ranges : { k : args.k < (2 ^ 8); count : args.count < (2 ^ 8); each : args.each < (2 ^ 128); every : args.every < (2 ^ 32); }
+      if-basket : { ok : Bool; branch :
+      | inl way
+        if-basket : { is : args.basket ≡ true; }
+        after-if-k-ge2 : { ok : Bool; branch :
+        | inl way
+          if-k-ge2 : { is : 2 ≤ args.k; }
+          if-k-le5 : { is : args.k ≤ 5; }
+          ok-is : after-if-k-ge2.ok ≡ true
+        | inr way
+          not-then-k-ge2 : { branch :
+          | inl way
+            if-k-ge2 : { is : args.k < 2; }
+          | inr way
+            if-k-ge2 : { is : 2 ≤ args.k; }
+            if-k-le5 : { is : 5 < args.k; }
+          }
+          ok-is : after-if-k-ge2.ok ≡ false
+        }
+        ok-is : if-basket.ok ≡ after-if-k-ge2.ok
+      | inr way
+        if-basket : { is : args.basket ≡ false; }
+        ok : { result : Bool; is : ok.result ≡ eqb args.k 1; }
+        ok-is : if-basket.ok ≡ ok.result
+      }
+      if-ok : { is : if-basket.ok ≡ true; }
+      -- no longer known: if-ok
+      after-if-ok : { value : Bool; branch :
+      | inl way
+        if-ok : { is : if-basket.ok ≡ true; }
+        if-count-k : { is : (2 * args.k) ≤ args.count; }
+        if-count-lt30 : { is : args.count < 30; }
+        if-each-ge10000000 : { is : 10000000 ≤ args.each; }
+        if-each : { is : args.each < 100000000000000000000; }
+        after-if-every-eq3600000 : { branch :
+        | inl way
+          after-if-every-eq3600000-then-each : { branch :
+          | inl way
+            after-if-every-eq3600000-then-each-2 : { branch :
+            | inl way
+              after-if-every-eq3600000-then-each-3 : { branch :
+              | inl way
+                if-every-eq3600000 : { is : args.every ≡ 3600000; }
+              | inr way
+                if-every-eq3600000 : { is : ¬ (args.every ≡ 3600000); }
+                if-every-eq14400000 : { is : args.every ≡ 14400000; }
+              }
+            | inr way
+              if-every-eq3600000 : { is : ¬ (args.every ≡ 3600000); }
+              if-every-eq14400000 : { is : ¬ (args.every ≡ 14400000); }
+              if-every-eq43200000 : { is : args.every ≡ 43200000; }
+            }
+          | inr way
+            if-every-eq3600000 : { is : ¬ (args.every ≡ 3600000); }
+            if-every-eq14400000 : { is : ¬ (args.every ≡ 14400000); }
+            if-every-eq43200000 : { is : ¬ (args.every ≡ 43200000); }
+            if-every-eq86400000 : { is : args.every ≡ 86400000; }
+          }
+        | inr way
+          if-every-eq3600000 : { is : ¬ (args.every ≡ 3600000); }
+          if-every-eq14400000 : { is : ¬ (args.every ≡ 14400000); }
+          if-every-eq43200000 : { is : ¬ (args.every ≡ 43200000); }
+          if-every-eq86400000 : { is : ¬ (args.every ≡ 86400000); }
+          if-every-eq604800000 : { is : args.every ≡ 604800000; }
+        }
+        value-is : after-if-ok.value ≡ true
+      | inr way
+        not-then-ok : { branch :
+        | inl way
+          if-ok : { is : if-basket.ok ≡ false; }
+        | inr (inl way)
+          if-ok : { is : if-basket.ok ≡ true; }
+          if-count-k : { is : args.count < (2 * args.k); }
+        | inr (inr (inl way))
+          -- as in the way before, through if-ok
+          if-count-k : { is : (2 * args.k) ≤ args.count; }
+          if-count-lt30 : { is : 30 ≤ args.count; }
+        | inr (inr (inr (inl way)))
+          -- as in the way before, through if-count-k
+          if-count-lt30 : { is : args.count < 30; }
+          if-each-ge10000000 : { is : args.each < 10000000; }
+        | inr (inr (inr (inr (inl way))))
+          -- as in the way before, through if-count-lt30
+          if-each-ge10000000 : { is : 10000000 ≤ args.each; }
+          if-each : { is : 100000000000000000000 ≤ args.each; }
+        | inr (inr (inr (inr (inr way))))
+          -- as in the way before, through if-each-ge10000000
+          if-each : { is : args.each < 100000000000000000000; }
+          if-every-eq3600000 : { is : ¬ (args.every ≡ 3600000); }
+          if-every-eq14400000 : { is : ¬ (args.every ≡ 14400000); }
+          if-every-eq43200000 : { is : ¬ (args.every ≡ 43200000); }
+          if-every-eq86400000 : { is : ¬ (args.every ≡ 86400000); }
+          if-every-eq604800000 : { is : ¬ (args.every ≡ 604800000); }
+        }
+        value-is : after-if-ok.value ≡ false
+      }
+    goal returns, line 57 : ⟦(result ≡ true) ↔ ((basket ≡ true → (2 ≤ k) × (k ≤ 5)) × (basket ≡ false → k ≡ 1) × (2 * k ≤ count) × (count ≤ 30) × (10000000 ≤ each) × (each < 10 ^ 20) × ((every ≡ 3600000) ⊎ (every ≡ 14400000) ⊎ (every ≡ 43200000) ⊎ (every ≡ 86400000) ⊎ (every ≡ 604800000)))⟧ where k = args.k, basket = args.basket, count = args.count, each = args.each, every = args.every, result = after-if-ok.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.after-if-ok.value std.Bool.true`, at `known.after-if-ok.value` = `std.Bool.false`, `known.args.basket` = `std.Bool.true`, `known.args.k` = `2`, `known.args.count` = `30`, `known.args.each` = `10000000`, `known.args.every` = `3600000`, `known.if-basket.ok` = `std.Bool.true`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.schedule.crate.needs use terms-returns-goal
+      pub terms-returns {𝓁} : terms-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      terms-returns known = grind_qf
+
+found 1 error

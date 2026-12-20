@@ -9,7 +9,7 @@ test -x "$checkout/build/rattle"
 
 ## Verification
 
-Run from this folder. The offline wrapper uses Bazelisk 9.3.1, the populated local repository cache and a private output root in .build/. A normal writable setup can use `~/.local/bin/bazel` directly instead of `tools/check-bazel`. Use one command at a time.
+Run from the lane root. The offline wrapper uses Bazelisk 9.3.1, the populated local repository cache and a private output root in .build/. A normal writable setup can use `~/.local/bin/bazel` directly instead of `tools/check-bazel`. Use one command at a time.
 
 ```bash
 tools/check-bazel build //buyback:buyback
@@ -28,7 +28,7 @@ The transfer program returns 168 for a fixed path at position 33. The Python che
 
 ## Random differential check
 
-Use Cargo with Rust 2024 support. These commands keep Cargo output in this folder. The test compiles the sibling library as a path dependency, starts the linked Rattle executable and compares complete field outputs and booleans on 1,024 reproducible cases. The Rattle driver also compares all dense and sparse lanes for widths 2 through 5. Only synthetic values pass through the pipe.
+Use Cargo with Rust 2024 support. These commands keep Cargo output in this lane. The test compiles the sibling library as a path dependency, starts the linked Rattle executable and compares complete field outputs and booleans on 1,024 reproducible cases. The Rattle driver also compares all dense and sparse lanes for widths 2 through 5. Only synthetic values pass through the pipe.
 
 ```bash
 tools/check-bazel build //differential
@@ -65,7 +65,7 @@ The optimized partial rounds and affine proofs live in `//optimized`. The caller
 
 ## Historical benchmarks
 
-This folder contains the earlier buyback benchmark only. Benchmark builds are outside the proof and unnecessary for the checks above.
+This lane contains the earlier buyback benchmark only. Benchmark builds are outside the proof and unnecessary for the checks above.
 
 ## Independent checks
 
@@ -153,3 +153,26 @@ tools/check-pairing
 tools/check-linked
 tools/check-all-gaps
 ```
+
+## Wallet arithmetic
+
+Use the same module root, wrapper and offline cache. Set `INTEGRATION` to the installed integration directory with its existing node_modules and `NODE` to the Node 24 executable. The comparison reads public source modules and sends synthetic values to a local binary. It needs neither a running service nor a funded account.
+
+```bash
+tools/check-money
+"$NODE" tools/money/diff.mjs "$INTEGRATION"
+```
+
+[check-money](tools/check-money) requests the existing 25 targets and five additions in one build. It checks 30 theorem files, the ten linked verdicts and four exit checks. The test protocol uses little-endian 128-bit fields. Errors in the JS oracle are accepted only at specified refusal sites and converted to the matching sentinel. A mismatch stops the run. The optional second script argument replaces the random count for smoke tests. Boundary rows run first.
+
+[reference.mjs](tools/money/reference.mjs) reads exact ranges from this checkout. The line ranges must be reviewed if the upstream modules move. The hook replaces only the identity module body during the platform import, to exclude unrelated key and wallet dependencies. Other source extractions are described in [FINDINGS.md](FINDINGS.md). The test never loads the full controller.
+
+To replay mutations, run each line to completion before the next. The mutation tool edits a single function, runs its trial and restores the file before it checks the diagnostic. Optional crate or function arguments select a subset.
+
+```bash
+tools/check-bazel build //fees:fees.dev //triggers:triggers.dev //amounts:amounts.dev //schedule:schedule.dev
+python3 -B tools/money-mutations.py
+tools/check-money
+```
+
+After saving differential stdout to `checks/money-differential.log`, run `python3 -B tools/money/audit.py` to cross-check function names, the mutation manifest and diagnostics, the proof index and the recorded comparison list.

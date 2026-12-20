@@ -1,0 +1,77 @@
+b >= d -> b > d
+error: `exits` has goals that its tactic doesn't prove
+  --> triggers/src/lib.rt:14:1
+   |
+14 | pub fn exits(v: u64, n: u64, cost: u64, units: u64, tp: u32, sl: u16) -> (bool, bool)
+   | ^
+      this-call : ThisCall
+      args : { v : ℕ; n : ℕ; cost : ℕ; units : ℕ; tp : ℕ; sl : ℕ; }
+      requires : ⟦(0 < tp) × (tp ≤ 1000000) × (0 < sl) × (sl ≤ 9500)⟧ where tp = args.tp, sl = args.sl
+      ranges : { v : args.v < (2 ^ 64); n : args.n < (2 ^ 64); cost : args.cost < (2 ^ 64); units : args.units < (2 ^ 64); tp : args.tp < (2 ^ 32); sl : args.sl < (2 ^ 16); }
+      if-n-eq0 : { is : args.n ≡ 0; }
+      -- no longer known: if-n-eq0
+      if-n-eq0 : { is : ¬ (args.n ≡ 0); }
+      wide-a : { result : TupleOf (cons ℕ (cons ℕ nil)); ensures : { value : ⟦result.0 * 18446744073709551616 + result.1 ≡ x * factor⟧ where x = args.v * args.units, factor = 10000, result = wide-a.result; }; range-field-0 : wide-a.result.0 < (2 ^ 128); range-field-1 : wide-a.result.1 < (2 ^ 64); }
+      basis : { result : ℕ; is : basis.result ≡ args.cost * args.n; range : basis.result < (2 ^ 128); }
+      wide-c : { result : TupleOf (cons ℕ (cons ℕ nil)); ensures : { value : ⟦result.0 * 18446744073709551616 + result.1 ≡ x * factor⟧ where x = basis.result, factor = 10000 + args.tp, result = wide-c.result; }; range-field-0; range-field-1; }
+      wide-e : { result : TupleOf (cons ℕ (cons ℕ nil)); ensures : { value : ⟦result.0 * 18446744073709551616 + result.1 ≡ x * factor⟧ where x = basis.result, factor = 10000 - args.sl, result = wide-e.result; }; range-field-0; range-field-1; }
+      prove : exits-claim-0 args args.v args.n args.cost args.units args.tp args.sl wide-a.result.0 wide-a.result.1 basis.result wide-c.result.0 wide-c.result.1 wide-e.result.0 wide-e.result.1
+      after-if-a-c : { value : Bool; branch :
+      | inl way
+        after-if-a-c-2 : { branch :
+        | inl way
+          if-a-c : { is : wide-c.result.0 < wide-a.result.0; }
+        | inr way
+          if-a-c : { is : wide-a.result.0 ≤ wide-c.result.0; }
+          if-a-c-else-a-c : { is : wide-a.result.0 ≡ wide-c.result.0; }
+          if-b-d : { is : wide-c.result.1 < wide-a.result.1; }
+        }
+        value-is : after-if-a-c.value ≡ true
+      | inr way
+        if-a-c : { is : wide-a.result.0 ≤ wide-c.result.0; }
+        not-then-a-c : { branch :
+        | inl way
+          if-a-c-else-a-c : { is : ¬ (wide-a.result.0 ≡ wide-c.result.0); }
+        | inr way
+          if-a-c-else-a-c : { is : wide-a.result.0 ≡ wide-c.result.0; }
+          if-b-d : { is : wide-a.result.1 ≤ wide-c.result.1; }
+        }
+        value-is : after-if-a-c.value ≡ false
+      }
+      after-if-a-e : { value : Bool; branch :
+      | inl way
+        after-if-a-e-2 : { branch :
+        | inl way
+          if-a-e : { is : wide-a.result.0 < wide-e.result.0; }
+        | inr way
+          if-a-e : { is : wide-e.result.0 ≤ wide-a.result.0; }
+          if-a-e-else-a-e : { is : wide-a.result.0 ≡ wide-e.result.0; }
+          if-b-f : { is : wide-a.result.1 ≤ wide-e.result.1; }
+        }
+        value-is : after-if-a-e.value ≡ true
+      | inr way
+        if-a-e : { is : wide-e.result.0 ≤ wide-a.result.0; }
+        not-then-a-e : { branch :
+        | inl way
+          if-a-e-else-a-e : { is : ¬ (wide-a.result.0 ≡ wide-e.result.0); }
+        | inr way
+          if-a-e-else-a-e : { is : wide-a.result.0 ≡ wide-e.result.0; }
+          if-b-f : { is : wide-e.result.1 < wide-a.result.1; }
+        }
+        value-is : after-if-a-e.value ≡ false
+      }
+    goal returns, line 27 : ⟦((result.0 ≡ true) ↔ ((0 < n) × (cost * n * (10000 + tp) ≤ v * units * 10000))) × ((result.1 ≡ true) ↔ ((0 < n) × (v * units * 10000 ≤ cost * n * (10000 - sl)))) × (0 < cost → result.0 ≡ true → result.1 ≡ false)⟧ where v = args.v, n = args.n, cost = args.cost, units = args.units, tp = args.tp, sl = args.sl, result = (after-if-a-c.value, after-if-a-e.value)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.after-if-a-c.value std.Bool.true`, at `known.after-if-a-c.value` = `std.Bool.false`, `known.args.n` = `1`, `known.args.sl` = `1`, `Prim.Native.Nat.◌-◌ 10000 known.args.sl` = `9999`, `known.args.tp` = `1`, `known.after-if-a-e.value` = `std.Bool.true`, `known.wide-e.result.0` = `0`, `known.wide-e.result.1` =
+      -- `0`, `known.wide-c.result.0` = `0`, `known.wide-c.result.1` = `0`, `known.basis.result` = `0`, `Prim.Native.Nat.◌*◌ known.basis.result (Prim.Native.Nat.◌-◌ 10000 known.args.sl)`
+      -- = `0`, and 12 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.triggers.crate.needs use exits-returns-goal
+      pub exits-returns {𝓁} : exits-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      exits-returns known = grind_qf
+
+found 1 error

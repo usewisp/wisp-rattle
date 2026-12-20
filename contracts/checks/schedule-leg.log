@@ -1,0 +1,24 @@
+30_000_000 -> 30_000_001
+error: `leg` has goals that its tactic doesn't prove
+  --> schedule/src/lib.rt:14:1
+   |
+14 | pub fn leg(each: u128, bps: u8, count: u8, k: u8, i: u8) -> (u128, u128, u128)
+   | ^
+      this-call : ThisCall
+      args : { each : ℕ; bps : ℕ; count : ℕ; k : ℕ; i : ℕ; }
+      requires : ⟦(each < 10 ^ 20) × (bps ≤ 100) × (i < k) × (2 * k ≤ count) × (count ≤ 30)⟧ where each = args.each, bps = args.bps, count = args.count, k = args.k, i = args.i
+      ranges : { each : args.each < (2 ^ 128); bps : args.bps < (2 ^ 8); count : args.count < (2 ^ 8); k : args.k < (2 ^ 8); i : args.i < (2 ^ 8); }
+      rounds : { result : ℕ; ensures : { value : ⟦(result ≡ count / k + cond (ltb i (count % k)) 1 0) × (2 ≤ result) × (result ≤ count) × (specs.prefix count k i + result ≡ specs.prefix count k (i + 1)) × (specs.prefix count k 0 ≡ 0) × (specs.prefix count k k ≡ count)⟧ where count = args.count, k = args.k, i = args.i, result = rounds.result; }; range : rounds.result < (2 ^ 8); }
+      input : { result : ℕ; is : input.result ≡ args.each * rounds.result; range : input.result < (2 ^ 128); }
+      fee : { result : ℕ; is : fee.result ≡ (input.result * args.bps) / 10000; range : fee.result < (2 ^ 128); }
+    goal returns, line 26 : ⟦(result.0 ≡ each * (count / k + cond (ltb i (count % k)) 1 0)) × (result.1 ≡ result.0 * bps / 10000) × (result.1 ≤ result.0) × (result.2 ≡ result.0 + result.1 + 30000000) × (each * specs.prefix count k i + result.0 ≡ each * specs.prefix count k (i + 1)) × (each * specs.prefix count k k ≡ each * count) × (result.0 ≤ each * (count / k + cond (ltb 0 (count % k)) 1 0))⟧ where each = args.each, bps = args.bps, count = args.count, k = args.k, i = args.i, result = { 0 = input.result; 1 = fee.result; 2 = (input.result + fee.result) + 30000001; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.schedule.crate.needs use leg-returns-goal
+      pub leg-returns {𝓁} : leg-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      leg-returns known = grind_qf
+
+found 1 error

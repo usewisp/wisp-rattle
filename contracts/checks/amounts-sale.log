@@ -1,0 +1,21 @@
+/ 10_000 -> / 10_001
+error: `sale` has goals that its tactic doesn't prove
+  --> amounts/src/lib.rt:45:1
+   |
+45 | pub fn sale(held: u64, share: u16) -> u64
+   | ^
+      this-call : ThisCall
+      args : { held : ℕ; share : ℕ; }
+      requires : ⟦share ≤ 10000⟧ where share = args.share
+      ranges : { held : args.held < (2 ^ 64); share : args.share < (2 ^ 16); }
+    goal returns, line 49 : ⟦(result ≡ held * share / 10000) × (result ≤ held)⟧ where held = args.held, share = args.share, result = (args.held * args.share) / 10001
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.amounts.crate.needs use sale-returns-goal
+      pub sale-returns {𝓁} : sale-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      sale-returns known = grind_qf
+
+found 1 error

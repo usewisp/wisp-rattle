@@ -1,0 +1,43 @@
+value > 0 -> value > 1
+error: `basis` has goals that its tactic doesn't prove
+   --> fees/src/lib.rt:245:1
+    |
+245 | pub fn basis(value: u64, recipient: bool) -> bool
+    | ^
+      this-call : ThisCall
+      args : { value : ℕ; recipient : Bool; }
+      ranges : { value : args.value < (2 ^ 64); }
+      after-if-value-gt1 : { value : Bool; branch :
+      | inl way
+        if-value-gt1 : { is : 1 < args.value; }
+        if-value-le9007199254740991 : { is : args.value ≤ 9007199254740991; }
+        if-not-recipient : { is : args.recipient ≡ false; }
+        value-is : after-if-value-gt1.value ≡ true
+      | inr way
+        not-then-value-gt1 : { branch :
+        | inl way
+          if-value-gt1 : { is : args.value ≤ 1; }
+        | inr (inl way)
+          if-value-gt1 : { is : 1 < args.value; }
+          if-value-le9007199254740991 : { is : 9007199254740991 < args.value; }
+        | inr (inr way)
+          -- as in the way before, through if-value-gt1
+          if-value-le9007199254740991 : { is : args.value ≤ 9007199254740991; }
+          if-not-recipient : { is : args.recipient ≡ true; }
+        }
+        value-is : after-if-value-gt1.value ≡ false
+      }
+    goal returns, line 248 : ⟦(result ≡ true) ↔ ((0 < value) × (value < 2 ^ 53) × (recipient ≡ false))⟧ where value = args.value, recipient = args.recipient, result = after-if-value-gt1.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.after-if-value-gt1.value std.Bool.true`, at `known.after-if-value-gt1.value` = `std.Bool.false`
+      -- `known.args.value` = `1`, `known.args.recipient` = `std.Bool.false`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use basis-returns-goal
+      pub basis-returns {𝓁} : basis-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      basis-returns known = grind_qf
+
+found 1 error

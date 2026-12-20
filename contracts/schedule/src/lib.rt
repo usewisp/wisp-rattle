@@ -1,0 +1,87 @@
+#![total]
+
+pub fn rounds(count: u8, k: u8, i: u8) -> u8
+    requires { (i < k) × (2 * k ≤ count) × (count ≤ 30) }
+    ensures {
+        (result ≡ count / k + cond (ltb i (count % k)) 1 0) ×
+        (2 ≤ result) × (result ≤ count) ×
+        (specs.prefix count k i + result ≡ specs.prefix count k (i + 1)) ×
+        (specs.prefix count k 0 ≡ 0) × (specs.prefix count k k ≡ count) }
+{
+    count / k + if i < count % k { 1 } else { 0 }
+}
+
+pub fn leg(each: u128, bps: u8, count: u8, k: u8, i: u8) -> (u128, u128, u128)
+    requires { (each < 10 ^ 20) × (bps ≤ 100) × (i < k) × (2 * k ≤ count) × (count ≤ 30) }
+    ensures {
+        (result.0 ≡ each * (count / k + cond (ltb i (count % k)) 1 0)) ×
+        (result.1 ≡ result.0 * bps / 10000) × (result.1 ≤ result.0) ×
+        (result.2 ≡ result.0 + result.1 + 30000000) ×
+        (each * specs.prefix count k i + result.0 ≡ each * specs.prefix count k (i + 1)) ×
+        (each * specs.prefix count k k ≡ each * count) ×
+        (result.0 ≤ each * (count / k + cond (ltb 0 (count % k)) 1 0)) }
+{
+    let input = each * rounds(count,k,i) as u128;
+    let fee = input * bps as u128 / 10_000;
+    (input, fee, input + fee + 30_000_000)
+}
+
+pub fn cap(rung: u128, k: u8) -> u128
+    requires { rung < 10 ^ 20 }
+    ensures { result ≡ rung * k }
+{
+    rung * k as u128
+}
+
+pub fn timing(start: u64, every: u32, k: u8, i: u8, j: u8) -> (u64, u64, u128)
+    ensures {
+        (result.0 ≡ every * i) × (result.1 ≡ every * k) ×
+        (result.2 ≡ start + (i + j * k) * every) }
+{
+    let offset = every as u64 * i as u64;
+    let step = every as u64 * k as u64;
+    (offset, step, start as u128 + (offset + j as u64 * step) as u128)
+}
+
+// k counts distinct, syntactically valid mints.
+pub fn terms(k: u8, basket: bool, count: u8, each: u128, every: u32) -> bool
+    ensures {
+        (result ≡ true) ↔ ((basket ≡ true → (2 ≤ k) × (k ≤ 5)) ×
+            (basket ≡ false → k ≡ 1) × (2 * k ≤ count) × (count ≤ 30) ×
+            (10000000 ≤ each) × (each < 10 ^ 20) ×
+            ((every ≡ 3600000) ⊎ (every ≡ 14400000) ⊎ (every ≡ 43200000) ⊎
+             (every ≡ 86400000) ⊎ (every ≡ 604800000))) }
+{
+    let ok = if basket { k >= 2 && k <= 5 } else { k == 1 };
+    ok && count >= 2 * k && count <= 30 && each >= 10_000_000 && each < 100_000_000_000_000_000_000 &&
+        (every == 3_600_000 || every == 14_400_000 || every == 43_200_000 ||
+         every == 86_400_000 || every == 604_800_000)
+}
+
+pub fn deadline(created: u64, every: u32, i: u8, now: u64) -> (u128,u128)
+    ensures {
+        let begin = created + every * i in
+        (result.0 ≡ begin + cond (ltb (every / 2) 900000) 900000 (every / 2)) ×
+        (result.1 ≡ cond (ltb (now + 60000) begin) begin 0) }
+{
+    let begin = created as u128 + every as u128 * i as u128;
+    let half = every / 2;
+    let slack = if half > 900_000 { half } else { 900_000 };
+    (begin + slack as u128, if begin > now as u128 + 60_000 { begin } else { 0 })
+}
+
+// Every leg must fit. The first has at least as many rounds as any other.
+pub fn fits(each: u128, bps: u8, count: u8, k: u8, net: u64) -> bool
+    requires { (each < 10 ^ 20) × (bps ≤ 100) × (0 < k) × (2 * k ≤ count) × (count ≤ 30) }
+    ensures {
+        let largest = each * (count / k + cond (ltb 0 (count % k)) 1 0) in
+        ((result ≡ true) ↔ (largest + largest * bps / 10000 + 30000000 ≤ net)) ×
+        (result ≡ true → each * count ≤ k * net) }
+{
+    let (largest,_,required) = leg(each,bps,count,k,0);
+    prove! { count ≡ count / k * k + count % k };
+    prove! { count ≤ (count / k + cond (ltb 0 (count % k)) 1 0) * k };
+    prove! { each * count ≤ largest * k };
+    prove! { required ≤ net → largest * k ≤ k * net };
+    required <= net as u128
+}

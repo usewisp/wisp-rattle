@@ -1,0 +1,30 @@
+* 10_000 -> * 9_999
+error: `budget` has goals that its tactic doesn't prove
+  --> fees/src/lib.rt:38:1
+   |
+38 | pub fn budget(total: u64, bps: u16) -> u64
+   | ^
+      this-call : ThisCall
+      args : { total : ℕ; bps : ℕ; }
+      ranges : { total : args.total < (2 ^ 64); bps : args.bps < (2 ^ 16); }
+    goal returns, line 41 : ⟦(result ≡ total * 10000 / (10000 + bps)) × (result + result * bps / 10000 ≤ total)⟧ where total = args.total, bps = args.bps, result = (args.total * 9999) / (10000 + args.bps)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.total 9999) (Prim.Native.Nat.◌+◌ 10000 known.args.bps)) (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.total 10000) (Prim.Native.Nat.◌+◌ 10000 known.args.bps))`
+      -- at `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.total 9999) (Prim.Native.Nat.◌+◌ 10000 known.args.bps)` = `1`
+      -- `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.total 10000) (Prim.Native.Nat.◌+◌ 10000 known.args.bps)` = `2`, `known.args.total` = `2`, `known.args.bps` = `0`
+      -- `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ 10000 known.args.bps) (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.total 9999) (Prim.Native.Nat.◌+◌ 10000 known.args.bps))`
+      -- = `10000`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ 10000 known.args.bps) (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.total 10000) (Prim.Native.Nat.◌+◌ 10000 known.args.bps))`
+      -- = `20000`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.total 9999) (Prim.Native.Nat.◌+◌ 10000 known.args.bps)` = `9998`
+      -- `Prim.Native.Nat.◌*◌ known.args.bps (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.total 9999) (Prim.Native.Nat.◌+◌ 10000 known.args.bps))` = `0`
+      -- `Prim.Native.Nat.◌*◌ known.args.bps (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.total 10000) (Prim.Native.Nat.◌+◌ 10000 known.args.bps))` = `0`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.total 10000) (Prim.Native.Nat.◌+◌ 10000 known.args.bps)` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use budget-returns-goal
+      pub budget-returns {𝓁} : budget-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      budget-returns known = grind_qf
+
+found 1 error

@@ -1,0 +1,22 @@
+j as u64 * step -> i as u64 * step
+error: `timing` has goals that its tactic doesn't prove
+  --> schedule/src/lib.rt:35:1
+   |
+35 | pub fn timing(start: u64, every: u32, k: u8, i: u8, j: u8) -> (u64, u64, u128)
+   | ^
+      this-call : ThisCall
+      args : { start : ℕ; every : ℕ; k : ℕ; i : ℕ; j : ℕ; }
+      ranges : { start : args.start < (2 ^ 64); every : args.every < (2 ^ 32); k : args.k < (2 ^ 8); i : args.i < (2 ^ 8); j : args.j < (2 ^ 8); }
+      offset : { result : ℕ; is : offset.result ≡ args.every * args.i; range : offset.result < (2 ^ 64); }
+      step : { result : ℕ; is : step.result ≡ args.every * args.k; range : step.result < (2 ^ 64); }
+    goal returns, line 42 : ⟦(result.0 ≡ every * i) × (result.1 ≡ every * k) × (result.2 ≡ start + (i + j * k) * every)⟧ where start = args.start, every = args.every, k = args.k, i = args.i, j = args.j, result = { 0 = offset.result; 1 = step.result; 2 = args.start + (offset.result + (args.i * step.result)); }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.schedule.crate.needs use timing-returns-goal
+      pub timing-returns {𝓁} : timing-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      timing-returns known = grind_qf
+
+found 1 error

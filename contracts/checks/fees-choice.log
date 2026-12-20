@@ -1,0 +1,63 @@
+now < 1_795 -> now <= 1_795
+error: `choice` has goals that its tactic doesn't prove
+   --> fees/src/lib.rt:105:1
+    |
+105 | pub fn choice(now: u64, accepted: u64, tier_rate: u16) -> u16
+    | ^
+      this-call : ThisCall
+      args : { now : ℕ; accepted : ℕ; tier_rate : ℕ; }
+      requires : ⟦(0 < tier_rate) × (tier_rate ≤ 50)⟧ where tier_rate = args.tier_rate
+      ranges : { now : args.now < (2 ^ 64); accepted : args.accepted < (2 ^ 64); tier_rate : args.tier_rate < (2 ^ 16); }
+      if-now-le1795737600000 : { is : 1795737600000 < args.now; }
+      if-now-accepted : { is : args.accepted ≤ args.now; }
+      -- no longer known: if-now-le1795737600000, if-now-accepted
+      if-now-le1795737600000 : { value : ℕ; branch :
+      | inl way
+        if-now-le1795737600000 : { is : args.now ≤ 1795737600000; }
+        value-is : if-now-le1795737600000.value ≡ 1
+      | inr way
+        if-now-le1795737600000 : { is : 1795737600000 < args.now; }
+        after-if-now-accepted : { value : ℕ; branch :
+        | inl way
+          if-now-accepted : { is : args.accepted ≤ args.now; }
+          if-now-lt2592000000 : { is : (args.now - args.accepted) < 2592000000; }
+          if-tier_rate-gt25 : { is : 25 < args.tier_rate; }
+          value-is : after-if-now-accepted.value ≡ 25
+        | inr way
+          not-then-now-accepted : { branch :
+          | inl way
+            if-now-accepted : { is : args.now < args.accepted; }
+          | inr (inl way)
+            if-now-accepted : { is : args.accepted ≤ args.now; }
+            if-now-lt2592000000 : { is : 2592000000 ≤ (args.now - args.accepted); }
+          | inr (inr way)
+            -- as in the way before, through if-now-accepted
+            if-now-lt2592000000 : { is : (args.now - args.accepted) < 2592000000; }
+            if-tier_rate-gt25 : { is : args.tier_rate ≤ 25; }
+          }
+          value-is : after-if-now-accepted.value ≡ args.tier_rate
+        }
+        ranges-after-if-now-accepted : { value : after-if-now-accepted.value < (2 ^ 16); }
+        value-is : if-now-le1795737600000.value ≡ after-if-now-accepted.value
+      }
+      ranges-if-now-le1795737600000 : { value : if-now-le1795737600000.value < (2 ^ 16); }
+    goal returns, line 115 : ⟦(result ≤ tier_rate) × (result ≡ cond (ltb now 1795737600000) 1 (cond (ltb now accepted) tier_rate (cond (ltb now (accepted + 2592000000)) (cond (ltb tier_rate 25) tier_rate 25) tier_rate)))⟧ where now = args.now, accepted = args.accepted, tier_rate = args.tier_rate, result = if-now-le1795737600000.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.if-now-le1795737600000.value (std.Bool.cond (native.Compare.is_le (Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.now) 1795737600000)) 1 (std.Bool.cond (native.Bool.ltb known.args.now known.args.accepted) known.args.tier_rate (std.Bool.cond (native.Bool.ltb known.args.now (Prim.Native.Nat.◌+◌
+      -- known.args.accepted 2592000000)) (std.Bool.cond (native.Bool.ltb kno…`
+      -- at `std.Bool.cond (native.Compare.is_le (Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.now) 1795737600000)) 1 (std.Bool.cond (native.Bool.ltb known.args.now known.args.accepted) known.args.tier_rate (std.Bool.cond (native.Bool.ltb known.args.now (Prim.Native.Nat.◌+◌ known.args.accepted 259…`
+      -- = `2`, `known.if-now-le1795737600000.value` = `1`, `known.args.tier_rate` = `2`, `known.args.now` = `1795737600000`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.now) 1795737600000`
+      -- = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.now 1795737600000` = `std.Bool.false`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.now) known.args.accepted` = `Prim.Native.Nat.gt`
+      -- `native.Bool.ltb known.args.now known.args.accepted` = `std.Bool.false`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.now) (Prim.Native.Nat.◌+◌ known.args.accepted 2592000000)`
+      -- = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.now (Prim.Native.Nat.◌+◌ known.args.accepted 2592000000)` = `std.Bool.false`
+      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.tier_rate) 25` = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.tier_rate 25` = `std.Bool.true`, and 4 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use choice-returns-goal
+      pub choice-returns {𝓁} : choice-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      choice-returns known = grind_qf
+
+found 1 error

@@ -1,0 +1,46 @@
+begin > now -> begin >= now
+error: `deadline` has goals that its tactic doesn't prove
+  --> schedule/src/lib.rt:61:1
+   |
+61 | pub fn deadline(created: u64, every: u32, i: u8, now: u64) -> (u128,u128)
+   | ^
+      this-call : ThisCall
+      args : { created : ℕ; every : ℕ; i : ℕ; now : ℕ; }
+      ranges : { created : args.created < (2 ^ 64); every : args.every < (2 ^ 32); i : args.i < (2 ^ 8); now : args.now < (2 ^ 64); }
+      begin : { result : ℕ; is : begin.result ≡ args.created + (args.every * args.i); range : begin.result < (2 ^ 128); }
+      half : { result : ℕ; is : half.result ≡ args.every / 2; range : half.result < (2 ^ 32); }
+      if-half-gt900000 : { slack : ℕ; branch :
+      | inl way
+        if-half-gt900000 : { is : 900000 < half.result; }
+        slack-is : if-half-gt900000.slack ≡ half.result
+      | inr way
+        if-half-gt900000 : { is : half.result ≤ 900000; }
+        slack-is : if-half-gt900000.slack ≡ 900000
+      }
+      ranges-if-half-gt900000 : { slack : if-half-gt900000.slack < (2 ^ 32); }
+      if-begin-now : { value : ℕ; branch :
+      | inl way
+        if-begin-now : { is : (args.now + 60000) ≤ begin.result; }
+        value-is : if-begin-now.value ≡ begin.result
+      | inr way
+        if-begin-now : { is : begin.result < (args.now + 60000); }
+        value-is : if-begin-now.value ≡ 0
+      }
+      ranges-if-begin-now : { value : if-begin-now.value < (2 ^ 128); }
+    goal returns, line 70 : ⟦let begin = created + every * i in (result.0 ≡ begin + cond (ltb (every / 2) 900000) 900000 (every / 2)) × (result.1 ≡ cond (ltb (now + 60000) begin) begin 0)⟧ where created = args.created, every = args.every, i = args.i, now = args.now, result = (begin.result + if-half-gt900000.slack, if-begin-now.value)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.if-begin-now.value (std.Bool.cond (native.Bool.ltb (Prim.Native.Nat.◌+◌ known.args.now 60000) (Prim.Native.Nat.◌+◌ known.args.created (Prim.Native.Nat.◌*◌ known.args.every known.args.i))) (Prim.Native.Nat.◌+◌ known.args.created (Prim.Native.Nat.◌*◌ known.args.every known.args.i)) 0)`
+      -- at `std.Bool.cond (native.Bool.ltb (Prim.Native.Nat.◌+◌ known.args.now 60000) (Prim.Native.Nat.◌+◌ known.args.created (Prim.Native.Nat.◌*◌ known.args.every known.args.i))) (Prim.Native.Nat.◌+◌ known.args.created (Prim.Native.Nat.◌*◌ known.args.every known.args.i)) 0`
+      -- = `0`, `known.if-begin-now.value` = `60000`, `known.args.created` = `60000`, `known.args.every` = `1800002`, `known.args.i` = `0`, `Prim.Native.Nat.◌*◌ known.args.every known.args.i` = `0`, `known.args.now` = `0`, `known.begin.result` = `60000`, `known.if-half-gt900000.slack` = `900001`, `Prim.Native.Nat.◌/◌ known.args.every 2` = `900001`, `known.half.result` = `900001`,
+      -- `Prim.Native.Nat.◌%◌ known.args.every 2` = `0`, `native.Bool.ltb (Prim.Native.Nat.◌+◌ known.args.now 60000) (Prim.Native.Nat.◌+◌ known.args.created (Prim.Native.Nat.◌*◌ known.args.every known.args.i))`
+      -- = `std.Bool.false`, and 1 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.schedule.crate.needs use deadline-returns-goal
+      pub deadline-returns {𝓁} : deadline-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      deadline-returns known = grind_qf
+
+found 1 error

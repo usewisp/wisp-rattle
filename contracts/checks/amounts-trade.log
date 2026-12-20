@@ -1,0 +1,50 @@
+raw > 0 -> raw > 1
+error: `trade` has goals that its tactic doesn't prove
+  --> amounts/src/lib.rt:78:1
+   |
+78 | pub fn trade(raw: u128, sol: bool) -> bool
+   | ^
+      this-call : ThisCall
+      args : { raw : ℕ; sol : Bool; }
+      ranges : { raw : args.raw < (2 ^ 128); }
+      after-if-raw-gt1 : { value : Bool; branch :
+      | inl way
+        if-raw-gt1 : { is : 1 < args.raw; }
+        if-raw-le18446744073709551615 : { is : args.raw ≤ 18446744073709551615; }
+        after-if-not-sol : { branch :
+        | inl way
+          if-not-sol : { is : args.sol ≡ false; }
+        | inr way
+          if-not-sol : { is : args.sol ≡ true; }
+          if-raw-le9007199254740991 : { is : args.raw ≤ 9007199254740991; }
+        }
+        value-is : after-if-raw-gt1.value ≡ true
+      | inr way
+        not-then-raw-gt1 : { branch :
+        | inl way
+          if-raw-gt1 : { is : args.raw ≤ 1; }
+        | inr (inl way)
+          if-raw-gt1 : { is : 1 < args.raw; }
+          if-raw-le18446744073709551615 : { is : 18446744073709551615 < args.raw; }
+        | inr (inr way)
+          -- as in the way before, through if-raw-gt1
+          if-raw-le18446744073709551615 : { is : args.raw ≤ 18446744073709551615; }
+          if-not-sol : { is : args.sol ≡ true; }
+          if-raw-le9007199254740991 : { is : 9007199254740991 < args.raw; }
+        }
+        value-is : after-if-raw-gt1.value ≡ false
+      }
+    goal returns, line 82 : ⟦(result ≡ true) ↔ ((0 < raw) × (raw < 2 ^ 64) × (sol ≡ true → raw < 2 ^ 53))⟧ where raw = args.raw, sol = args.sol, result = after-if-raw-gt1.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.after-if-raw-gt1.value std.Bool.true`, at `known.after-if-raw-gt1.value` = `std.Bool.false`, `known.args.raw`
+      -- = `1`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.amounts.crate.needs use trade-returns-goal
+      pub trade-returns {𝓁} : trade-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      trade-returns known = grind_qf
+
+found 1 error

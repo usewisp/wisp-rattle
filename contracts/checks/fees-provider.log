@@ -1,0 +1,25 @@
++ rent as u64 -> + 0
+error: `provider` has goals that its tactic doesn't prove
+  --> fees/src/lib.rt:63:1
+   |
+63 | pub fn provider(gross: u64, rate: u32, rent: u32) -> u64
+   | ^
+      this-call : ThisCall
+      args : { gross : ℕ; rate : ℕ; rent : ℕ; }
+      requires : ⟦(gross < 2 ^ 53) × (rate ≤ 3500000) × (rent ≤ 6000000)⟧ where gross = args.gross, rate = args.rate, rent = args.rent
+      ranges : { gross : args.gross < (2 ^ 64); rate : args.rate < (2 ^ 32); rent : args.rent < (2 ^ 32); }
+    goal returns, line 67 : ⟦result ≡ gross * rate / 1000000000 + rent⟧ where gross = args.gross, rate = args.rate, rent = args.rent, result = ((args.gross * args.rate) / 1000000000) + 0
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.fees.contracts.provider-ensures-as-written {𝓁} record {} known.this-call known.args.gross known.args.rate known.args.rent (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.gross known.args.rate) 1000000000) 0)`
+      -- at `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.gross known.args.rate) 1000000000` = `0`, `Prim.Native.Nat.◌*◌ known.args.gross known.args.rate` = `0`, `known.args.rent` = `1`
+      -- `known.args.gross` = `0`, `known.args.rate` = `0`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.gross known.args.rate) 1000000000` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use provider-returns-goal
+      pub provider-returns {𝓁} : provider-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      provider-returns known = grind_qf
+
+found 1 error

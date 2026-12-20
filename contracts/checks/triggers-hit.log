@@ -1,0 +1,43 @@
+a <= b -> a < b
+error: `hit` has goals that its tactic doesn't prove
+  --> triggers/src/lib.rt:48:1
+   |
+48 | pub fn hit(below: bool, l: u64, t: u64, input: u64, out: u64) -> bool
+   | ^
+      this-call : ThisCall
+      args : { below : Bool; l : ℕ; t : ℕ; input : ℕ; out : ℕ; }
+      ranges : { l : args.l < (2 ^ 64); t : args.t < (2 ^ 64); input : args.input < (2 ^ 64); out : args.out < (2 ^ 64); }
+      after-if-input-eq0-2 : { branch :
+      | inl way
+        if-input-eq0 : { is : args.input ≡ 0; }
+      | inr way
+        if-input-eq0 : { is : ¬ (args.input ≡ 0); }
+        if-out-eq0 : { is : args.out ≡ 0; }
+      }
+      -- no longer known: after-if-input-eq0-2
+      if-input-eq0 : { is : ¬ (args.input ≡ 0); }
+      if-out-eq0 : { is : ¬ (args.out ≡ 0); }
+      a : { result : ℕ; is : a.result ≡ args.input * args.t; range : a.result < (2 ^ 128); }
+      b : { result : ℕ; is : b.result ≡ args.out * args.l; range : b.result < (2 ^ 128); }
+      if-below : { value : Bool; branch :
+      | inl way
+        if-below : { is : args.below ≡ true; }
+        value-is : if-below.value ≡ ltb a.result b.result
+      | inr way
+        if-below : { is : args.below ≡ false; }
+        value-is : if-below.value ≡ leb b.result a.result
+      }
+    goal returns, line 56 : ⟦(result ≡ true) ↔ ((0 < input) × (0 < out) × (below ≡ true → input * t ≤ out * l) × (below ≡ false → out * l ≤ input * t))⟧ where below = args.below, l = args.l, t = args.t, input = args.input, out = args.out, result = if-below.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.if-below.value std.Bool.true`, at `known.if-below.value` = `std.Bool.false`, `known.args.input` = `1`, `known.args.out` = `1`, `known.args.below` = `std.Bool.true`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.a.result) known.b.result`
+      -- = `Prim.Native.Nat.gt`, `native.Bool.ltb known.a.result known.b.result` = `std.Bool.false`, `known.b.result` = `0`, `known.args.l` = `0`, `Prim.Native.Nat.◌*◌ known.args.out known.args.l` = `0`, `known.a.result` = `0`, `known.args.t` = `0`, `Prim.Native.Nat.◌*◌ known.args.input known.args.t` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.triggers.crate.needs use hit-returns-goal
+      pub hit-returns {𝓁} : hit-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      hit-returns known = grind_qf
+
+found 1 error

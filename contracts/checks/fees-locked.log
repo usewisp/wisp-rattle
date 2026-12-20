@@ -1,0 +1,53 @@
+left as u64 -> 0
+error: `locked` has goals that its tactic doesn't prove
+   --> fees/src/lib.rt:149:1
+    |
+149 | pub fn locked(total: u128, unlocked: u128, claimed: u64, balance: u64) -> u64
+    | ^
+      this-call : ThisCall
+      args : { total : ℕ; unlocked : ℕ; claimed : ℕ; balance : ℕ; }
+      ranges : { total : args.total < (2 ^ 128); unlocked : args.unlocked < (2 ^ 128); claimed : args.claimed < (2 ^ 64); balance : args.balance < (2 ^ 64); }
+      if-unlocked-claimed : { is : args.unlocked ≤ args.claimed; }
+      -- no longer known: if-unlocked-claimed
+      if-unlocked-claimed : { gone : ℕ; branch :
+      | inl way
+        if-unlocked-claimed : { is : args.claimed < args.unlocked; }
+        gone-is : if-unlocked-claimed.gone ≡ args.unlocked
+      | inr way
+        if-unlocked-claimed : { is : args.unlocked ≤ args.claimed; }
+        gone : { result : ℕ; is : gone.result ≡ args.claimed; range : gone.result < (2 ^ 128); }
+        gone-is : if-unlocked-claimed.gone ≡ gone.result
+      }
+      ranges-if-unlocked-claimed : { gone : if-unlocked-claimed.gone < (2 ^ 128); }
+      if-total-gone : { is : args.total ≤ if-unlocked-claimed.gone; }
+      -- no longer known: if-total-gone
+      if-total-gone : { is : if-unlocked-claimed.gone < args.total; }
+      left : { result : ℕ; is : left.result ≡ args.total - if-unlocked-claimed.gone; range : left.result < (2 ^ 128); }
+      if-left-balance : { value : ℕ; branch :
+      | inl way
+        if-left-balance : { is : left.result < args.balance; }
+        value-is : if-left-balance.value ≡ 0
+      | inr way
+        if-left-balance : { is : args.balance ≤ left.result; }
+        value-is : if-left-balance.value ≡ args.balance
+      }
+      ranges-if-left-balance : { value : if-left-balance.value < (2 ^ 64); }
+    goal returns, line 157 : ⟦let left = total - cond (ltb unlocked claimed) claimed unlocked in (result ≡ cond (ltb left balance) left balance) × (result ≤ balance) × (result ≤ total)⟧ where total = args.total, unlocked = args.unlocked, claimed = args.claimed, balance = args.balance, result = if-left-balance.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.if-left-balance.value (std.Bool.cond (native.Bool.ltb (Prim.Native.Nat.◌-◌ known.args.total (std.Bool.cond (native.Bool.ltb known.args.unlocked known.args.claimed) known.args.claimed known.args.unlocked)) known.args.balance) (Prim.Native.Nat.◌-◌ known.args.total (std.Bool.cond (native.Bool.ltb
+      -- known.args.unlocked known.args.claimed) known.args.claimed known.args.un…`
+      -- at `std.Bool.cond (native.Bool.ltb (Prim.Native.Nat.◌-◌ known.args.total (std.Bool.cond (native.Bool.ltb known.args.unlocked known.args.claimed) known.args.claimed known.args.unlocked)) known.args.balance) (Prim.Native.Nat.◌-◌ known.args.total (std.Bool.cond (native.Bool.ltb known.args.unlocked …`
+      -- = `1`, `known.if-left-balance.value` = `0`, `known.args.total` = `2`, `known.args.unlocked` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.unlocked) known.args.claimed`
+      -- = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.unlocked known.args.claimed` = `std.Bool.false`, `known.args.balance` = `3`, `known.args.claimed` = `0`, `known.left.result` = `1`, `known.if-unlocked-claimed.gone` = `1`, `Prim.Native.Nat.◌-◌ known.args.total known.if-unlocked-claimed.gone`
+      -- = `1`, `std.Bool.cond (native.Bool.ltb known.args.unlocked known.args.claimed) known.args.claimed known.args.unlocked` = `1`
+      -- `Prim.Native.Nat.◌-◌ known.args.total (std.Bool.cond (native.Bool.ltb known.args.unlocked known.args.claimed) known.args.claimed known.args.unlocked)` = `1`, and 2 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use locked-returns-goal
+      pub locked-returns {𝓁} : locked-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      locked-returns known = grind_qf
+
+found 1 error

@@ -1,0 +1,89 @@
+price <= 200_000 -> price < 200_000
+error: `withdrawal` has goals that its tactic doesn't prove
+   --> fees/src/lib.rt:277:1
+    |
+277 | pub fn withdrawal(ext: u64, negative: bool, fee: u64, fee_negative: bool,
+    | ^
+      this-call : ThisCall
+      args : { ext : ℕ; negative : Bool; fee : ℕ; fee_negative : Bool; price : ℕ; price_negative : Bool; }
+      ranges : { ext : args.ext < (2 ^ 64); fee : args.fee < (2 ^ 64); price : args.price < (2 ^ 64); }
+      after-if-negative : { value : Bool; branch :
+      | inl way
+        if-negative : { is : args.negative ≡ true; }
+        if-ext-gt0 : { is : 0 < args.ext; }
+        if-ext-lt9007199254740992 : { is : args.ext < 9007199254740992; }
+        after-if-not-fee_negative : { branch :
+        | inl way
+          if-not-fee_negative : { is : args.fee_negative ≡ false; }
+        | inr way
+          if-not-fee_negative : { is : args.fee_negative ≡ true; }
+          if-fee-eq0 : { is : args.fee ≡ 0; }
+        }
+        if-fee-lt9007199254740992 : { is : args.fee < 9007199254740992; }
+        after-if-not-price_negative : { branch :
+        | inl way
+          if-not-price_negative : { is : args.price_negative ≡ false; }
+        | inr way
+          if-not-price_negative : { is : args.price_negative ≡ true; }
+          if-price-eq0 : { is : args.price ≡ 0; }
+        }
+        if-price-lt200000 : { is : args.price < 200000; }
+        value-is : after-if-negative.value ≡ true
+      | inr way
+        not-then-negative : { branch :
+        | inl way
+          if-negative : { is : args.negative ≡ false; }
+        | inr (inl way)
+          if-negative : { is : args.negative ≡ true; }
+          if-ext-gt0 : { is : args.ext ≤ 0; }
+        | inr (inr (inl way))
+          -- as in the way before, through if-negative
+          if-ext-gt0 : { is : 0 < args.ext; }
+          if-ext-lt9007199254740992 : { is : 9007199254740992 ≤ args.ext; }
+        | inr (inr (inr (inl way)))
+          -- as in the way before, through if-ext-gt0
+          if-ext-lt9007199254740992 : { is : args.ext < 9007199254740992; }
+          if-not-fee_negative : { is : args.fee_negative ≡ true; }
+          if-fee-eq0 : { is : ¬ (args.fee ≡ 0); }
+        | inr (inr (inr (inr (inl way))))
+          -- as in the way before, through if-ext-lt9007199254740992
+          after-if-not-fee_negative : { branch :
+          | inl way
+            if-not-fee_negative : { is : args.fee_negative ≡ false; }
+          | inr way
+            if-not-fee_negative : { is : args.fee_negative ≡ true; }
+            if-fee-eq0 : { is : args.fee ≡ 0; }
+          }
+          if-fee-lt9007199254740992 : { is : 9007199254740992 ≤ args.fee; }
+        | inr (inr (inr (inr (inr (inl way)))))
+          -- as in the way before, through after-if-not-fee_negative
+          if-fee-lt9007199254740992 : { is : args.fee < 9007199254740992; }
+          if-not-price_negative : { is : args.price_negative ≡ true; }
+          if-price-eq0 : { is : ¬ (args.price ≡ 0); }
+        | inr (inr (inr (inr (inr (inr way)))))
+          -- as in the way before, through if-fee-lt9007199254740992
+          after-if-not-price_negative : { branch :
+          | inl way
+            if-not-price_negative : { is : args.price_negative ≡ false; }
+          | inr way
+            if-not-price_negative : { is : args.price_negative ≡ true; }
+            if-price-eq0 : { is : args.price ≡ 0; }
+          }
+          if-price-lt200000 : { is : 200000 ≤ args.price; }
+        }
+        value-is : after-if-negative.value ≡ false
+      }
+    goal returns, line 286 : ⟦(result ≡ true) ↔ ((negative ≡ true) × (0 < ext) × (ext < 2 ^ 53) × (fee < 2 ^ 53) × (fee_negative ≡ true → fee ≡ 0) × (price ≤ 200000) × (price_negative ≡ true → price ≡ 0))⟧ where ext = args.ext, negative = args.negative, fee = args.fee, fee_negative = args.fee_negative, price = args.price, price_negative = args.price_negative, result = after-if-negative.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.after-if-negative.value std.Bool.true`, at `known.after-if-negative.value` = `std.Bool.false`
+      -- `known.args.negative` = `std.Bool.true`, `known.args.ext` = `1`, `known.args.price` = `200000`, `known.args.fee_negative` = `std.Bool.false`, `known.args.price_negative` = `std.Bool.false`, `known.args.fee` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use withdrawal-returns-goal
+      pub withdrawal-returns {𝓁} : withdrawal-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      withdrawal-returns known = grind_qf
+
+found 1 error

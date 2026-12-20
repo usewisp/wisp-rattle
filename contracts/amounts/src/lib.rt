@@ -1,0 +1,131 @@
+#![total]
+
+// Zero is the rejection sentinel for the positive minimum. A zero limit means no limit.
+pub fn minimum(quote: u64, slip: u16) -> u64
+    ensures {
+        (result ≤ quote) × (slip ≤ 1000 → result ≡ quote * (10000 - slip) / 10000) ×
+        (1000 < slip → result ≡ 0) }
+{
+    if slip > 1_000 { return 0; }
+    (quote as u128 * (10_000 - slip as u128) / 10_000) as u64
+}
+
+pub fn limited(quote: u64, slip: u16, limit: u128) -> u64
+    ensures {
+        (result ≤ quote) × (quote < limit → result ≡ 0) × (1000 < slip → result ≡ 0) ×
+        (slip ≤ 1000 → limit ≤ quote →
+            (limit ≤ result) × (result ≡ cond (ltb (quote * (10000 - slip) / 10000) limit)
+                limit (quote * (10000 - slip) / 10000))) }
+{
+    if limit > quote as u128 || slip > 1_000 { return 0; }
+    let m = minimum(quote, slip);
+    if m > limit as u64 { m } else { limit as u64 }
+}
+
+// 1001 means limitMiss. The largest permitted slippage is inclusive.
+pub fn within(quote: u64, slip: u16, limit: u128) -> u16
+    requires { slip ≤ 1000 }
+    ensures {
+        (quote < limit → result ≡ 1001) ×
+        (limit ≤ quote → (result ≤ slip) × (limit ≤ quote * (10000 - result) / 10000) ×
+            (result < slip → quote * (9999 - result) / 10000 < limit)) }
+{
+    if limit == 0 { return slip; }
+    if limit > quote as u128 { return 1_001; }
+    let room = (quote as u128 - limit) * 10_000 / quote as u128;
+    let s = if room < slip as u128 { room as u16 } else { slip };
+    prove! { (room * quote ≤ (quote - limit) * 10000) × ((quote - limit) * 10000 < (room + 1) * quote) };
+    prove! { s * quote ≤ (quote - limit) * 10000 };
+    prove! { quote * ((10000 - s) + s) ≡ quote * 10000 };
+    prove! { quote * (10000 - s) + quote * s ≡ quote * 10000 };
+    prove! { quote * (9999 - s) + quote * (s + 1) ≡ quote * 10000 };
+    s
+}
+
+pub fn sale(held: u64, share: u16) -> u64
+    requires { share ≤ 10000 }
+    ensures { (result ≡ held * share / 10000) × (result ≤ held) }
+{
+    (held as u128 * share as u128 / 10_000) as u64
+}
+
+// Split the input to avoid a 136-bit intermediate for small multipliers.
+pub fn scale(value: u64, num: u128, den: u128) -> u128
+    requires { (0 < den) × (den ≤ 2 ^ 72) × (num ≤ 2 ^ 72) × (num ≤ 1000000000000 * den) }
+    ensures {
+        (result ≡ value * num / den) × (result * den ≤ value * num) × (value * num < (result + 1) * den) }
+{
+    prove! { value / 65536 < 281474976710656 };
+    let high = (value as u128 / 65536) * num;
+    let q = high / den;
+    let low = (high % den) * 65536 + (value as u128 % 65536) * num;
+    prove! { (value / 65536) * num ≤ (value / 65536) * (1000000000000 * den) };
+    prove! { high ≤ (value / 65536) * (1000000000000 * den) };
+    prove! { q ≤ (value / 65536) * 1000000000000 };
+    prove! { q * den + high % den ≡ high };
+    prove! { value * num ≡ q * 65536 * den + low };
+    let scaled = q * 65536 + low / den;
+    prove! { (scaled * den ≤ value * num) × (value * num < (scaled + 1) * den) };
+    scaled
+}
+
+// Decimal point removed, with trailing fractional zeros restored by the reader.
+pub fn parse(whole: u128, fraction: u64, unit: u64) -> u128
+    requires { (whole < 10 ^ 20) × (fraction < unit) × (unit ≤ 10 ^ 18) }
+    ensures {
+        (result ≡ whole * unit + fraction) × (result / unit ≡ whole) × (result % unit ≡ fraction) }
+{
+    whole * unit as u128 + fraction as u128
+}
+
+pub fn format(raw: u128, unit: u64) -> (u128,u64)
+    requires { 0 < unit }
+    ensures {
+        (result.0 ≡ raw / unit) × (result.1 ≡ raw % unit) ×
+        (result.0 * unit + result.1 ≡ raw) × (result.1 < unit) }
+{
+    (raw / unit as u128, (raw % unit as u128) as u64)
+}
+
+pub fn trade(raw: u128, sol: bool) -> bool
+    ensures {
+        (result ≡ true) ↔ ((0 < raw) × (raw < 2 ^ 64) × (sol ≡ true → raw < 2 ^ 53)) }
+{
+    raw > 0 && raw <= 18_446_744_073_709_551_615 && (!sol || raw <= 9_007_199_254_740_991)
+}
+
+// rail.unitsText: cut is the power of ten for discarded places.
+pub fn display(raw: u128, cut: u64, up: bool) -> u128
+    requires { 0 < cut }
+    ensures {
+        (up ≡ false → result ≡ raw / cut) ×
+        (up ≡ true → (raw ≤ result * cut) × (result * cut < raw + cut)) }
+{
+    let q = raw / cut as u128;
+    if up && raw % cut as u128 != 0 { q + 1 } else { q }
+}
+
+pub fn lamports(whole: u128, frac: u64) -> u64
+    requires { frac < 1000000000 }
+    ensures {
+        let x = whole * 1000000000 + frac in
+        (result ≡ cond (ltb x (2 ^ 53)) x 0) × (result < 2 ^ 53) }
+{
+    if whole > 9_007_199 { return 0; }
+    let raw = parse(whole, frac, 1_000_000_000);
+    if raw < 9_007_199_254_740_992 { raw as u64 } else { 0 }
+}
+
+// Validate the lengths of decimal fields after trimming and splitting.
+// For SOL the integer prefix is unbounded and a dot needs a digit.
+// Token input allows a trailing dot but at most 20 whole digits.
+pub fn precision(sol: bool, whole: u32, dot: bool, digits: u32, decimals: u8, nonzero: bool) -> bool
+    ensures {
+        (result ≡ true) ↔ ((nonzero ≡ true) × (digits ≤ decimals) ×
+            (sol ≡ true → (decimals ≡ 9) × (dot ≡ true → 0 < digits)) ×
+            (sol ≡ false → (whole ≤ 20) × (decimals ≤ 18))) }
+{
+    if !nonzero || digits > decimals as u32 { return false; }
+    if sol { decimals == 9 && (!dot || digits > 0) }
+    else { whole <= 20 && decimals <= 18 }
+}

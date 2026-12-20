@@ -1,0 +1,57 @@
+5_000u128 -> 5_001u128
+error: `debit` has goals that its tactic doesn't prove
+   --> fees/src/lib.rt:217:1
+    |
+217 | pub fn debit(buy: bool, input: u64, output: u64, bps: u16, rent: u64, tip: u64, priority: u64) -> u128
+    | ^
+      this-call : ThisCall
+      args : { buy : Bool; input : ℕ; output : ℕ; bps : ℕ; rent : ℕ; tip : ℕ; priority : ℕ; }
+      requires : ⟦bps ≤ 10000⟧ where bps = args.bps
+      ranges : { input : args.input < (2 ^ 64); output : args.output < (2 ^ 64); bps : args.bps < (2 ^ 16); rent : args.rent < (2 ^ 64); tip : args.tip < (2 ^ 64); priority : args.priority < (2 ^ 64); }
+      if-buy : { value : ℕ; branch :
+      | inl way
+        if-buy : { is : args.buy ≡ true; }
+        value-is : if-buy.value ≡ args.input
+      | inr way
+        if-buy : { is : args.buy ≡ false; }
+        value-is : if-buy.value ≡ args.output
+      }
+      ranges-if-buy : { value : if-buy.value < (2 ^ 64); }
+      charge-fee : { result : ℕ; ensures : { value : ⟦(result ≡ amount * bps / 10000) × (result ≤ amount)⟧ where amount = if-buy.value, bps = args.bps, result = charge-fee.result; }; range : charge-fee.result < (2 ^ 64); }
+      network : { result : ℕ; is : network.result ≡ 5001 + args.priority; range : network.result < (2 ^ 128); }
+      if-network-gt250000 : { ceiling : ℕ; branch :
+      | inl way
+        if-network-gt250000 : { is : 250000 < network.result; }
+        ceiling-is : if-network-gt250000.ceiling ≡ network.result
+      | inr way
+        if-network-gt250000 : { is : network.result ≤ 250000; }
+        ceiling-is : if-network-gt250000.ceiling ≡ 250000
+      }
+      ranges-if-network-gt250000 : { ceiling : if-network-gt250000.ceiling < (2 ^ 128); }
+      if-buy-2 : { value : ℕ; branch :
+      | inl way
+        if-buy-2 : { is : args.buy ≡ true; }
+        value-is : if-buy-2.value ≡ args.input
+      | inr way
+        if-buy-2 : { is : args.buy ≡ false; }
+        value-is : if-buy-2.value ≡ 0
+      }
+      ranges-if-buy-2 : { value : if-buy-2.value < (2 ^ 64); }
+    goal returns, line 226 : ⟦let network = cond (ltb (5000 + priority) 250000) 250000 (5000 + priority) in result ≡ cond buy input 0 + cond buy input output * bps / 10000 + network + rent + tip⟧ where buy = args.buy, input = args.input, output = args.output, bps = args.bps, rent = args.rent, tip = args.tip, priority = args.priority, result = (((if-buy-2.value + charge-fee.result) + if-network-gt250000.ceiling) + args.rent) + args.tip
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.fees.contracts.debit-ensures-as-written {𝓁} record {} known.this-call known.args.buy known.args.input known.args.output known.args.bps known.args.rent known.args.tip known.args.priority (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ known.if-buy-2.value
+      -- known.charge-fee.result) known.if-network-gt250000.ceiling) known.args.rent) known.…`
+      -- at `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ (std.Bool.cond known.args.buy known.args.input known.args.output) known.args.bps) 10000` = `0`
+      -- `Prim.Native.Nat.◌*◌ (std.Bool.cond known.args.buy known.args.input known.args.output) known.args.bps` = `0`, `std.Bool.cond known.args.buy known.args.input known.args.output` = `0`
+      -- `std.Bool.cond (native.Bool.ltb (Prim.Native.Nat.◌+◌ 5000 known.args.priority) 250000) 250000 (Prim.Native.Nat.◌+◌ 5000 known.args.priority)` = `250000`
+      -- `std.Bool.cond known.args.buy known.args.input 0` = `0`, `known.args.rent` = `0`, `known.args.tip` = `0`, `known.args.bps` = `0`, `known.charge-fee.result` = `0`, `known.if-network-gt250000.ceiling` = `250001`, `known.if-buy-2.value` = `0`, `known.args.buy` = `std.Bool.true`, and 12 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use debit-returns-goal
+      pub debit-returns {𝓁} : debit-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      debit-returns known = grind_qf
+
+found 1 error

@@ -1,0 +1,67 @@
+size - desired > ceiling -> size - desired >= ceiling
+error: `quote` has goals that its tactic doesn't prove
+   --> fees/src/lib.rt:171:1
+    |
+171 | pub fn quote(desired: u64, capacity: u128, ceiling: u64, rate: u32, rent: u32) -> u64
+    | ^
+      this-call : ThisCall
+      args : { desired : ℕ; capacity : ℕ; ceiling : ℕ; rate : ℕ; rent : ℕ; }
+      requires : ⟦(rate ≤ 3500000) × (rent ≤ 6000000)⟧ where rate = args.rate, rent = args.rent
+      ranges : { desired : args.desired < (2 ^ 64); capacity : args.capacity < (2 ^ 128); ceiling : args.ceiling < (2 ^ 64); rate : args.rate < (2 ^ 32); rent : args.rent < (2 ^ 32); }
+      if-desired-eq0 : { is : ¬ (args.desired ≡ 0); }
+      if-capacity-ge9007199254740992 : { is : args.capacity < 9007199254740992; }
+      -- no longer known: if-desired-eq0, if-capacity-ge9007199254740992
+      after-if-desired-eq0-2 : { branch :
+      | inl way
+        after-if-desired-eq0-3 : { branch :
+        | inl way
+          if-desired-eq0 : { is : args.desired ≡ 0; }
+        | inr way
+          if-desired-eq0 : { is : ¬ (args.desired ≡ 0); }
+          if-capacity-ge9007199254740992 : { is : 9007199254740992 ≤ args.capacity; }
+        }
+      | inr way
+        if-desired-eq0 : { is : ¬ (args.desired ≡ 0); }
+        if-capacity-ge9007199254740992 : { is : args.capacity < 9007199254740992; }
+        if-desired-capacity : { is : args.capacity < args.desired; }
+      }
+      -- no longer known: after-if-desired-eq0-2
+      if-desired-eq0 : { is : ¬ (args.desired ≡ 0); }
+      if-capacity-ge9007199254740992 : { is : args.capacity < 9007199254740992; }
+      if-desired-capacity : { is : args.desired ≤ args.capacity; }
+      gross-size : { result : ℕ; ensures : { value : ⟦(result ≡ (need + rent - 1) * 1000000000 / (1000000000 - rate) + 1) × (result ≡ need + (result * rate / 1000000000) + rent) × (result - 1 < need + ((result - 1) * rate / 1000000000) + rent)⟧ where need = args.desired, rate = args.rate, rent = args.rent, result = gross-size.result; }; range : gross-size.result < (2 ^ 64); }
+      if-size-capacity : { is : gross-size.result ≤ args.capacity; }
+      -- no longer known: if-size-capacity
+      after-if-size-capacity : { value : ℕ; branch :
+      | inl way
+        after-if-size-capacity-2 : { branch :
+        | inl way
+          if-size-capacity : { is : args.capacity < gross-size.result; }
+        | inr way
+          if-size-capacity : { is : gross-size.result ≤ args.capacity; }
+          if-size-ceiling : { is : args.ceiling ≤ (gross-size.result - args.desired); }
+        }
+        value-is : after-if-size-capacity.value ≡ 0
+      | inr way
+        if-size-capacity : { is : gross-size.result ≤ args.capacity; }
+        if-size-ceiling : { is : (gross-size.result - args.desired) < args.ceiling; }
+        value-is : after-if-size-capacity.value ≡ gross-size.result
+      }
+      ranges-after-if-size-capacity : { value : after-if-size-capacity.value < (2 ^ 64); }
+    goal returns, line 182 : ⟦let size = (desired + rent - 1) * 1000000000 / (1000000000 - rate) + 1 in ((0 < result) ↔ ((0 < desired) × (capacity < 2 ^ 53) × (size ≤ capacity) × (size ≤ desired + ceiling))) × (0 < result → (result ≡ size) × (result ≤ capacity) × (result ≡ desired + result * rate / 1000000000 + rent))⟧ where desired = args.desired, capacity = args.capacity, ceiling = args.ceiling, rate = args.rate, rent = args.rent, result = after-if-size-capacity.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.after-if-size-capacity.value`, at `known.after-if-size-capacity.value` = `0`, `known.args.desired` = `1`, `known.gross-size.result` = `1`, `known.args.capacity` = `1`, `Prim.Native.Nat.◌-◌ 1000000000 known.args.rate` = `1000000000`, `known.args.rent` = `0`,
+      -- `Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.desired known.args.rent) 1`
+      -- = `0`, `known.args.rate` = `0`, `Prim.Native.Nat.◌*◌ known.gross-size.result known.args.rate` = `0`
+      -- `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.gross-size.result known.args.rate) 1000000000` = `0`, `Prim.Native.Nat.◌-◌ known.gross-size.result 1` = `0`
+      -- `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌-◌ known.gross-size.result 1) known.args.rate` = `0`, and 9 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use quote-returns-goal
+      pub quote-returns {𝓁} : quote-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      quote-returns known = grind_qf
+
+found 1 error

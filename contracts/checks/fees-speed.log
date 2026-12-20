@@ -1,0 +1,74 @@
+45_000_000_000 -> 44_000_000_000
+error: `speed` has goals that its tactic doesn't prove
+   --> fees/src/lib.rt:119:1
+    |
+119 | pub fn speed(faster: bool, units: u64, estimate: u64) -> u64
+    | ^
+      this-call : ThisCall
+      args : { faster : Bool; units : ℕ; estimate : ℕ; }
+      requires : ⟦0 < units⟧ where units = args.units
+      ranges : { units : args.units < (2 ^ 64); estimate : args.estimate < (2 ^ 64); }
+      if-faster : { value : ℕ; branch :
+      | inl way
+        if-faster : { is : args.faster ≡ true; }
+        value-is : if-faster.value ≡ 1000000000000
+      | inr way
+        if-faster : { is : args.faster ≡ false; }
+        value-is : if-faster.value ≡ 44000000000
+      }
+      ranges-if-faster : { value : if-faster.value < (2 ^ 64); }
+      room : { result : ℕ; is : room.result ≡ if-faster.value / args.units; range : room.result < (2 ^ 64); }
+      if-faster-2 : { max : ℕ; branch :
+      | inl way
+        if-faster-2 : { is : args.faster ≡ true; }
+        max-is : if-faster-2.max ≡ 3000000
+      | inr way
+        if-faster-2 : { is : args.faster ≡ false; }
+        max-is : if-faster-2.max ≡ 1000000
+      }
+      ranges-if-faster-2 : { max : if-faster-2.max < (2 ^ 64); }
+      if-estimate-eq0 : { wanted : ℕ; branch :
+      | inl way
+        if-estimate-eq0 : { is : args.estimate ≡ 0; }
+        wanted-is : if-estimate-eq0.wanted ≡ 1
+      | inr way
+        if-estimate-eq0 : { is : ¬ (args.estimate ≡ 0); }
+        if-estimate-max : { wanted : ℕ; branch :
+        | inl way
+          if-estimate-max : { is : if-faster-2.max < args.estimate; }
+          wanted-is : if-estimate-max.wanted ≡ if-faster-2.max
+        | inr way
+          if-estimate-max : { is : args.estimate ≤ if-faster-2.max; }
+          wanted-is : if-estimate-max.wanted ≡ args.estimate
+        }
+        ranges-if-estimate-max : { wanted : if-estimate-max.wanted < (2 ^ 64); }
+        wanted-is : if-estimate-eq0.wanted ≡ if-estimate-max.wanted
+      }
+      ranges-if-estimate-eq0 : { wanted : if-estimate-eq0.wanted < (2 ^ 64); }
+      if-wanted-room : { value : ℕ; branch :
+      | inl way
+        if-wanted-room : { is : if-estimate-eq0.wanted < room.result; }
+        value-is : if-wanted-room.value ≡ if-estimate-eq0.wanted
+      | inr way
+        if-wanted-room : { is : room.result ≤ if-estimate-eq0.wanted; }
+        value-is : if-wanted-room.value ≡ room.result
+      }
+      ranges-if-wanted-room : { value : if-wanted-room.value < (2 ^ 64); }
+    goal returns, line 132 : ⟦let available = cond faster 1000000000000 45000000000 in let ceiling = cond faster 3000000 1000000 in let wanted = cond (eqb estimate 0) 1 estimate in let bound = cond (ltb wanted ceiling) wanted ceiling in (result ≡ cond (ltb (available / units) bound) (available / units) bound) × (result * units ≤ available) × ((result ≡ 0) ↔ (available < units))⟧ where faster = args.faster, units = args.units, estimate = args.estimate, result = if-wanted-room.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.if-wanted-room.value (std.Bool.cond (native.Compare.is_le (Prim.Native.Nat.compare (Prim.Native.Nat.suc (Prim.Native.Nat.◌/◌ (std.Bool.cond {A = Prim.Native.Nat.ℕ} known.args.faster 1000000000000 45000000000) known.args.units)) (std.Bool.cond (native.Bool.ltb (std.Bool.cond (native.Bool.eqb
+      -- known.args.estimate 0) 1 known.args.estimate) (std.Bool.cond {A = Prim.Native…`
+      -- at `known.if-wanted-room.value` = `0`, `known.args.faster` = `std.Bool.false`, `std.Bool.cond {A = Prim.Native.Nat.ℕ} known.args.faster 1000000000000 45000000000` = `45000000000`
+      -- `known.args.units` = `44000000001`, `Prim.Native.Nat.compare known.args.estimate 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.estimate 0` = `std.Bool.true`, `std.Bool.cond {A = Prim.Native.Nat.ℕ} known.args.faster 3000000 1000000`
+      -- = `1000000`, `known.args.estimate` = `0`, `known.if-estimate-eq0.wanted` = `1`, `known.if-faster-2.max` = `1000000`, `known.if-faster.value` = `44000000000`, `Prim.Native.Nat.◌%◌ known.if-faster.value known.args.units`
+      -- = `44000000000`, and 18 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use speed-returns-goal
+      pub speed-returns {𝓁} : speed-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      speed-returns known = grind_qf
+
+found 1 error

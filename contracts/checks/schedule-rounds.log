@@ -1,0 +1,37 @@
+i < count % -> i <= count %
+error: `rounds` has goals that its tactic doesn't prove
+ --> schedule/src/lib.rt:3:1
+  |
+3 | pub fn rounds(count: u8, k: u8, i: u8) -> u8
+  | ^
+      this-call : ThisCall
+      args : { count : ℕ; k : ℕ; i : ℕ; }
+      requires : ⟦(i < k) × (2 * k ≤ count) × (count ≤ 30)⟧ where count = args.count, k = args.k, i = args.i
+      ranges : { count : args.count < (2 ^ 8); k : args.k < (2 ^ 8); i : args.i < (2 ^ 8); }
+      if-i-count : { value : ℕ; branch :
+      | inl way
+        if-i-count : { is : args.i ≤ (args.count % args.k); }
+        value-is : if-i-count.value ≡ 1
+      | inr way
+        if-i-count : { is : (args.count % args.k) < args.i; }
+        value-is : if-i-count.value ≡ 0
+      }
+      ranges-if-i-count : { value : if-i-count.value < (2 ^ 8); }
+    goal returns, line 11 : ⟦(result ≡ count / k + cond (ltb i (count % k)) 1 0) × (2 ≤ result) × (result ≤ count) × (specs.prefix count k i + result ≡ specs.prefix count k (i + 1)) × (specs.prefix count k 0 ≡ 0) × (specs.prefix count k k ≡ count)⟧ where count = args.count, k = args.k, i = args.i, result = (args.count / args.k) + if-i-count.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for
+      -- `std.Path.◌≡◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌/◌ known.args.count known.args.k) known.if-i-count.value) (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌/◌ known.args.count known.args.k) (std.Bool.cond {A = Prim.Native.Nat.ℕ} (native.Bool.ltb known.args.i (Prim.Native.Nat.◌%◌ known.args.count known.args.k)) 1 0))`
+      -- at `std.Bool.cond {A = Prim.Native.Nat.ℕ} (native.Bool.ltb known.args.i (Prim.Native.Nat.◌%◌ known.args.count known.args.k)) 1 0` = `0`, `known.if-i-count.value` = `1`, `known.args.count`
+      -- = `2`, `known.args.k` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.i) (Prim.Native.Nat.◌%◌ known.args.count known.args.k)` = `Prim.Native.Nat.gt`
+      -- `native.Bool.ltb known.args.i (Prim.Native.Nat.◌%◌ known.args.count known.args.k)` = `std.Bool.false`, `known.args.i` = `0`, `Prim.Native.Nat.◌%◌ known.args.count known.args.k` = `0`
+      -- `Prim.Native.Nat.◌*◌ known.args.k (Prim.Native.Nat.◌/◌ known.args.count known.args.k)` = `2`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.schedule.crate.needs use rounds-returns-goal
+      pub rounds-returns {𝓁} : rounds-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      rounds-returns known = grind_qf
+
+found 1 error

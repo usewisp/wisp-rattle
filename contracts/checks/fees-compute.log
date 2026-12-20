@@ -1,0 +1,33 @@
+    (units * 6 + 4 ->     (units * 6 + 3
+error: `compute` has goals that its tactic doesn't prove
+   --> fees/src/lib.rt:267:1
+    |
+267 | pub fn compute(units: u64) -> u64
+    | ^
+      this-call : ThisCall
+      args : { units : ℕ; }
+      ranges : { units : args.units < (2 ^ 64); }
+      if-units-gt333333 : { is : 333333 < args.units; }
+      -- no longer known: if-units-gt333333
+      if-units-gt333333 : { is : args.units ≤ 333333; }
+    goal returns, line 273 : ⟦let n = (units * 6 + 4) / 5 in (result ≡ cond (ltb 400000 n) 0 n) × (result ≤ 400000)⟧ where units = args.units, result = ((args.units * 6) + 3) / 5
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for
+      -- `std.Path.◌≡◌ (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.units 6) 3) 5) (std.Bool.cond (native.Bool.ltb 400000 (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.units 6) 4) 5)) 0 (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.units 6) 4) 5))`
+      -- at `std.Bool.cond (native.Bool.ltb 400000 (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.units 6) 4) 5)) 0 (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.units 6) 4) 5)`
+      -- = `2`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.units 6) 3) 5` = `1`, `known.args.units` = `1`
+      -- `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.units 6) 4) 5` = `2`
+      -- `Prim.Native.Nat.compare 400001 (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.units 6) 4) 5)` = `Prim.Native.Nat.gt`
+      -- `native.Bool.ltb 400000 (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.units 6) 4) 5)` = `std.Bool.false`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.units 6) 3) 5` = `4`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.units 6) 4) 5` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use compute-returns-goal
+      pub compute-returns {𝓁} : compute-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      compute-returns known = grind_qf
+
+found 1 error

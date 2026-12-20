@@ -1,0 +1,43 @@
+5_250_000u128 -> 5_250_001u128
+error: `sized` has goals that its tactic doesn't prove
+   --> fees/src/lib.rt:201:1
+    |
+201 | pub fn sized(balance: u64, rent: u32, speed_cap: u32, extra: u64, cap: u64, bps: u16) -> u64
+    | ^
+      this-call : ThisCall
+      args : { balance : ℕ; rent : ℕ; speed_cap : ℕ; extra : ℕ; cap : ℕ; bps : ℕ; }
+      ranges : { balance : args.balance < (2 ^ 64); rent : args.rent < (2 ^ 32); speed_cap : args.speed_cap < (2 ^ 32); extra : args.extra < (2 ^ 64); cap : args.cap < (2 ^ 64); bps : args.bps < (2 ^ 16); }
+      reserve : { result : ℕ; is : reserve.result ≡ ((5250001 + args.rent) + args.speed_cap) + args.extra; range : reserve.result < (2 ^ 128); }
+      if-balance-reserve : { is : args.balance ≤ reserve.result; }
+      -- no longer known: if-balance-reserve
+      if-balance-reserve : { is : reserve.result < args.balance; }
+      budget-x : { result : ℕ; ensures : { value : ⟦(result ≡ total * 10000 / (10000 + bps)) × (result + result * bps / 10000 ≤ total)⟧ where total = args.balance - reserve.result, bps = args.bps, result = budget-x.result; }; range : budget-x.result < (2 ^ 64); }
+      if-cap-x : { size : ℕ; branch :
+      | inl way
+        if-cap-x : { is : args.cap < budget-x.result; }
+        size-is : if-cap-x.size ≡ args.cap
+      | inr way
+        if-cap-x : { is : budget-x.result ≤ args.cap; }
+        size-is : if-cap-x.size ≡ budget-x.result
+      }
+      ranges-if-cap-x : { size : if-cap-x.size < (2 ^ 64); }
+      if-size-lt1000000 : { value : ℕ; branch :
+      | inl way
+        if-size-lt1000000 : { is : if-cap-x.size < 1000000; }
+        value-is : if-size-lt1000000.value ≡ 0
+      | inr way
+        if-size-lt1000000 : { is : 1000000 ≤ if-cap-x.size; }
+        value-is : if-size-lt1000000.value ≡ if-cap-x.size
+      }
+      ranges-if-size-lt1000000 : { value : if-size-lt1000000.value < (2 ^ 64); }
+    goal returns, line 213 : ⟦let reserve = 5250000 + rent + speed_cap + extra in let available = (balance - reserve) * 10000 / (10000 + bps) in let size = cond (ltb cap available) cap available in (result ≡ cond (ltb size 1000000) 0 size) × (result ≤ cap) × (0 < result → result + result * bps / 10000 + reserve ≤ balance)⟧ where balance = args.balance, rent = args.rent, speed_cap = args.speed_cap, extra = args.extra, cap = args.cap, bps = args.bps, result = if-size-lt1000000.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use sized-returns-goal
+      pub sized-returns {𝓁} : sized-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      sized-returns known = grind_qf
+
+found 1 error

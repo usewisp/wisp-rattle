@@ -1,0 +1,24 @@
+* k as u128 -> * 1
+error: `cap` has goals that its tactic doesn't prove
+  --> schedule/src/lib.rt:28:1
+   |
+28 | pub fn cap(rung: u128, k: u8) -> u128
+   | ^
+      this-call : ThisCall
+      args : { rung : ℕ; k : ℕ; }
+      requires : ⟦rung < 10 ^ 20⟧ where rung = args.rung
+      ranges : { rung : args.rung < (2 ^ 128); k : args.k < (2 ^ 8); }
+    goal returns, line 32 : ⟦result ≡ rung * k⟧ where rung = args.rung, k = args.k, result = args.rung * 1
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.schedule.contracts.cap-ensures-as-written {𝓁} record {} known.this-call known.args.rung known.args.k (Prim.Native.Nat.◌*◌ known.args.rung 1)`
+      -- at `Prim.Native.Nat.◌*◌ known.args.rung known.args.k` = `0`, `known.args.rung` = `1`, `known.args.k` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.schedule.crate.needs use cap-returns-goal
+      pub cap-returns {𝓁} : cap-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cap-returns known = grind_qf
+
+found 1 error

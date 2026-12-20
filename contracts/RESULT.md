@@ -1,5 +1,7 @@
 # Verification record
 
+The [wallet arithmetic pass](#wallet-arithmetic) adds 58 checked functions and a linked comparison driver. The [30-target build](checks/money-build.log) includes all earlier targets.
+
 The [combined build](checks/all-gaps.log) passed all 25 targets, including the original 17. All 25 theorem files were nonempty. The nine binaries matched their verdicts byte for byte. No axioms were reported or verdict axiom files emitted. The four independent exit checks returned 151, 168, 145 and 89. The [extension record](#prover-and-verifier-extensions) describes the new contracts, [78 rejected changes](PROVED.md#prover-and-verifier-extensions) and three differential runs. See [remaining scope](#remaining-scope) for the current boundaries and [BUILDING.md](BUILDING.md#prover-and-verifier-extensions) for reproduction.
 
 The [previous combined build](checks/all-jacobian.log) passed for all 17 targets. See the [Jacobian results](#jacobian-pass), [rejection records](PROVED.md#jacobian-pass) and [remaining work](#open-goals).
@@ -12,7 +14,7 @@ All 51 earlier contracted Rattle functions in [PROVED.md](PROVED.md) passed, inc
 
 Field proved. `tools/check-bazel build //field:field` exited 0 (51 actions, 132.164s). Outputs include bazel-bin/field/field.theorem, field.tests.theorem and field.typing. No axioms printed. Dense Poseidon and the linked program passed. The [sparse target](checks/sparse-build.log) now passes with its original contract.
 
-Use tools/check-bazel in place of bazel for the sandbox. It runs Bazelisk using the outside test's pinned 9.3.1, a local output root and the existing repository cache with downloads disabled. Seeded registry hashes from the compiler checkout's lock file for offline resolution. The default cache was read-only and the first escalation failed.
+Use tools/check-bazel in place of bazel for the sandbox. It runs Bazelisk using the outside test's pinned 9.3.1, a lane-local output root and the existing repository cache with downloads disabled. Seeded registry hashes from the compiler checkout's lock file for offline resolution. The default cache was read-only and the first escalation failed.
 
 The first run of `tools/check-bazel run //field:field.dev -- --only zero` reached AnTT. Source syntax, endian imports and generated names resolved. In import_words the second residue must be removed with mul-mod-mod in the forward direction. Removed the three explicit question-mark declarations so the checker generates open obligations for step and montgomery without blocking all focused trials. No contract changed.
 
@@ -230,3 +232,50 @@ The Path contract starts from decoded dense arrays with the requirements above. 
 > The verifier in `../verify/src` (pairing-based Groth16 check): start with Fq2 arithmetic (reuse the proved Fq), then Fq6/Fq12 tower multiplication and squaring against their algebraic specifications, G2 point doubling/addition, and line evaluations. The Miller loop and final exponentiation are stretch goals: state precisely what was proved and what was not.
 
 The checked scope ends at the equations, single-term recurrence and binary exponentiation above. A complete verifier would still need validated decoding, curve and subgroup checks, the affine interpretation of the twist updates, the line and pairing laws, simultaneous multi-term scheduling and the Groth16 acceptance equation. The optimized Cargo final exponentiation is tested against the direct power. No security, soundness or zero-knowledge result follows.
+
+## Wallet arithmetic
+
+[All 30 targets passed](checks/money-build.log), including the previous 25. Each theorem file is nonempty. All ten executables match their verdicts byte for byte with no verdict axiom files. The four exit checks still return 151, 168, 145 and 89. No old proof or rule was changed. [Replay](BUILDING.md#wallet-arithmetic).
+
+| Library | Total checked functions | Scope |
+|---|---:|---|
+| [fees](fees/src/lib.rt) | 26 | Rates, splits, transfers, balances, buy sizing, speed, vesting and withdrawals |
+| [triggers](triggers/src/lib.rt) | 14 | Exit selection and net, limit prices, exact caps, floors and approval checks |
+| [amounts](amounts/src/lib.rt) | 11 | Decimal arithmetic, scale, minimum output and route slippage |
+| [schedule](schedule/src/lib.rt) | 7 | Terms, allocation, reserves, funding, timing and setup deadlines |
+
+[The index](PROVED.md#wallet-arithmetic) links a rejected mutation for each function. These contracts are total on the stated types and preconditions, including arithmetic and cast safety. The [GCD proof](triggers/proofs/Lib.antt) uses divisibility in both directions. The exit comparison uses a wide product so full u64 input pairs can be multiplied by the basis point factors. The [schedule prefix](schedule/specs/Lib.antt) starts at zero, advances by each leg's count and ends at the requested count. The largest-leg check bounds aggregate input by net funding across the basket. The proofs have no unfinished generated goals.
+
+[Node comparison](checks/money-differential.log) matched all 58 functions on 100,000 pseudorandom rows plus 2,048 boundary rows per function. The test uses seed 0x57d2b4a1. Each row sends inputs to [the linked Rattle binary](moneycheck/src/main.rs) and compares all selected output fields to [the installed JS or runtime source slices](tools/money/reference.mjs). Boundary cases include the safe-integer and u64 transitions, all band rates and tier edges, zero and tiny amounts, quote misses, exact trigger equality, expiry cutoffs, decimal lengths and basket limits. These rows exercise representative combinations, not an exhaustive product. The [counterexample run](checks/money-findings.log) is separate from the matched domain.
+
+### Open goals and scope
+
+The original goals below remain open outside the stated scopes. No unproved part is included in the function count.
+
+> Write it in a new proved Rattle crate (group them sensibly: `fees`, `triggers`, `amounts`, `schedule`), with the same inputs, outputs and rounding as the JavaScript, including its behaviour at the boundaries (zero, maximum, the exact band or tier edges, BigInt versus Number precision: where the JavaScript uses floating point or `Number` on values that can exceed 2^53, record that as a finding with the file and line, and model what the code actually does or state why it cannot be modelled).
+
+> nothing overflows for every input the JavaScript accepts.
+
+* The proofs cover unsigned fixed-width numeric models. JS permits unbounded signed BigInts in several low-level helpers. Platform fees and exit and limit operands generally use u64. The exit record allows 30 digits and limit ratios allow 40. Cap and floor results can be u128 but a component wider than u64 cannot be passed back into those comparisons. The cents display accepts u32 micro-price and u64 raw supply. It divides a numerator of up to 160 bits in stages with base-65,536 digits. Order creation in cents uses u64 operands. DCA leg sizing covers the full 20-digit input and rung ranges. Clock arithmetic agrees on exact integer timestamps and sums. Values beyond these ranges, malformed JS objects, coercions and non-finite numbers do not have a general equivalence proof.
+* The rate proof starts at whole USD values and the tier result is the rate, without key or reason. Feed aggregation, freshness, category and address checks are outside the proof. Fee instructions are represented by two amounts and a count for a validated band and payer. Provider costs start at decoded nine-place integers and the quote starts with combined two-note capacity. Binary64 parsing, raw prices and balances, minimum conversion, SDK fee comparison, loop convergence and rejection behavior for unusual inputs have no language-level equivalence theorem. The direct compute proof uses rational headroom. JS uses floating point. Number to fraction decoding for share multipliers is outside the proof.
+* The withdrawal model checks numeric terms. Serialization, account binding, guard presence, signing, dispatch, keeper activity, receipt checks and settlement are outside the proof. The Rust dialect IO driver is built with verification enabled. It has no functional contract for the wire format.
+
+> a stop-loss fires if and only if price <= trigger, a take-profit if and only if price >= trigger, and never both
+
+The comparison clauses hold for the percentage quote with both legs and reference present and positive token count. Exclusivity requires positive cost. The general claim has counterexamples for zero entry and net targets. A quote hit is one input to dispatch.
+
+> a limit order's fill never spends more than its budget or accepts less than its minimum
+
+Proved at the level of the arithmetic checks on a plan with canonical amounts. Actual fills and proof of composition through all JS paths remain open.
+
+> the sum of all DCA buys never exceeds the budget and the last buy takes the remainder
+
+The budget bound holds for admitted legs in the checked funding model. The last-buy rule is absent. The wallet assigns whole extra rounds to earlier legs instead.
+
+> parsing then formatting an amount returns the same amount
+
+Proved for the numeric components after splitting and padding, before grouping, scale changes or display cuts. Digit scanning, punctuation and text generation remain outside the proof. A formatted display string need not parse.
+
+> A differential test outside the proof for every function: the Rattle-compiled code against the wallet's own JavaScript function (import the real module from the path above in a Node script; do not copy its logic) on at least 100,000 random inputs plus every boundary, with identical results required.
+
+The comparisons cover each modeled function. Exhaustive JS boundary coverage beyond those domains remains open. In particular, the tests supply parsed components, synthetic state and canonical plan strings. They do not run the entire browser or an on-chain transaction.

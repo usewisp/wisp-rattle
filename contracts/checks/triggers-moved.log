@@ -1,0 +1,24 @@
+* 10_000 -> * 10_001
+error: `moved` has goals that its tactic doesn't prove
+   --> triggers/src/lib.rt:130:1
+    |
+130 | pub fn moved(input: u64, out: u64, factor: u32) -> (u128,u128)
+    | ^
+      this-call : ThisCall
+      args : { input : ℕ; out : ℕ; factor : ℕ; }
+      requires : ⟦(0 < input) × (0 < factor)⟧ where input = args.input, factor = args.factor
+      ranges : { input : args.input < (2 ^ 64); out : args.out < (2 ^ 64); factor : args.factor < (2 ^ 32); }
+      x : { result : ℕ; is : x.result ≡ args.input * args.factor; range : x.result < (2 ^ 128); }
+      y : { result : ℕ; is : y.result ≡ args.out * 10001; range : y.result < (2 ^ 128); }
+      divisor-g : { result : ℕ; ensures : { value : ⟦(0 < result) × (result ≡ specs.gcd a b)⟧ where a = x.result, b = y.result, result = divisor-g.result; }; range : divisor-g.result < (2 ^ 128); }
+    goal returns, line 141 : ⟦let x = input * factor in let y = out * 10000 in let g = specs.gcd x y in (result.0 ≡ x / g) × (result.1 ≡ y / g)⟧ where input = args.input, out = args.out, factor = args.factor, result = (x.result / divisor-g.result, y.result / divisor-g.result)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.triggers.crate.needs use moved-returns-goal
+      pub moved-returns {𝓁} : moved-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      moved-returns known = grind_qf
+
+found 1 error

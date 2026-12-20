@@ -1,0 +1,37 @@
+b == 0 -> b == 1
+error: `transfers` has goals that its tactic doesn't prove
+  --> fees/src/lib.rt:27:1
+   |
+27 | pub fn transfers(base: u64, bps: u16) -> (u64, u64, u8)
+   | ^
+      this-call : ThisCall
+      args : { base : ℕ; bps : ℕ; }
+      requires : ⟦(0 < base) × (base < 2 ^ 53) × (bps ≤ 10000)⟧ where base = args.base, bps = args.bps
+      ranges : { base : args.base < (2 ^ 64); bps : args.bps < (2 ^ 16); }
+      charge : { result : ℕ; ensures : { value : ⟦(result ≡ amount * bps / 10000) × (result ≤ amount)⟧ where amount = args.base, bps = args.bps, result = charge.result; }; range : charge.result < (2 ^ 64); }
+      split-a : { result : TupleOf (cons ℕ (cons ℕ nil)); ensures : { value : ⟦(result.1 ≡ fee * 30 / 100) × (result.0 + result.1 ≡ fee)⟧ where fee = charge.result, result = split-a.result; }; range-field-0 : split-a.result.0 < (2 ^ 64); range-field-1 : split-a.result.1 < (2 ^ 64); }
+      if-b-eq1 : { value : ℕ; branch :
+      | inl way
+        if-b-eq1 : { is : split-a.result.1 ≡ 1; }
+        value-is : if-b-eq1.value ≡ 1
+      | inr way
+        if-b-eq1 : { is : ¬ (split-a.result.1 ≡ 1); }
+        value-is : if-b-eq1.value ≡ 2
+      }
+      ranges-if-b-eq1 : { value : if-b-eq1.value < (2 ^ 8); }
+    goal returns, line 35 : ⟦(result.0 + result.1 ≡ base * bps / 10000) × (result.1 ≡ base * bps / 10000 * 30 / 100) × (result.2 ≡ cond (eqb result.1 0) 1 2)⟧ where base = args.base, bps = args.bps, result = { 0 = split-a.result.0; 1 = split-a.result.1; 2 = if-b-eq1.value; }
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.if-b-eq1.value (std.Bool.cond {A = Prim.Native.Nat.ℕ} (native.Bool.eqb known.split-a.result.1 0) 1 2)`
+      -- at `std.Bool.cond {A = Prim.Native.Nat.ℕ} (native.Bool.eqb known.split-a.result.1 0) 1 2` = `1`, `known.if-b-eq1.value` = `2`, `Prim.Native.Nat.compare known.split-a.result.1 0`
+      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb known.split-a.result.1 0` = `std.Bool.true`, `known.split-a.result.1` = `0`, `known.args.base` = `1`, `known.split-a.result.0` = `0`, `known.args.bps` = `0`, `Prim.Native.Nat.◌*◌ known.args.base known.args.bps` = `0`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.base known.args.bps) 10000`
+      -- = `0`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.base known.args.bps) 10000` = `0`, `known.charge.result` = `0`, and 2 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use transfers-returns-goal
+      pub transfers-returns {𝓁} : transfers-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      transfers-returns known = grind_qf
+
+found 1 error

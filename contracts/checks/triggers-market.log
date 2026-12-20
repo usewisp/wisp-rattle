@@ -1,0 +1,25 @@
+10_000_000_000_000 -> 10_000_000_000_001
+antt: stopped at a definition that it had to unfold, whose body this check was not handed: hand it the library that has the definition, or run the lower steps of the build again [said by antt's panic hook, once for each kind of limit; if nothing catches the limit, the process ends here with status 101]
+error: `market` has goals that its tactic doesn't prove
+  --> triggers/src/lib.rt:98:1
+   |
+98 | pub fn market(cents: u64, micros: u64, supply: u64) -> (u128,u128)
+   | ^
+      this-call : ThisCall
+      args : { cents : ℕ; micros : ℕ; supply : ℕ; }
+      requires : ⟦0 < cents⟧ where cents = args.cents
+      ranges : { cents : args.cents < (2 ^ 64); micros : args.micros < (2 ^ 64); supply : args.supply < (2 ^ 64); }
+      x : { result : ℕ; is : x.result ≡ args.cents * 10000000000001; range : x.result < (2 ^ 128); }
+      y : { result : ℕ; is : y.result ≡ args.micros * args.supply; range : y.result < (2 ^ 128); }
+      divisor-g : { result : ℕ; ensures : { value : ⟦(0 < result) × (result ≡ specs.gcd a b)⟧ where a = x.result, b = y.result, result = divisor-g.result; }; range : divisor-g.result < (2 ^ 128); }
+    goal returns, line 109 : ⟦let x = cents * 10000000000000 in let y = micros * supply in let g = specs.gcd x y in (result.0 ≡ x / g) × (result.1 ≡ y / g)⟧ where cents = args.cents, micros = args.micros, supply = args.supply, result = (x.result / divisor-g.result, y.result / divisor-g.result)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.triggers.crate.needs use market-returns-goal
+      pub market-returns {𝓁} : market-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      market-returns known = grind_qf
+
+found 1 error

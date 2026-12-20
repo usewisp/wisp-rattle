@@ -1,0 +1,81 @@
+2_750_000 -> 2_750_001
+error: `routed` has goals that its tactic doesn't prove
+   --> fees/src/lib.rt:229:1
+    |
+229 | pub fn routed(buy: bool, input: u64, output: u64, bps: u16, balance: u64,
+    | ^
+      this-call : ThisCall
+      args : { buy : Bool; input : ℕ; output : ℕ; bps : ℕ; balance : ℕ; position : ℕ; intermediate : ℕ; }
+      requires : ⟦bps ≤ 10000⟧ where bps = args.bps
+      ranges : { input : args.input < (2 ^ 64); output : args.output < (2 ^ 64); bps : args.bps < (2 ^ 16); balance : args.balance < (2 ^ 64); position : args.position < (2 ^ 64); intermediate : args.intermediate < (2 ^ 64); }
+      if-buy : { value : ℕ; branch :
+      | inl way
+        if-buy : { is : args.buy ≡ true; }
+        value-is : if-buy.value ≡ args.input
+      | inr way
+        if-buy : { is : args.buy ≡ false; }
+        value-is : if-buy.value ≡ args.output
+      }
+      ranges-if-buy : { value : if-buy.value < (2 ^ 64); }
+      charge : { result : ℕ; ensures : { value : ⟦(result ≡ amount * bps / 10000) × (result ≤ amount)⟧ where amount = if-buy.value, bps = args.bps, result = charge.result; }; range : charge.result < (2 ^ 64); }
+      fee : { result : ℕ; is : fee.result ≡ charge.result; range : fee.result < (2 ^ 128); }
+      if-buy-2 : { value : ℕ; branch :
+      | inl way
+        if-buy-2 : { is : args.buy ≡ true; }
+        value-is : if-buy-2.value ≡ args.input
+      | inr way
+        if-buy-2 : { is : args.buy ≡ false; }
+        value-is : if-buy-2.value ≡ 0
+      }
+      ranges-if-buy-2 : { value : if-buy-2.value < (2 ^ 64); }
+      total : { result : ℕ; is : total.result ≡ (((if-buy-2.value + fee.result) + 2750001) + args.position) + args.intermediate; range : total.result < (2 ^ 128); }
+      if-buy-3 : { value : ℕ; branch :
+      | inl way
+        if-buy-3 : { is : args.buy ≡ true; }
+        value-is : if-buy-3.value ≡ 0
+      | inr way
+        if-buy-3 : { is : args.buy ≡ false; }
+        value-is : if-buy-3.value ≡ args.output
+      }
+      ranges-if-buy-3 : { value : if-buy-3.value < (2 ^ 64); }
+      credit : { result : ℕ; is : credit.result ≡ args.balance + if-buy-3.value; range : credit.result < (2 ^ 128); }
+      if-buy-4 : { is : args.buy ≡ false; }
+      -- no longer known: if-buy-4
+      if-buy-4 : { spent : ℕ; branch :
+      | inl way
+        if-buy-4 : { is : args.buy ≡ true; }
+        spent-is : if-buy-4.spent ≡ total.result
+      | inr way
+        if-buy-4 : { is : args.buy ≡ false; }
+        spent : { result : ℕ; is : spent.result ≡ (250000 + fee.result) + args.intermediate; range : spent.result < (2 ^ 128); }
+        spent-is : if-buy-4.spent ≡ spent.result
+      }
+      ranges-if-buy-4 : { spent : if-buy-4.spent < (2 ^ 128); }
+      if-credit-spent : { is : if-buy-4.spent < credit.result; }
+      -- no longer known: if-credit-spent
+      if-credit-spent : { value : ℕ; branch :
+      | inl way
+        if-credit-spent : { is : if-buy-4.spent < credit.result; }
+        value-is : if-credit-spent.value ≡ credit.result - if-buy-4.spent
+      | inr way
+        if-credit-spent : { is : credit.result ≤ if-buy-4.spent; }
+        value-is : if-credit-spent.value ≡ 0
+      }
+      ranges-if-credit-spent : { value : if-credit-spent.value < (2 ^ 128); }
+    goal returns, line 242 : ⟦let fee = cond buy input output * bps / 10000 in let total = cond buy input 0 + fee + 2750000 + position + intermediate in (result.0 ≡ total) × (result.1 ≡ cond buy (balance - total) (balance + output - (250000 + fee + intermediate)))⟧ where buy = args.buy, input = args.input, output = args.output, bps = args.bps, balance = args.balance, position = args.position, intermediate = args.intermediate, result = (total.result, if-credit-spent.value)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for
+      -- `std.Path.◌≡◌ known.total.result (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ (std.Bool.cond known.args.buy known.args.input 0) (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ (std.Bool.cond known.args.buy known.args.input known.args.output) known.args.bps) 10000)) 2750000) known.args.position) known.args.intermediate)`
+      -- at `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ (std.Bool.cond known.args.buy known.args.input known.args.output) known.args.bps) 10000` = `0`
+      -- `Prim.Native.Nat.◌*◌ (std.Bool.cond known.args.buy known.args.input known.args.output) known.args.bps` = `0`, `std.Bool.cond known.args.buy known.args.input known.args.output` = `0`
+      -- `std.Bool.cond known.args.buy known.args.input 0` = `0`, `known.args.bps` = `0`, `known.args.position` = `0`, `known.args.intermediate` = `0`, `known.total.result` = `2750001`, `known.args.buy` = `std.Bool.true`, `known.args.input` = `0`, `known.args.output` = `0`, `known.if-credit-spent.value` = `1`, and 14 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use routed-returns-goal
+      pub routed-returns {𝓁} : routed-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      routed-returns known = grind_qf
+
+found 1 error

@@ -1,0 +1,37 @@
+    scaled ->     q
+error: `scale` has goals that its tactic doesn't prove
+  --> amounts/src/lib.rt:53:1
+   |
+53 | pub fn scale(value: u64, num: u128, den: u128) -> u128
+   | ^
+      this-call : ThisCall
+      args : { value : ℕ; num : ℕ; den : ℕ; }
+      requires : ⟦(0 < den) × (den ≤ 2 ^ 72) × (num ≤ 2 ^ 72) × (num ≤ 1000000000000 * den)⟧ where num = args.num, den = args.den
+      ranges : { value : args.value < (2 ^ 64); num : args.num < (2 ^ 128); den : args.den < (2 ^ 128); }
+      prove : scale-claim-0 args args.value args.num args.den
+      high : { result : ℕ; is : high.result ≡ (args.value / 65536) * args.num; range : high.result < (2 ^ 128); }
+      q : { result : ℕ; is : q.result ≡ high.result / args.den; range : q.result < (2 ^ 128); }
+      low : { result : ℕ; is : low.result ≡ ((high.result % args.den) * 65536) + ((args.value % 65536) * args.num); range : low.result < (2 ^ 128); }
+      prove-2 : scale-claim-1 args args.value args.num args.den high.result q.result low.result
+      prove-3 : scale-claim-2 args args.value args.num args.den high.result q.result low.result
+      prove-4 : scale-claim-3 args args.value args.num args.den high.result q.result low.result
+      prove-5 : scale-claim-4 args args.value args.num args.den high.result q.result low.result
+      prove-6 : scale-claim-5 args args.value args.num args.den high.result q.result low.result
+      scaled : { result : ℕ; is : scaled.result ≡ (q.result * 65536) + (low.result / args.den); range : scaled.result < (2 ^ 128); }
+      prove-7 : scale-claim-6 args args.value args.num args.den high.result q.result low.result scaled.result
+    goal returns, line 69 : ⟦(result ≡ value * num / den) × (result * den ≤ value * num) × (value * num < (result + 1) * den)⟧ where value = args.value, num = args.num, den = args.den, result = q.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.q.result (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.value known.args.num) known.args.den)`
+      -- at `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.value known.args.num) known.args.den` = `1`, `Prim.Native.Nat.◌*◌ known.args.value known.args.num` = `1`, `known.args.value` = `1`
+      -- `known.args.num` = `1`, `known.args.den` = `1`, `known.q.result` = `0`, `known.scaled.result` = `1`, `Prim.Native.Nat.◌*◌ known.scaled.result known.args.den` = `1`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ known.scaled.result 1) known.args.den`
+      -- = `2`, `Prim.Native.Nat.◌*◌ known.args.den known.scaled.result` = `1`, `known.low.result` = `1`, `Prim.Native.Nat.◌%◌ known.args.value 65536` = `1`, and 18 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.amounts.crate.needs use scale-returns-goal
+      pub scale-returns {𝓁} : scale-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      scale-returns known = grind_qf
+
+found 1 error

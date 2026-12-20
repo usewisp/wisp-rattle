@@ -1,0 +1,26 @@
+u128 * 30 / -> u128 * 29 /
+error: `split` has goals that its tactic doesn't prove
+  --> fees/src/lib.rt:20:1
+   |
+20 | pub fn split(fee: u64) -> (u64, u64)
+   | ^
+      this-call : ThisCall
+      args : { fee : ℕ; }
+      ranges : { fee : args.fee < (2 ^ 64); }
+      burn : { result : ℕ; is : burn.result ≡ (args.fee * 29) / 100; range : burn.result < (2 ^ 64); }
+    goal returns, line 24 : ⟦(result.1 ≡ fee * 30 / 100) × (result.0 + result.1 ≡ fee)⟧ where fee = args.fee, result = (args.fee - burn.result, burn.result)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.burn.result (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.fee 30) 100)`
+      -- at `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.fee 30) 100` = `3`, `known.args.fee` = `10`, `known.burn.result` = `2`
+      -- `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌*◌ known.args.fee 29) 100` = `2`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.fee 29) 100` = `90`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌*◌ known.args.fee 30) 100` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use split-returns-goal
+      pub split-returns {𝓁} : split-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      split-returns known = grind_qf
+
+found 1 error

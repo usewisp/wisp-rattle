@@ -1,0 +1,24 @@
++ fraction as u128 -> + 0
+error: `parse` has goals that its tactic doesn't prove
+  --> amounts/src/lib.rt:61:1
+   |
+61 | pub fn parse(whole: u128, fraction: u64, unit: u64) -> u128
+   | ^
+      this-call : ThisCall
+      args : { whole : ℕ; fraction : ℕ; unit : ℕ; }
+      requires : ⟦(whole < 10 ^ 20) × (fraction < unit) × (unit ≤ 10 ^ 18)⟧ where whole = args.whole, fraction = args.fraction, unit = args.unit
+      ranges : { whole : args.whole < (2 ^ 128); fraction : args.fraction < (2 ^ 64); unit : args.unit < (2 ^ 64); }
+    goal returns, line 66 : ⟦(result ≡ whole * unit + fraction) × (result / unit ≡ whole) × (result % unit ≡ fraction)⟧ where whole = args.whole, fraction = args.fraction, unit = args.unit, result = (args.whole * args.unit) + 0
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.whole known.args.unit) 0) (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.whole known.args.unit) known.args.fraction)`
+      -- at `known.args.unit` = `2`, `known.args.fraction` = `1`, `known.args.whole` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.amounts.crate.needs use parse-returns-goal
+      pub parse-returns {𝓁} : parse-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      parse-returns known = grind_qf
+
+found 1 error

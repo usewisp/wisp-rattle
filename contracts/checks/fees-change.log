@@ -1,0 +1,30 @@
+if now < cliff -> if now <= cliff
+error: `change` has goals that its tactic doesn't prove
+   --> fees/src/lib.rt:185:1
+    |
+185 | pub fn change(cliff: u64, frequency: u64, periods: u64, now: u64) -> u128
+    | ^
+      this-call : ThisCall
+      args : { cliff : ℕ; frequency : ℕ; periods : ℕ; now : ℕ; }
+      ranges : { cliff : args.cliff < (2 ^ 64); frequency : args.frequency < (2 ^ 64); periods : args.periods < (2 ^ 64); now : args.now < (2 ^ 64); }
+      if-now-cliff : { is : args.now ≤ args.cliff; }
+    goal returns-then-now-cliff, line 193 : ⟦let j = (now - cliff) / frequency + 1 in (now < cliff → result ≡ cliff) × (cliff ≤ now → result ≡ cond (eqb frequency 0) 0 (cond (ltb periods j) 0 (cliff + j * frequency))) × (0 < result → now < result)⟧ where cliff = args.cliff, frequency = args.frequency, periods = args.periods, now = args.now, result = args.cliff
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.args.cliff (std.Bool.cond (native.Compare.is_eq (Prim.Native.Nat.compare known.args.frequency 0)) 0 (std.Bool.cond (native.Bool.ltb known.args.periods (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ known.args.now known.args.cliff) known.args.frequency) 1)) 0 (Prim.Native.Nat.◌+◌
+      -- known.args.cliff (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+…`
+      -- at `std.Bool.cond (native.Compare.is_eq (Prim.Native.Nat.compare known.args.frequency 0)) 0 (std.Bool.cond (native.Bool.ltb known.args.periods (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ known.args.now known.args.cliff) known.args.frequency) 1)) 0 (Prim.Native.Nat.◌+◌ …`
+      -- = `0`, `known.args.now` = `1`, `known.args.cliff` = `1`, `known.args.frequency` = `1`, `native.Bool.eqb known.args.frequency 0` = `std.Bool.false`, `native.Bool.ltb known.args.periods (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ known.args.now known.args.cliff) known.args.frequency) 1)`
+      -- = `std.Bool.true`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ known.args.now known.args.cliff) known.args.frequency) 1) known.args.frequency`
+      -- = `1`, `known.args.periods` = `0`, `Prim.Native.Nat.◌-◌ known.args.now known.args.cliff` = `0`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ known.args.now known.args.cliff) known.args.frequency`
+      -- = `0`, `Prim.Native.Nat.◌*◌ known.args.frequency (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ known.args.now known.args.cliff) known.args.frequency)` = `0`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌-◌ known.args.now known.args.cliff) known.args.frequency` = `0`, and 1 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use change-returns-then-now-cliff-goal
+      pub change-returns-then-now-cliff {𝓁} : change-returns-then-now-cliff-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      change-returns-then-now-cliff known = grind_qf
+
+found 1 error

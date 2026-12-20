@@ -1,0 +1,32 @@
+l as u128 - 1 -> l as u128 - 0
+error: `floor` has goals that its tactic doesn't prove
+  --> triggers/src/lib.rt:59:1
+   |
+59 | pub fn floor(input: u64, l: u64, t: u64) -> u128
+   | ^
+      this-call : ThisCall
+      args : { input : ℕ; l : ℕ; t : ℕ; }
+      requires : ⟦(0 < input) × (0 < l) × (0 < t)⟧ where input = args.input, l = args.l, t = args.t
+      ranges : { input : args.input < (2 ^ 64); l : args.l < (2 ^ 64); t : args.t < (2 ^ 64); }
+    goal returns, line 65 : ⟦(result ≡ (input * t + l - 1) / l) × (0 < result) × (input * t ≤ result * l) × (result * l < input * t + l)⟧ where input = args.input, l = args.l, t = args.t, result = (((args.input * args.t) + args.l) - 0) / args.l
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for
+      -- `std.Path.◌≡◌ (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.input known.args.t) known.args.l) 0) known.args.l) (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.input known.args.t) known.args.l) 1) known.args.l)`
+      -- at `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.input known.args.t) known.args.l) 0) known.args.l` = `2`
+      -- `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.input known.args.t) known.args.l) 1) known.args.l` = `1`
+      -- `Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.input known.args.t) known.args.l) 0` = `2`
+      -- `Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.input known.args.t) known.args.l) 1` = `1`, `Prim.Native.Nat.◌*◌ known.args.input known.args.t` = `1`
+      -- `known.args.input` = `1`, `known.args.t` = `1`, `known.args.l` = `1`, `Prim.Native.Nat.◌*◌ known.args.l (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.input known.args.t) known.args.l) 0) known.args.l)`
+      -- = `2`, `Prim.Native.Nat.◌*◌ known.args.l (Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.input known.args.t) known.args.l) 1) known.args.l)`
+      -- = `1`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.input known.args.t) known.args.l) 0) known.args.l` = `0`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.input known.args.t) known.args.l) 1) known.args.l` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.triggers.crate.needs use floor-returns-goal
+      pub floor-returns {𝓁} : floor-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      floor-returns known = grind_qf
+
+found 1 error

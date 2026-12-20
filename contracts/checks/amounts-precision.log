@@ -1,0 +1,79 @@
+whole <= 20 -> whole < 20
+error: `precision` has goals that its tactic doesn't prove
+   --> amounts/src/lib.rt:122:1
+    |
+122 | pub fn precision(sol: bool, whole: u32, dot: bool, digits: u32, decimals: u8, nonzero: bool) -> bool
+    | ^
+      this-call : ThisCall
+      args : { sol : Bool; whole : ℕ; dot : Bool; digits : ℕ; decimals : ℕ; nonzero : Bool; }
+      ranges : { whole : args.whole < (2 ^ 32); digits : args.digits < (2 ^ 32); decimals : args.decimals < (2 ^ 8); }
+      if-not-nonzero : { is : args.nonzero ≡ true; }
+      -- no longer known: if-not-nonzero
+      after-if-not-nonzero-2 : { branch :
+      | inl way
+        if-not-nonzero : { is : args.nonzero ≡ false; }
+      | inr way
+        if-not-nonzero : { is : args.nonzero ≡ true; }
+        if-digits-decimals : { is : args.decimals < args.digits; }
+      }
+      -- no longer known: after-if-not-nonzero-2
+      if-not-nonzero : { is : args.nonzero ≡ true; }
+      if-digits-decimals : { is : args.digits ≤ args.decimals; }
+      if-sol : { value : Bool; branch :
+      | inl way
+        if-sol : { is : args.sol ≡ true; }
+        after-if-decimals-eq9 : { value : Bool; branch :
+        | inl way
+          if-decimals-eq9 : { is : args.decimals ≡ 9; }
+          after-if-not-dot : { branch :
+          | inl way
+            if-not-dot : { is : args.dot ≡ false; }
+          | inr way
+            if-not-dot : { is : args.dot ≡ true; }
+            if-digits-gt0 : { is : 0 < args.digits; }
+          }
+          value-is : after-if-decimals-eq9.value ≡ true
+        | inr way
+          not-then-decimals-eq9 : { branch :
+          | inl way
+            if-decimals-eq9 : { is : ¬ (args.decimals ≡ 9); }
+          | inr way
+            if-decimals-eq9 : { is : args.decimals ≡ 9; }
+            if-not-dot : { is : args.dot ≡ true; }
+            if-digits-gt0 : { is : args.digits ≤ 0; }
+          }
+          value-is : after-if-decimals-eq9.value ≡ false
+        }
+        value-is : if-sol.value ≡ after-if-decimals-eq9.value
+      | inr way
+        if-sol : { is : args.sol ≡ false; }
+        after-if-whole-lt20 : { value : Bool; branch :
+        | inl way
+          if-whole-lt20 : { is : args.whole < 20; }
+          if-decimals-le18 : { is : args.decimals ≤ 18; }
+          value-is : after-if-whole-lt20.value ≡ true
+        | inr way
+          not-then-whole-lt20 : { branch :
+          | inl way
+            if-whole-lt20 : { is : 20 ≤ args.whole; }
+          | inr way
+            if-whole-lt20 : { is : args.whole < 20; }
+            if-decimals-le18 : { is : 18 < args.decimals; }
+          }
+          value-is : after-if-whole-lt20.value ≡ false
+        }
+        value-is : if-sol.value ≡ after-if-whole-lt20.value
+      }
+    goal returns, line 130 : ⟦(result ≡ true) ↔ ((nonzero ≡ true) × (digits ≤ decimals) × (sol ≡ true → (decimals ≡ 9) × (dot ≡ true → 0 < digits)) × (sol ≡ false → (whole ≤ 20) × (decimals ≤ 18)))⟧ where sol = args.sol, whole = args.whole, dot = args.dot, digits = args.digits, decimals = args.decimals, nonzero = args.nonzero, result = if-sol.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.if-sol.value std.Bool.true`, at `known.if-sol.value` = `std.Bool.false`, `known.args.nonzero` = `std.Bool.true`, `known.args.sol` = `std.Bool.false`, `known.args.whole` = `20`, `known.args.digits` = `0`, `known.args.decimals` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.amounts.crate.needs use precision-returns-goal
+      pub precision-returns {𝓁} : precision-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      precision-returns known = grind_qf
+
+found 1 error

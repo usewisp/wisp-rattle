@@ -1,0 +1,20 @@
+999_999 -> 999_998
+error: `priority` has goals that its tactic doesn't prove
+  --> fees/src/lib.rt:97:1
+   |
+97 | pub fn priority(units: u64, price: u64) -> u128
+   | ^
+      this-call : ThisCall
+      args : { units : ℕ; price : ℕ; }
+      ranges : { units : args.units < (2 ^ 64); price : args.price < (2 ^ 64); }
+    goal returns, line 102 : ⟦(result ≡ (units * price + 999999) / 1000000) × (units * price ≤ result * 1000000) × (result * 1000000 < units * price + 1000000)⟧ where units = args.units, price = args.price, result = ((args.units * args.price) + 999998) / 1000000
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fees.crate.needs use priority-returns-goal
+      pub priority-returns {𝓁} : priority-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      priority-returns known = grind_qf
+
+found 1 error
