@@ -1,6 +1,6 @@
 # Wallet arithmetic and scanner hardening
 
-Three standalone Rust 2024 copies live in [groth16](groth16/), [poseidon](poseidon/) and [scan](scan/). Each library forbids unsafe code, has no third-party dependencies, and runs serially. Node and Wasm hosts, CLI binaries and test tools sit outside that boundary. Treat this as experimental code. See [limitations](RESULT.md), [reporting](SECURITY.md), [panic bounds](PANICS.md) and [machine-readable results](measurements/summary.json).
+Three standalone Rust 2024 copies live in [groth16](groth16/), [poseidon](poseidon/) and [scan](scan/). Each library forbids unsafe code, has no third-party dependencies, and runs serially. Node and Wasm hosts, CLI binaries and test tools sit outside that boundary. Treat this as experimental code. See limitations, [reporting](SECURITY.md), [panic bounds](PANICS.md) and [machine-readable results](measurements/summary.json).
 
 ## Secret handling by design
 

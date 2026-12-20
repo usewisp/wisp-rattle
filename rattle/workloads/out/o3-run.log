@@ -1,0 +1,76 @@
+note: this build checks no proof, so no theorem covers it
+wall 27.93 s, max RSS 305176 KiB
+| poseidon decimal chain | rustc release | 2138.800 | digest equal |
+| poseidon raw chain | rustc release | 2074.400 | digest equal |
+| poseidon 4096 leaves | rustc release | 42.689 | root equal, path verified |
+| poseidon decimal chain | rattle stage2 dev | 5153.000 | digest equal |
+| poseidon raw chain | rattle stage2 dev | 4977.400 | digest equal |
+| poseidon 4096 leaves | rattle stage2 dev | 102.085 | root equal, path verified |
+| poseidon decimal chain | rattle stage2 O3 | 2916.400 | digest equal |
+| poseidon raw chain | rattle stage2 O3 | 2791.200 | digest equal |
+| poseidon 4096 leaves | rattle stage2 O3 | 58.057 | root equal, path verified |
+| encode 24 hits | rattle stage2 dev | 2.487 | all encoded bytes equal |
+| encode 24 hits | rustc release | 0.956 | all encoded bytes equal |
+| scan 37 records | rattle stage2 dev | 0.140 | all encoded bytes equal |
+| scan 37 records | rustc release | 0.064 | all encoded bytes equal |
+| faster 1000 squares 1T | rattle stage2 dev | 156.415 | proof and public JSON byte-identical, second proof verified |
+| faster 1000 squares 1T | rustc release | 67.946 | proof and public JSON byte-identical, second proof verified |
+| faster 1000 squares 4T | rattle stage2 dev | 42.973 | proof and public JSON byte-identical, second proof verified |
+| faster 1000 squares 4T | rustc release | 18.817 | proof and public JSON byte-identical, second proof verified |
+| groth16 1000 squares 1T | rattle stage2 dev | 157.556 | proof and public JSON byte-identical, second proof verified |
+| groth16 1000 squares 1T | rustc release | 67.131 | proof and public JSON byte-identical, second proof verified |
+| groth16 1000 squares 4T | rattle stage2 dev | 43.056 | proof and public JSON byte-identical, second proof verified |
+| groth16 1000 squares 4T | rustc release | 18.461 | proof and public JSON byte-identical, second proof verified |
+| tree compact 100000 | rattle stage2 dev | 2777.686 | 12 roots equal, all fixture paths verified |
+| tree compact 100000 | rustc release | 1197.137 | 12 roots equal, all fixture paths verified |
+| tree full 100000 | rattle stage2 dev | 2627.879 | 12 roots equal, all fixture paths verified |
+| tree full 100000 | rustc release | 1109.161 | 12 roots equal, all fixture paths verified |
+note: this build checks no proof, so no theorem covers it
+wall 29.22 s, max RSS 308628 KiB
+note: this build checks no proof, so no theorem covers it
+wall 29.30 s, max RSS 308956 KiB
+{
+  program: 'groth16 1000 squares 1T',
+  compiler: 'rattle stage2 O3',
+  check: 'proof and public JSON byte-identical, second proof verified',
+  samples_ms: [ 80.967783, 77.964508, 77.49038, 78.789026, 79.251996 ]
+}
+{
+  program: 'groth16 1000 squares 4T',
+  compiler: 'rattle stage2 O3',
+  check: 'proof and public JSON byte-identical, second proof verified',
+  samples_ms: [ 21.315135, 21.352296, 21.414862, 21.793547, 21.368037 ]
+}
+{
+  program: 'faster 1000 squares 1T',
+  compiler: 'rattle stage2 O3',
+  check: 'proof and public JSON byte-identical, second proof verified',
+  samples_ms: [ 78.473505, 77.212718, 77.991282, 78.542599, 77.903809 ]
+}
+{
+  program: 'faster 1000 squares 4T',
+  compiler: 'rattle stage2 O3',
+  check: 'proof and public JSON byte-identical, second proof verified',
+  samples_ms: [ 21.200817, 21.743778, 21.679251, 25.028897, 21.766064 ]
+}
+note: this build checks no proof, so no theorem covers it
+wall 29.34 s, max RSS 306692 KiB
+using deprecated parameters for the initialization function; pass a single object instead
+scan/target/release/wisp_scan [0.07111100000000001, 1.048726]
+scan/target/release/wisp_scan [0.070401, 1.017527]
+scan/target/release/wisp_scan [0.068173, 1.035457]
+scan/target/release/wisp_scan [0.06938799999999999, 1.019857]
+scan/target/release/wisp_scan [0.06776800000000001, 1.069593]
+out/scan-O3 [0.08357, 1.2292379999999998]
+out/scan-O3 [0.11831499999999999, 1.3544399999999999]
+out/scan-O3 [0.083773, 1.285153]
+out/scan-O3 [0.14769, 1.6778819999999999]
+out/scan-O3 [0.086912, 1.2318719999999999]
+note: this build checks no proof, so no theorem covers it
+wall 28.75 s, max RSS 312196 KiB
+tree/target/release/wisp_tree [1136.370004, 1071.260389]
+out/tree-O3 [1171.443715, 1268.476568]
+out/tree-O3 [1244.681134, 1186.806843]
+out/tree-O3 [1178.81626, 1163.264225]
+out/tree-O3 [1161.873076, 1170.063836]
+out/tree-O3 [1155.176941, 1155.917864]

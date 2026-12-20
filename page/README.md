@@ -1,6 +1,6 @@
 # WiSP prover race
 
-Serve [dist/](dist/) at `/rattle/` or another directory with a trailing slash. The page is static and uses relative URLs. **Start the race** runs Today first and New second. Each makes five proofs on the same WiSP private-transfer circuit with the same disposable witness. The current snarkjs verifier checks each one before the next begins. Run again reuses the downloads, witness and worker pools. No transaction, proof, witness or timing is uploaded. The GitHub link navigates away only when followed.
+Serve dist/ at `/rattle/` or another directory with a trailing slash. The page is static and uses relative URLs. **Start the race** runs Today first and New second. Each makes five proofs on the same WiSP private-transfer circuit with the same disposable witness. The current snarkjs verifier checks each one before the next begins. Run again reuses the downloads, witness and worker pools. No transaction, proof, witness or timing is uploaded. The GitHub link navigates away only when followed.
 
 ## Build and check
 
@@ -12,7 +12,7 @@ node tools/test.mjs
 node tools/serve.mjs 8080
 ```
 
-Open `http://127.0.0.1:8080/rattle/`. Omit the port for a free loopback port. The test starts its own instance of the same server. It writes [measurements.json](measurements.json) and [screenshots](shots/). The [manifest](manifest.json) records bytes and SHA-256 for every deployed file. A rebuild overwrites the known outputs and rejects unexpected files in the output directory.
+Open `http://127.0.0.1:8080/rattle/`. Omit the port for a free loopback port. The test starts its own instance of the same server. It writes [measurements.json](measurements.json) and screenshots. The [manifest](manifest.json) records bytes and SHA-256 for every deployed file. A rebuild overwrites the known outputs and rejects unexpected files in the output directory.
 
 The build takes the approved CSS, fonts and marks from `../../race-ui`, adds [the page and responsive rules](page/), and replaces only the download helper in `../race/race.js`. The local Groth16 adapter and both sibling release WASM files come from `../groth16/wasm` and `../poseidon/wasm`. The build makes checkout paths in panic messages relative, retaining the byte offsets, then validates the modules. It copies the public circuit artifacts in `../../ref` unchanged.
 
@@ -46,7 +46,7 @@ The race uses the engine defaults. Today uses snarkjs's browser pool and New use
 
 Each cold load served **20,953,430 bytes** of uncompressed response bodies including repeated worker requests, excluding HTTP headers. Unique requested assets totaled 20,748,700 bytes. The complete folder is 20,783,830 bytes including COPYING. The circuit and proving key accounted for 3,208,099 and 16,461,496 bytes respectively, fetched once per page.
 
-The five viewports passed without cross-origin isolation, console errors, CSP violations, off-origin requests or horizontal overflow. Tests checked worker URLs, increasing download counts, one-based event order, timer totals, the multiple, keyboard activation, duplicate clicks and reruns. The 390×844 check used reduced motion. I inspected the screenshots for clipping and overlap. The [default run](shots/default-finished.png) shows the entire phone page. Separate checks covered a [delayed download](shots/loading.png) from an alternate same-origin directory, missing Worker support, a truncated download followed by a successful Retry, and an injected allocation failure.
+The five viewports passed without cross-origin isolation, console errors, CSP violations, off-origin requests or horizontal overflow. Tests checked worker URLs, increasing download counts, one-based event order, timer totals, the multiple, keyboard activation, duplicate clicks and reruns. The 390×844 check used reduced motion. I inspected the screenshots for clipping and overlap. The default run shows the entire phone page. Separate checks covered a [delayed download](shots/loading.png) from an alternate same-origin directory, missing Worker support, a truncated download followed by a successful Retry, and an injected allocation failure.
 
 ## Release choices and limits
 

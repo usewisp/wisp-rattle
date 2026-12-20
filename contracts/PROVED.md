@@ -556,7 +556,7 @@ Fq2 inversion passed the [G1](checks/gap-batch.log) and [tower](checks/gap-tower
 
 ## Wallet arithmetic
 
-[Combined build](checks/money-build.log) and [replay commands](BUILDING.md#wallet-arithmetic). Each row covers the total Rattle function on its stated types and preconditions. Each link records a separate false variant and the checker diagnostic. [Findings](FINDINGS.md) gives the input representations and the outstanding JavaScript cases. A zero refusal sentinel is distinct from a valid positive amount. All rates are per 10,000 unless specified.
+[Combined build](checks/money-build.log) and [replay commands](BUILDING.md#wallet-arithmetic). Each row covers the total Rattle function on its stated types and preconditions. Each link records a separate false variant and the checker diagnostic. A zero refusal sentinel is distinct from a valid positive amount. All rates are per 10,000 unless specified.
 
 ### [fees](fees/src/lib.rt)
 

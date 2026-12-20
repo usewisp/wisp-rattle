@@ -1,0 +1,17 @@
+#!/bin/bash
+set -eu
+targets=(field buyback poseidon example optimized sparse notes merkle transfer differential fq g1 ntt radix scalar_mul arithmetic compare buckets packed prover tower sample exercise pairing paircheck fees amounts triggers schedule moneycheck)
+tools/check-bazel build "${targets[@]/#///}"
+for target in "${targets[@]}"; do
+    test -s "bazel-bin/$target/$target.theorem"
+done
+echo "${#targets[@]} nonempty theorem files"
+for binary in example transfer differential arithmetic compare buckets sample exercise paircheck moneycheck; do
+    path="bazel-bin/$binary/$binary"
+    cmp "$path" "$path.verdict"
+    test ! -e "$path.verdict.axioms"
+    echo "$binary matches its verdict"
+done
+for check in example transfer arithmetic sample; do
+    python3 -B "tools/check-$check.py"
+done

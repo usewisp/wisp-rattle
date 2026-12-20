@@ -18,7 +18,7 @@ The table uses the combined `bash tools/all.sh` run on an AMD Ryzen 9 5950X, Lin
 
 The browser route added **30.18 µs/hash** over rustc Wasm (1.60× total time) and took **4.12×** native Rattle time. The latter includes differences in execution engine, Wasm lowering, JS calls and buffer copies. It does not isolate translator overhead. The translated prover took **1.48×** rustc Wasm time. These measurements are specific to this machine, API and input set.
 
-The [prior saved run](out/previous-results.json) and [current rerun](out/results.json) agree on the proof, public signal, first and last note outputs, native binaries, constants, rustc modules and translated note module. The translated serial prover grew by 98 bytes after adding explicit division checks and a model for the long byte comparison helper. Its output is unchanged.
+The prior saved run and [current rerun](out/results.json) agree on the proof, public signal, first and last note outputs, native binaries, constants, rustc modules and translated note module. The translated serial prover grew by 98 bytes after adding explicit division checks and a model for the long byte comparison helper. Its output is unchanged.
 
 ## Reproduce offline
 

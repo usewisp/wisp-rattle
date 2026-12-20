@@ -83,7 +83,7 @@ function rootFromLeaves(wasm, packed) {
 
 The dense specification applies constants, fifth powers and the row-major MDS matrix M each round. In the optimized version [the derivation](tools/sparse.mjs) works backwards on column vectors. Multiplying the next offset by the inverse of M lets every coordinate except the first move past the partial fifth power. The first offset stays after that power. At each step the current matrix A factors as S D. The lower-right block of S is the identity, and D leaves the first coordinate untouched. This lets D move through the partial round and combine with the preceding M. The result is one dense transition and one sparse matrix per partial round. A width-three sparse mix uses five coefficient products instead of nine.
 
-Field multiplication uses four-limb integrated Montgomery cancellation. Each matrix row shares a reduction across its products. Squaring doubles the off-diagonal terms and adds the four diagonals. [RESULT.md](RESULT.md) gives the profile, intermediate timings and verification limits.
+Field multiplication uses four-limb integrated Montgomery cancellation. Each matrix row shares a reduction across its products. Squaring doubles the off-diagonal terms and adds the four diagonals. RESULT.md gives the profile, intermediate timings and verification limits.
 
 ## Measurements
 

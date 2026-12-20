@@ -22,7 +22,7 @@ The AMD Ryzen 9 5950X in a Linux VM ran headless Chromium 153.0.8010.12 through 
 
 The page exercises the complete proving computation of the sibling Groth16 library on a **synthetic circuit**. The [fixture builder](race3/setup.js) encodes a version 1 R1CS and version 2 witness. Starting at 7 in Fr, it performs 33,860 squarings, with the last seven numbered as public wires 1 through 7. The constant and private input bring the total to 33,862 wires. It runs snarkjs powers of tau, a deterministic test beacon, phase two preparation, Groth16 setup and verification parameter export in memory. No existing parameters, wallet data or network are needed.
 
-This matches the domain, wire count and public count reported in the [sibling results](../groth16/RESULT.md). There are 67,728 A/B coefficients here versus 32,474 there. The distribution of nonzero bases and scalar values also matters to window selection. These timings do not predict an actual transaction. There is no wallet integration, circuit compilation, live witness generation or production setup.
+This matches the domain, wire count and public count reported in the sibling results. There are 67,728 A/B coefficients here versus 32,474 there. The distribution of nonzero bases and scalar values also matters to window selection. These timings do not predict an actual transaction. There is no wallet integration, circuit compilation, live witness generation or production setup.
 
 | Lane | Bytes executed by Chromium |
 |---|---|
@@ -30,7 +30,7 @@ This matches the domain, wire count and public count reported in the [sibling re
 | rustc | Release wasm32 build of [the existing harness](../groth16/wasm/src/lib.rs), 141,623 bytes. |
 | Rattle | [O3 Linux ELF](out/staged), 352,728 bytes, statically translated into [400,179 bytes of Wasm](out/staged.wasm) plus [38,336 bytes of padded constants](out/staged.data). |
 
-Rattle emitted the linked x86-64 instructions and read-only data. It emitted zero Wasm bytes. [The driver](tools/staged.rs) links the same sibling library as the rustc wrapper. [The translator](tools/lift.py) lifts objdump disassembly to [LLVM IR](out/staged.ll) and extracts the ELF data by section address. [LLVM and rust-lld](tools/llvm.py) optimize, lower and link the result with compiler builtins available. Each of the 80 functions in the [map](out/staged.map) has an IR name derived from its original address. The staged module has no imports. JavaScript handles scheduling, transport and JSON formatting for the translated output. It does no prover field arithmetic for that lane.
+Rattle emitted the linked x86-64 instructions and read-only data. It emitted zero Wasm bytes. [The driver](tools/staged.rs) links the same sibling library as the rustc wrapper. [The translator](tools/lift.py) lifts objdump disassembly to LLVM IR and extracts the ELF data by section address. [LLVM and rust-lld](tools/llvm.py) optimize, lower and link the result with compiler builtins available. Each of the 80 functions in the [map](out/staged.map) has an IR name derived from its original address. The staged module has no imports. JavaScript handles scheduling, transport and JSON formatting for the translated output. It does no prover field arithmetic for that lane.
 
 **Test only.** All three use r = 123456789 and s = −987654321 in Fr. The fixed blinders and public setup are unsuitable for private proofs. Never use this copy of snarkjs for real inputs.
 

@@ -1,0 +1,110 @@
+{
+  "bytes": 20783830,
+  "files": [
+    {
+      "name": "COPYING",
+      "bytes": 35130,
+      "sha256": "d95c74a62d14f13ebfbc8c1783c315e2ed2389e80048b264bdeddb8114dee945"
+    },
+    {
+      "name": "boot.js",
+      "bytes": 948,
+      "sha256": "ffae63c5470832f51d9e541af7709706f08f62844425692e23a398c33c50483f"
+    },
+    {
+      "name": "circuit2.wasm",
+      "bytes": 3208099,
+      "sha256": "a277631b7616c2c0bfd78a1648b069972ac6020e5509ae8f9bfc8772bdc70ec1"
+    },
+    {
+      "name": "circuit2.zkey",
+      "bytes": 16461496,
+      "sha256": "4aa7aa5c1c28ed1f00fee84f49c1686f53210fd999ef7c8db6cfcd298af4e693"
+    },
+    {
+      "name": "config.js",
+      "bytes": 102,
+      "sha256": "0a9fbfb061c6a99cdbfe9c9057f98d1cf630ec1e8a86abe2c7c1550c13d49045"
+    },
+    {
+      "name": "download.js",
+      "bytes": 1455,
+      "sha256": "c91ff781eec6f9ddb09d19873b4d33545f8cc9022ada1d192434f6a7091c551f"
+    },
+    {
+      "name": "geist-mono.woff2",
+      "bytes": 23128,
+      "sha256": "684ad5b531f81d43c1e8c7038262d5db7cdc1f68006e04d6c7769efa8d33c8cc"
+    },
+    {
+      "name": "host-grotesk.woff2",
+      "bytes": 20296,
+      "sha256": "ce9c9db8a488852eb7e4a52f51fd8ce0c93ef61a8d3bfa054b509ec92958dcfe"
+    },
+    {
+      "name": "index.html",
+      "bytes": 2481,
+      "sha256": "eb195172841efef4dfbe135851e63d04069c2a834a9e787efb51bf1b1adc027a"
+    },
+    {
+      "name": "mark.svg",
+      "bytes": 780,
+      "sha256": "a9a34be62bc04da8c712d49ce79aa72d49ef31fa12c11ae5321ee317aa2db034"
+    },
+    {
+      "name": "poseidon.wasm",
+      "bytes": 175148,
+      "sha256": "a9a21f5e484edc60c737c1b150ad58b848d73b438c7872440281974b438cbe63"
+    },
+    {
+      "name": "prover.mjs",
+      "bytes": 914,
+      "sha256": "608070d02efe399c5d5c865879792e3e1dd9037a36e971af972e7b793270d4c4"
+    },
+    {
+      "name": "prover.wasm",
+      "bytes": 141679,
+      "sha256": "1e5c596f95d3ab1b6078990b52ceef96d95f4d764c1bf4296abbf1c1a6f2dd46"
+    },
+    {
+      "name": "race.css",
+      "bytes": 4274,
+      "sha256": "fb401c2cf2b50ecf7a02f020ab350d57d9b17691a68f258ae0d6218451a8d688"
+    },
+    {
+      "name": "race.js",
+      "bytes": 7956,
+      "sha256": "af96a042c3b40926cd8235bafd6d6f1c5af093ee39760a718051b9692e3a0358"
+    },
+    {
+      "name": "site.css",
+      "bytes": 3568,
+      "sha256": "eb0e692841b489b20cd06849175fb058fe288998b3e8eff1751c2684ce5ca1d0"
+    },
+    {
+      "name": "sizes.js",
+      "bytes": 117,
+      "sha256": "8c136f272f1a0755a3c069698bc4c8574af4d1c5fd4c3cbe0e00d0514ff75f8f"
+    },
+    {
+      "name": "snark-worker.js",
+      "bytes": 3858,
+      "sha256": "074afd5f03db25fa463b1877d6cda75ada8828c72b172bdf8b2ed5800378e952"
+    },
+    {
+      "name": "snarkjs.min.js",
+      "bytes": 681136,
+      "sha256": "5f47cf875b5389e853cd32bb5331052cc33d988d759a87623a14c2df1d9063dc"
+    },
+    {
+      "name": "ui.js",
+      "bytes": 6656,
+      "sha256": "4cd2b79349289a6f47627fdab3bc14bda770957bb6fc39399d3118aa6faf20e7"
+    },
+    {
+      "name": "wordmark.svg",
+      "bytes": 4609,
+      "sha256": "4b853ee5c04dba73856d9c7645e3a146abd4be2c4182cfa9701e9afc2cc2dee3"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "seed": "staged differential v1",
+  "batches": 5,
+  "rows": 50000,
+  "operations": 200000,
+  "counts": [
+    [
+      12672,
+      12527,
+      12393,
+      12408
+    ],
+    [
+      12491,
+      12564,
+      12527,
+      12418
+    ],
+    [
+      12602,
+      12241,
+      12574,
+      12583
+    ],
+    [
+      12401,
+      12637,
+      12514,
+      12448
+    ]
+  ],
+  "elf": "efe056083a5866cd3bbfcaa8c13b0479053bf2dc65722b779021c3115b4c1222",
+  "wasm": {
+    "baseline": "e0aae4c1270e4e0292c8e1fb2f8dcafb9ba9c46002901a2c8bda35fb9e17fb6a",
+    "flags": "93aa3abbd7d8ba7e25446ea64fad86fa74578ae42aace71970aa2fbb4800c69f",
+    "stack": "dfec8a38937b21b869984310754b99ce17de7ab58cc147979bbe9e2ed767c071",
+    "calls": "ca802bf6d3bfbaa3483fa8b01574b498fa1780e3aef87722aee3d277867d6625",
+    "product": "832f47e4d20582dd90b47082a08cbe95d993bf1019530a875239fd6ef34cd03a",
+    "vectors": "5a1b617eb4cd1b4977159635260c2ab8915c089efe266e5aa1c6a233fa490e29"
+  },
+  "nativeOutput": "c1287cf7ab3932bc8e936556232600c204a762dbd995f1ae38cb0982e866df9a",
+  "matched": true
+}

@@ -165,7 +165,7 @@ tools/check-money
 
 [check-money](tools/check-money) requests the existing 25 targets and five additions in one build. It checks 30 theorem files, the ten linked verdicts and four exit checks. The test protocol uses little-endian 128-bit fields. Errors in the JS oracle are accepted only at specified refusal sites and converted to the matching sentinel. A mismatch stops the run. The optional second script argument replaces the random count for smoke tests. Boundary rows run first.
 
-[reference.mjs](tools/money/reference.mjs) reads exact ranges from this checkout. The line ranges must be reviewed if the upstream modules move. The hook replaces only the identity module body during the platform import, to exclude unrelated key and wallet dependencies. Other source extractions are described in [FINDINGS.md](FINDINGS.md). The test never loads the full controller.
+[reference.mjs](tools/money/reference.mjs) reads exact ranges from this checkout. The line ranges must be reviewed if the upstream modules move. The hook replaces only the identity module body during the platform import, to exclude unrelated key and wallet dependencies. The test never loads the full controller.
 
 To replay mutations, run each line to completion before the next. The mutation tool edits a single function, runs its trial and restores the file before it checks the diagnostic. Optional crate or function arguments select a subset.
 
